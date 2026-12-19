@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This file covers the desktop line: **Kagevi Subtitles** (formerly VoiceSub, from `0.5.0`).
 
+## [0.7.4] - 2026-12-19
+
+### Added
+
+- Window geometry is remembered across launches: dashboard (with its last layout), full and compact Web Speech workers, TTS, Twitch, Local ASR, VRChat, and SteamVR HUD keep their position, size, and maximized state. Off-screen saved positions are centered; corrupt saved state falls back to defaults.
+
 ## [0.7.3] - 2026-12-19
 
 ### Added
@@ -578,7 +584,8 @@ First VoiceSub release (successor to SST Desktop `0.4.4`). Stack and delivery ar
 
 Earlier `0.2.9.*` SST Desktop history lives in archived GitHub release notes and is not expanded here.
 
-[unreleased]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.3...HEAD
+[unreleased]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.4...HEAD
+[0.7.4]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.0...v0.7.1

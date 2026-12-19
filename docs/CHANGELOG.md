@@ -9,6 +9,12 @@
 
 Файл охватывает desktop-линию: **Kagevi Subtitles** (ранее VoiceSub, с `0.5.0`).
 
+## [0.7.4](https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.3...v0.7.4) - 2026-12-19
+
+### Added
+
+- Геометрия окон запоминается между запусками: dashboard (вместе с последним макетом), полный и компактный Web Speech worker, TTS, Twitch, Local ASR, VRChat и SteamVR HUD сохраняют позицию, размер и maximized-состояние. Недоступные (off-screen) позиции центрируются; повреждённое состояние сбрасывается к дефолтам.
+
 ## [0.7.3](https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.2...v0.7.3) - 2026-12-19
 
 ### Added

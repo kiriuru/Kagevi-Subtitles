@@ -1,6 +1,6 @@
 # Kagevi Subtitles Wiki
 
-User guide for **Kagevi Subtitles `0.7.3`** — how to get live subtitles on stream, what each screen does, and how to fix common problems.
+User guide for **Kagevi Subtitles `0.7.4`** — how to get live subtitles on stream, what each screen does, and how to fix common problems.
 
 <p align="center">
   <a href="../README.md">README</a> ·
@@ -82,7 +82,7 @@ Everything runs on **your PC**. There is no account and no Kagevi cloud. The app
 | Subtitles in VRChat social chatbox | **VRChat** module (OSC Chatbox) |
 | Subtitles inside your PCVR headset | **SteamVR HUD** module (wearer only) |
 
-Current version line: **`0.7.3`** (first Kagevi release was `0.5.0`). In this line: **VRChat Chatbox OSC** (long phrases split across packets), **SteamVR HUD**, Twitch **Channel Points** alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Details: [Changelog](./CHANGELOG.en.md).
+Current version line: **`0.7.4`** (first Kagevi release was `0.5.0`). In this line: remembered window geometry for the dashboard, Chrome worker, and module windows, plus **VRChat Chatbox OSC** (long phrases split across packets), **SteamVR HUD**, Twitch **Channel Points** alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Details: [Changelog](./CHANGELOG.en.md).
 
 The app is free to use. Copyright © 2026 Kiriuru. All rights reserved. See the **[Kagevi Subtitles License](../LICENSE)** for terms of use.
 
@@ -104,7 +104,7 @@ No Python or Node.js is required to run the installed app.
 
 ### Install and update
 
-1. Run `Kagevi Subtitles_0.7.3_x64-setup.exe` (or the latest setup from the [releases page](https://github.com/kiriuru/Kagevi-Subtitles/releases)).
+1. Run `Kagevi Subtitles_0.7.4_x64-setup.exe` (or the latest setup from the [releases page](https://github.com/kiriuru/Kagevi-Subtitles/releases)).
 2. Open **Kagevi Subtitles.exe**.
 3. Later updates: the dashboard can show an **update banner**. **Install update** downloads the signed NSIS installer (minisign), runs it, and relaunches the app. You can still close the app and install a new setup over the old one from GitHub. Settings in `user-data/` stay put.
 
@@ -165,6 +165,8 @@ Before Start, the preview shows sample text so you can tune style. After Start, 
 ### Compact window
 
 Use compact layout for a tall, phone-like window on a second monitor (**Settings** → Layout, or `Ctrl+K`). Live stays in focus; other hubs stay one tap away. In compact layout the pinned runtime bar is always a one-line summary: phase dot and label, icon-only **Details**, and **Start** / **Stop** where the Live FAB is absent. The full ASR / WebSocket / Worker / OBS CC statuses are in the **Details** sheet.
+
+Window position, size, and maximized state are remembered for the dashboard, Chrome worker (full and compact separately), TTS, Twitch, Local ASR, VRChat, and SteamVR HUD. Move a window once and close it normally; the next launch restores it, or centers it if its old monitor is gone.
 
 <p align="center">
   <img src="../Images/kagevi_compact_UI.png" alt="Compact layout" width="420"><br>
@@ -267,7 +269,7 @@ Laptop / two GPUs: leave SteamVR on the GPU that drives the headset. The HUD fol
 
 The HUD draws its own pixels (it is not a browser). Empty boxes used to appear for Japanese `、。`, Polish / Turkish / Vietnamese letters, and digits next to Thai. Current builds use full Noto Sans plus CJK / Arabic / Hindi / Thai faces, and fall back to Segoe UI on Windows.
 
-- Update to the latest `0.7.3` (or newer) build.
+- Update to the latest `0.7.4` (or newer) build.
 - **Send test** with a line that includes those characters.
 - OBS `/overlay` is unrelated — Chrome already falls back to system fonts there.
 

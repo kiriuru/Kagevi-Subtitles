@@ -2,7 +2,7 @@
 
 **Живые переводимые субтитры для стримеров — локально, privacy-first, готово для OBS.**
 
-[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#системные-требования)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
@@ -23,7 +23,7 @@
 
 Kagevi Subtitles — Windows desktop-приложение, которое превращает речь в субтитры в реальном времени с опциональным переводом. Распознавание — через **Google Chrome Web Speech** или опциональный офлайн **Local ASR** (Parakeet / ONNX). Всё работает локально: bind по умолчанию `127.0.0.1:8765`, без cloud backend и аккаунтов.
 
-Первый релиз Kagevi Subtitles: **`0.5.0`**. Текущая линия: **`0.7.3`**.
+Первый релиз Kagevi Subtitles: **`0.5.0`**. Текущая линия: **`0.7.4`**.
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Вкладка Live в Kagevi Subtitles" width="860">
@@ -60,6 +60,8 @@ Kagevi Subtitles — Windows desktop-приложение, которое пре
 | **Ops** | Diagnostics ZIP; сброс к заводским и профили (dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD); локали UI en / de / ru / ja / ko / zh |
 
 Компактный макет — «телефонное» окно для узкого экрана или второго монитора. Его закреплённый статус-бар — однострочная сводка фазы; **Подробнее** открывает полные статусы ASR / WebSocket / Worker / OBS CC.
+
+Позиция, размер и maximized-состояние запоминаются для каждого окна — dashboard, Web Speech worker (полный и компактный отдельно), TTS, Twitch, Local ASR, VRChat и SteamVR HUD. Переместите окно один раз и просто закройте его обычным образом; следующий запуск восстановит его (или отцентрирует, если старый монитор больше недоступен).
 
 ## Скриншоты
 
@@ -236,7 +238,7 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 
 ## Быстрый старт
 
-1. Установите из `Kagevi Subtitles_0.7.3_x64-setup.exe` (или последней сборки в папке релиза).
+1. Установите из `Kagevi Subtitles_0.7.4_x64-setup.exe` (или последней сборки в папке релиза).
 2. Запустите **Kagevi Subtitles.exe** — dashboard откроется на `http://127.0.0.1:8765/`.
 3. В OBS добавьте **Browser Source** → `http://127.0.0.1:8765/overlay`.
 4. При необходимости настройте перевод и стиль субтитров, нажмите **Start**.

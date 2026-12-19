@@ -2,7 +2,7 @@
 
 **스트리머를 위한 실시간 번역 자막 — 로컬 우선, 프라이버시 우선, OBS 대응.**
 
-[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#시스템-요구-사항)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
@@ -23,7 +23,7 @@
 
 Kagevi Subtitles는 음성을 실시간 자막으로 바꾸고 선택적 번역을 제공하는 Windows 데스크톱 앱입니다. 인식은 **Google Chrome Web Speech** 또는 오프라인 **Local ASR**(Parakeet / ONNX)입니다. 모든 처리는 로컬에서 이루어집니다 — 기본 바인드 `127.0.0.1:8765`, 클라우드 백엔드·계정 없음.
 
-Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.3`**.
+Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.4`**.
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Kagevi Subtitles Live 탭" width="860">
@@ -60,6 +60,8 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.3`**.
 | **운영** | Diagnostics ZIP; 공장 초기화 및 프로필 (dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD); UI 로케일 en / de / ru / ja / ko / zh |
 
 좁은 창이나 보조 모니터를 위한 컴팩트 폰 스타일 레이아웃입니다. 고정 상태 표시줄은 한 줄 단계 요약이며, **자세히**에서 ASR / WebSocket / Worker / OBS CC의 전체 상태를 엽니다.
+
+창 위치, 크기, 최대화 상태는 창마다 기억됩니다 — 대시보드, Web Speech worker(전체 / 컴팩트 별도), TTS, Twitch, Local ASR, VRChat, SteamVR HUD. 한 번 옮긴 뒤 평소처럼 닫으면 다음 실행 때 복원됩니다(기존 모니터가 없으면 화면 중앙에 배치).
 
 ## 스크린샷
 
@@ -236,7 +238,7 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.3`**.
 
 ## 빠른 시작
 
-1. `Kagevi Subtitles_0.7.3_x64-setup.exe`(또는 릴리스 폴더의 최신 빌드)에서 설치.
+1. `Kagevi Subtitles_0.7.4_x64-setup.exe`(또는 릴리스 폴더의 최신 빌드)에서 설치.
 2. **Kagevi Subtitles.exe** 실행 — 대시보드가 `http://127.0.0.1:8765/`에서 열립니다.
 3. OBS에서 **Browser Source** 추가 → `http://127.0.0.1:8765/overlay`.
 4. 필요하면 번역과 자막 스타일을 설정한 뒤 **Start**.

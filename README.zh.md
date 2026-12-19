@@ -2,7 +2,7 @@
 
 **面向主播的实时翻译字幕 — 本地优先、隐私优先、OBS 可用。**
 
-[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#系统要求)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
@@ -23,7 +23,7 @@
 
 Kagevi Subtitles 是一款 Windows 桌面应用，可将语音转为实时字幕并可选翻译。识别通过 **Google Chrome Web Speech**，或可选离线 **Local ASR**（Parakeet / ONNX）。一切在本机运行 — 默认绑定 `127.0.0.1:8765`，无云端后端、无账户。
 
-Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.3`**。
+Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Kagevi Subtitles Live 标签页" width="860">
@@ -60,6 +60,8 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.3`**。
 | **运维** | Diagnostics ZIP；恢复出厂与配置档（dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD）；UI 语言 en / de / ru / ja / ko / zh |
 
 紧凑手机式布局适用于窄窗口或副屏。顶部固定的状态栏会变为单行阶段摘要，点击 **详情** 可查看 ASR / WebSocket / Worker / OBS CC 的完整状态。
+
+每个窗口都会记住位置、大小和最大化状态——仪表板、Web Speech worker（完整与紧凑模式分别记忆）、TTS、Twitch、Local ASR、VRChat 和 SteamVR HUD。移动一次后正常关闭，下次启动会自动恢复（原显示器不可用时则居中显示）。
 
 ## 截图
 
@@ -236,7 +238,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.3`**。
 
 ## 快速开始
 
-1. 从 `Kagevi Subtitles_0.7.3_x64-setup.exe`（或发布目录中的最新构建）安装。
+1. 从 `Kagevi Subtitles_0.7.4_x64-setup.exe`（或发布目录中的最新构建）安装。
 2. 启动 **Kagevi Subtitles.exe** — 仪表盘打开于 `http://127.0.0.1:8765/`。
 3. 在 OBS 中添加 **Browser Source** → `http://127.0.0.1:8765/overlay`。
 4. 按需配置翻译与字幕样式，然后点击 **Start**。

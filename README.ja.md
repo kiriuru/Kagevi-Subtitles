@@ -2,7 +2,7 @@
 
 **配信者向けリアルタイム翻訳字幕 — ローカル優先・プライバシー優先・OBS対応。**
 
-[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#システム要件)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
@@ -23,7 +23,7 @@
 
 Kagevi Subtitles は、音声をリアルタイム字幕に変換し、任意で翻訳できる Windows デスクトップアプリです。認識は **Google Chrome Web Speech**、またはオフラインの **Local ASR**（Parakeet / ONNX）です。すべて自機上で動作します — 既定バインド `127.0.0.1:8765`、クラウドバックエンドやアカウントはありません。
 
-Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.3`**。
+Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.4`**。
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Kagevi Subtitles Live タブ" width="860">
@@ -60,6 +60,8 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.3`**�
 | **運用** | Diagnostics ZIP; 工場出荷リセットとプロファイル（dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD）; UI ロケール en / de / ru / ja / ko / zh |
 
 狭いウィンドウやセカンドモニター向けのコンパクトなスマホ風レイアウトです。固定ステータスバーはフェーズを表示する 1 行の概要になり、**詳細** から ASR / WebSocket / Worker / OBS CC の完全な状態を開けます。
+
+ウィンドウの位置・サイズ・最大化状態はウィンドウごとに記憶されます — ダッシュボード、Web Speech worker（フル / コンパクトを別々に）、TTS、Twitch、Local ASR、VRChat、SteamVR HUD。一度移動して通常どおり閉じれば、次回起動時に復元されます（元のモニターがなければ中央に配置）。
 
 ## スクリーンショット
 
@@ -236,7 +238,7 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.3`**�
 
 ## クイックスタート
 
-1. `Kagevi Subtitles_0.7.3_x64-setup.exe`（またはリリースフォルダの最新ビルド）からインストール。
+1. `Kagevi Subtitles_0.7.4_x64-setup.exe`（またはリリースフォルダの最新ビルド）からインストール。
 2. **Kagevi Subtitles.exe** を起動 — ダッシュボードは `http://127.0.0.1:8765/` で開きます。
 3. OBS で **Browser Source** を追加 → `http://127.0.0.1:8765/overlay`。
 4. 必要なら翻訳と字幕スタイルを設定し、**Start**。

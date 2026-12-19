@@ -1,6 +1,6 @@
-# Kagevi Subtitles 0.7.3 — Technical Architecture Document
+# Kagevi Subtitles 0.7.4 — Technical Architecture Document
 
-Valid for the codebase where `voicesub-types::PROJECT_VERSION = "0.7.3"`.
+Valid for the codebase where `voicesub-types::PROJECT_VERSION = "0.7.4"`.
 
 This document describes the Kagevi Subtitles project layout, HTTP/WebSocket/Tauri IPC contracts, configuration schema, data flow through the Rust runtime, and frontend surfaces. It is the **canonical technical reference** for active development. README is a short product overview; CHANGELOG is release history; agent policy is `AGENTS.md`.
 
@@ -645,7 +645,7 @@ Payload enrichment: `event_sequence`, `created_at_ms`, `event_type` (`WsEventPub
 | `get_runtime_state_snapshot` | Replay runtime/subtitle/overlay/translation/diagnostics for Tauri shell on connect |
 | `prepare_updater_staging` | Redirect process `TEMP`/`TMP` into install/project root before in-app updater download |
 | `abort_updater_staging` | Restore `TEMP`/`TMP` and delete partial updater staging on failure |
-| `set_dashboard_layout` | Compact (390×844) vs standard (1280×900) window |
+| `set_dashboard_layout` | Compact (390×844) vs standard (1280×900) defaults; keeps restored geometry when the remembered layout matches |
 | `tts_open_window` | Open/focus `/tts` webview |
 | `twitch_open_window` | Open/focus `/twitch` webview |
 | `local_asr_open_window` | Open/focus `/local-asr` webview |
@@ -684,6 +684,7 @@ Webview ACL: `get_loopback_api_token` only. Open/focus are **main**-shell comman
 | `local_asr.rs` | Local ASR window open/focus only |
 | `vrchat.rs` | VRChat module window open/focus only |
 | `vr_overlay.rs` | SteamVR HUD module window open/focus only |
+| `window_geometry.rs` | Remember/restore Tauri window position, size and maximized state; off-screen fallback |
 | `acl_matrix.rs` | Capability ACL matrix tests |
 
 **Tauri events (shell clients):** `runtime-event` (WS-shaped envelopes), `tts-speech-activity` / `playback-finished` — **`emit_to(tts)` only** (not global `emit`).
@@ -697,6 +698,8 @@ Webview ACL: `get_loopback_api_token` only. Open/focus are **main**-shell comman
 **Word replacement (`source_text_replacement`):** custom pairs plus optional builtin bad-word dictionary with variants (`data/source_text_builtin_pairs.json`: en/de/ru/ja/ko/zh full-word forms, applied in `TranscriptController` via `voicesub-twitch::source_text_replacement`). Matching is dictionary-only for every language — no letter-stem / infix search. Latin/Cyrillic/Hangul: Unicode word edges after light obfuscation normalize (`sh1t`, `х у й`, elongated letters). Han/kana: the whole dictionary entry must be CJK-isolated (put full phrases in the list; do not match inside compounds like `ゴミ収集`). `whole_words` only gates custom pairs. Mask by length: 4+ → first+last; under 4 → first only; spans with `*` left alone. Twitch chat TTS uses the same mask via `include_builtin_profanity` (pairs are not shared with the dashboard list).
 
 **Lifecycle:** main webview is created hidden, then `navigate()` to `http://{bind_addr}/?bootstrap=…` (Tauri `devUrl` is public `/live` so CLI/webview probes do not 401 on gated `/`); on close → TTS shutdown → runtime stop. `RunEvent::Exit` also marks `session-lifecycle.json` graceful so Ctrl+C / process exit do not leave a stale `running` marker.
+
+**Remembered window geometry:** the main dashboard and every Tauri module window (`tts`, `twitch`, `local-asr`, `vrchat`, `vr-overlay`) persist their physical outer position, inner size, and maximized state in `user-data/window-state.json` under the stable window label. Move/resize updates the in-memory snapshot; focus loss and close flush it atomically (the maximized flag keeps the last normal rect). Restore happens while the window is hidden. A saved rect that no longer intersects any monitor work area by at least 80×40 px is centered instead. `dashboard_layout` records which dashboard layout the saved rect belongs to: the startup `set_dashboard_layout` call only refreshes min/max constraints when it matches, while an actual user layout switch still applies the default size and centers the window. Corrupt state falls back to defaults.
 
 ## 11. Logs, Diagnostics, Export
 
@@ -788,6 +791,7 @@ ZIP files are written under `user-data/exports/` as `diagnostics-{unix}_{ms}.zip
 - Anti-throttling Chrome flags + Windows EcoQoS opt-out (`launch_config.rs`, `ecoqos.rs`): occlusion/backgrounding switches, `IntensiveWakeUpThrottling` + `AllowAggressiveThrottlingWithWebSocket` + `BatterySaverModeAvailable` disabled, `--disable-field-trial-config`, `--audio-process-high-priority`, `--hide-crash-restore-bubble`
 - Detached process at **`ABOVE_NORMAL_PRIORITY_CLASS`** when `use_high_priority` (default true): keeps ASR responsive without `HIGH_PRIORITY_CLASS` preempting foreground apps and starving the rest of the system. Falls back to normal priority on `ERROR_ACCESS_DENIED`. Stop via `taskkill /T /F` (only when real `pid > 0`)
 - **Orphan reaping (`orphan_guard.rs`):** the live worker PID is persisted to `user-data/browser-worker.pid` on launch and cleared after a successful kill. `RuntimeService::start` reaps a leftover worker from a previous *crashed* session — but only if the persisted PID still maps to `chrome.exe`. Failed kills keep the PID file for retry.
+- **Remembered worker window:** immediately before stop/relaunch the runtime captures the worker PID's largest visible, unowned top-level Chrome window and stores its physical outer rect in `user-data/browser-worker-window.json` under `full` or `compact`. The next launch replaces `--window-size` / `--window-position` with those saved values at launch time only (never in stored config); full and compact keep separate geometry. If capture finds no window (minimized, still starting, or already gone), the previous entry is kept.
 - **Launch stability (0.5.2+):** `launch_stability.rs` (flag profile), `profile_bloat_guard.rs` (profile dir hygiene + clear `exit_type`/`exited_cleanly` before spawn so force-kill does not show Chrome’s “Restore pages?” bubble; launch also includes `--hide-crash-restore-bubble`), `process_affinity.rs` (opt-in Windows CPU affinity via `VOICESUB_BROWSER_AFFINITY`); contract tests in `crates/voicesub-browser/tests/chrome_launch_contract.rs`
 
 ### Test harness (no Chrome spawn)
@@ -1493,6 +1497,8 @@ Upload assets must match `latest.json` URLs (spaces in product names become `.` 
 | `user-data/config.toml` | Main config |
 | `user-data/profiles/` | Named profiles |
 | `user-data/browser-worker.pid` | Last Chrome worker PID (orphan reap) |
+| `user-data/window-state.json` | Tauri window geometry (dashboard + module windows) and last dashboard layout |
+| `user-data/browser-worker-window.json` | Chrome worker geometry (`full` / `compact`) |
 | `user-data/browser-worker-profile-classic-*/` | Chrome isolated profiles |
 | `user-data/modules/tts/` | TTS module config + runtime state (+ `webview2/`) |
 | `user-data/modules/twitch/` | Twitch module config + runtime state (+ `webview2/`) |

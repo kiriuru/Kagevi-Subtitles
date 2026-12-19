@@ -1,6 +1,6 @@
-# Kagevi Subtitles 0.7.3 — Технический документ
+# Kagevi Subtitles 0.7.4 — Технический документ
 
-Актуально для линии кода, где `voicesub-types::PROJECT_VERSION = "0.7.3"`.
+Актуально для линии кода, где `voicesub-types::PROJECT_VERSION = "0.7.4"`.
 
 Этот документ описывает layout проекта Kagevi Subtitles, контракт HTTP/WebSocket/Tauri IPC, схему конфигурации, поток данных через Rust runtime и поверхности frontend. Документ — **канонический технический справочник** для активной разработки. README — обзор продукта; CHANGELOG — история релизов; политика агентов — `AGENTS.md`.
 
@@ -645,7 +645,7 @@ Protected like other `/api/*`. Полная таблица в [§18 Модуль
 | `get_runtime_state_snapshot` | Replay runtime/subtitle/overlay/translation/diagnostics для Tauri shell при connect |
 | `prepare_updater_staging` | Перенаправить `TEMP`/`TMP` процесса в корень install/project перед скачиванием in-app updater |
 | `abort_updater_staging` | Восстановить `TEMP`/`TMP` и удалить частичный staging при ошибке |
-| `set_dashboard_layout` | Окно compact (390×844) vs standard (1280×900) |
+| `set_dashboard_layout` | Дефолты compact (390×844) vs standard (1280×900); сохраняет восстановленную геометрию, если сохранённый макет совпадает |
 | `tts_open_window` | Открыть/сфокусировать webview `/tts` |
 | `twitch_open_window` | Открыть/сфокусировать webview `/twitch` |
 | `local_asr_open_window` | Открыть/сфокусировать webview `/local-asr` |
@@ -684,6 +684,7 @@ ACL webview: только `get_loopback_api_token`. Open/focus — shell-ком�
 | `local_asr.rs` | Только open/focus окна Local ASR |
 | `vrchat.rs` | Только open/focus окна VRChat |
 | `vr_overlay.rs` | Только open/focus окна SteamVR HUD |
+| `window_geometry.rs` | Запоминание/восстановление позиции, размера и maximized-состояния окон Tauri; fallback для off-screen |
 | `acl_matrix.rs` | Тесты ACL matrix capabilities |
 
 **События Tauri (shell-клиенты):** `runtime-event` (envelope в форме WS), `tts-speech-activity` / `playback-finished` — только **`emit_to(tts)`** (не global `emit`).
@@ -697,6 +698,8 @@ ACL webview: только `get_loopback_api_token`. Open/focus — shell-ком�
 **Замена слов (`source_text_replacement`):** кастомные пары + опциональный builtin-словарь плохих слов и их вариантов (`data/source_text_builtin_pairs.json`: en/de/ru/ja/ko/zh целые формы, в `TranscriptController` через `voicesub-twitch::source_text_replacement`). Для всех языков — только сверка со словарём, без побуквенных/stem-корней. Латиница/кириллица/Hangul: границы слова после лёгкой нормализации обходов (`sh1t`, `х у й`, растянутые буквы). Han/kana: вся запись словаря должна быть CJK-изолирована (полные фразы в список; не внутри композитов вроде `ゴミ収集`). `whole_words` — только для своих пар. Маска по длине: 4+ → первая+последняя; короче 4 → только первая; формы с `*` не трогаются. Twitch chat TTS — та же маска через `include_builtin_profanity` (пары с dashboard не шарятся).
 
 **Lifecycle:** главный webview создаётся скрытым, затем `navigate()` на `http://{bind_addr}/?bootstrap=…` (Tauri `devUrl` — публичный `/live`, чтобы CLI/webview probe не ловил 401 на закрытом `/`); при close → shutdown TTS → stop runtime. `RunEvent::Exit` тоже ставит `session-lifecycle.json` в graceful, чтобы Ctrl+C / выход процесса не оставляли stale `running`.
+
+**Запоминание геометрии окон:** главный dashboard и каждое Tauri-окно модуля (`tts`, `twitch`, `local-asr`, `vrchat`, `vr-overlay`) сохраняют физическую внешнюю позицию, внутренний размер и maximized-состояние в `user-data/window-state.json` под стабильной меткой окна. Move/resize обновляет снимок в памяти; потеря фокуса и закрытие атомарно сбрасывают его на диск (для maximized хранится последний normal-rect). Восстановление идёт, пока окно скрыто. Если сохранённый прямоугольник больше не пересекает рабочую область ни одного монитора хотя бы на 80×40 px, окно центрируется. `dashboard_layout` хранит, какому макету принадлежит rect: стартовый вызов `set_dashboard_layout` при совпадении только обновляет min/max-ограничения, а реальное переключение макета по-прежнему применяет дефолтный размер и центрирует окно. Повреждённый файл → дефолты.
 
 ## 11. Логи, диагностика, экспорт
 
@@ -788,6 +791,7 @@ ZIP пишутся в `user-data/exports/` как `diagnostics-{unix}_{ms}.zip`.
 - Anti-throttling флаги Chrome + opt-out Windows EcoQoS (`launch_config.rs`, `ecoqos.rs`): occlusion/backgrounding switches, отключены `IntensiveWakeUpThrottling` + `AllowAggressiveThrottlingWithWebSocket` + `BatterySaverModeAvailable`, `--disable-field-trial-config`, `--audio-process-high-priority`, `--hide-crash-restore-bubble`
 - Detached-процесс с **`ABOVE_NORMAL_PRIORITY_CLASS`** при `use_high_priority` (по умолчанию true): ASR отзывчив без `HIGH_PRIORITY_CLASS`, вытесняющего foreground apps. Fallback на normal при `ERROR_ACCESS_DENIED`. Stop через `taskkill /T /F` (только при реальном `pid > 0`)
 - **Сбор orphan-процессов (`orphan_guard.rs`):** PID живого worker сохраняется в `user-data/browser-worker.pid` при launch и очищается после успешного kill. `RuntimeService::start` убивает осиротевший воркер прошлой *аварийной* сессии — только если PID всё ещё `chrome.exe`. При неудачном kill PID-файл сохраняется для retry.
+- **Запоминание окна worker:** перед stop/relaunch runtime захватывает самое большое видимое top-level окно Chrome без owner у PID worker и сохраняет его физический внешний rect в `user-data/browser-worker-window.json` под ключом `full` или `compact`. Следующий launch подменяет `--window-size` / `--window-position` на сохранённые значения только на время запуска (в конфиг не пишутся); у full и compact своя геометрия. Если окно не найдено (свёрнуто, ещё стартует или уже закрыто), остаётся прошлая запись.
 - **Стабильность launch (0.5.2+):** `launch_stability.rs`, `profile_bloat_guard.rs` (гигиена профиля + сброс `exit_type`/`exited_cleanly` перед spawn, чтобы force-kill не показывал пузырь Chrome «Восстановить страницы?»; в launch также `--hide-crash-restore-bubble`), `process_affinity.rs` (opt-in через `VOICESUB_BROWSER_AFFINITY`); contract-тесты в `crates/voicesub-browser/tests/chrome_launch_contract.rs`
 
 ### Test harness (без spawn Chrome)
@@ -1484,6 +1488,8 @@ build-release-msi.bat          # точка входа для back-compat
 | `user-data/config.toml` | Основной config |
 | `user-data/profiles/` | Именованные профили |
 | `user-data/browser-worker.pid` | Последний PID Chrome worker (orphan reap) |
+| `user-data/window-state.json` | Геометрия окон Tauri (dashboard + модули) и последний макет dashboard |
+| `user-data/browser-worker-window.json` | Геометрия окна Chrome worker (`full` / `compact`) |
 | `user-data/browser-worker-profile-classic-*/` | Изолированные профили Chrome |
 | `user-data/modules/tts/` | Config TTS-модуля + runtime state (+ `webview2/`) |
 | `user-data/modules/twitch/` | Config модуля Twitch + runtime state (+ `webview2/`) |
