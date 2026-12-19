@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to this project will be documented in this file.
 
@@ -11,6 +11,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 </p>
 
 This file covers the desktop line: **Kagevi Subtitles** (formerly VoiceSub, from `0.5.0`).
+
+## [0.7.3] - 2026-12-19
+
+### Added
+
+- Header and command palette: dedicated layout (**compact** / **standard**) and theme (**light** / **dark**) toggle buttons next to search in both layouts; icons show the target mode and every button has a hover tooltip.
+- Settings → Advanced Web Speech: **Word alignment** toggle (`asr.browser.overlap_word_alignment`, default **off**, applies on the next worker start) — when enabled, strips already committed text from the next overlap partial; when off, the worker renders exactly what Chrome returns.
+- **Browser ASR diagnostics:** counters `final_shorter_than_partial_count`, `final_tail_restored_chars`, `onend_with_partial_count`, `abort_with_partial_count`, `late_final_after_forced_count` in the worker status payload and `BrowserAsrDiagnostics`.
+
+### Changed
+
+- Layout (**compact** / **standard**) and theme (**light** / **dark**) toggles are saved to `user-data/config.toml` immediately; pressing **Save** is no longer required.
+- Command palette (`Ctrl+K`): the layout command names the target mode — “Compact mode” in the standard layout and “Standard mode” in the compact layout.
+- Interface language picker: language names are always shown as endonyms (`English`, `Deutsch`, `Русский`, `日本語`, `한국어`, `中文`) in every UI locale; only the field label is translated.
+- Header search: the glyph is replaced with the Lucide `Search` icon; the compact header title truncates with an ellipsis so long titles do not break the row with the new buttons.
+- **Twitch** module: **Nick replacements** moved out of the “Chat filters” spoiler into its own spoiler, matching “Voices by language”. The add form is a single row `[From] [To] [Add pair]`, the saved rows use the same chip layout (`from → to` plus `×` to remove), and the block spans the full width.
+- **Twitch** module: **Default language** is now a dropdown of supported languages (unknown legacy codes are preserved); the code is normalized (`trim`/lowercase) on config load. If the selected language has a remap to another language (e.g. `ru → ja`), a warning with a **Remove remap** button appears below the field.
+- **TTS** and **Twitch** modules: the **Native (Rust)** entry is hidden from the **Playback** dropdown (the list shows Sonic; saved `native` configs keep working).
+- **TTS** and **Twitch** modules: volume range extended to **200%** (was 150%).
+- **Compact mode:** the runtime status bar is now a single-line summary — phase dot and label, icon-only **Details**, and **Start** / **Stop** where the Live FAB is absent. Full ASR / WebSocket / Worker / OBS CC statuses remain in the **Details** sheet; the standard layout is unchanged.
+
+### Fixed
+
+- **TTS / Twitch TTS:** volume above 100% is now actually louder — above 100% the whole signal gets linear gain and only peaks are soft-limited (above −0.9 dBFS) with no normalization back to 0 dBFS. The old “compress → gain → normalize peak to 1.0” chain cancelled the boost on full-scale TTS/MP3, so 125% sounded almost like 150%. On speech-like material, 150% is ≈ +3.2 dB RMS and 200% is ≈ +4.9 dB.
+- **Voices by language** (TTS and Twitch): added rows no longer render as black blocks on the light theme — the row background and border come from the theme.
+- **Runtime status:** connection chips now render their status dots; in compact mode the phase dot shows idle, starting, active and error states.
+- **Browser ASR diagnostics:** `final_shorter_than_partial_count`, `final_tail_restored_chars`, `onend_with_partial_count`, `abort_with_partial_count` and `late_final_after_forced_count` are collected and returned only when **full diagnostic logging** or **detailed runtime metrics** is enabled; with both off they are omitted from the worker status payload and `BrowserAsrDiagnostics`.
+- **Windows installer:** install/upgrade now removes the Twitch module assets; ACL grants on `user-data` and `logs` run through `nsExec::ExecToLog`, so no console window flashes during install.
+- **Browser ASR:** when Chrome returns a final shorter than the interim already on screen, the trailing words are no longer cut — the worker restores the tail from the last interim (word-prefix match only, ≤ 8 words / ≤ 80 chars) before committing the phrase.
+- **Browser ASR:** `onend` now commits the orphan interim in the default (non-overlap) mode as well, so the last words are not lost when a session ends without `isFinal` (15 s idle, network error, `stop()` with an empty final).
+- **Browser ASR:** a short final that Chrome sends right after a long phrase (3-4 characters like “за гар”) no longer replaces the completed block — it is merged into the previous block (≤60 chars, ≤ half of the previous, within 3 s). Finals are still published immediately, so translation starts without delay.
+- **Browser ASR:** Chrome's late final is never appended to a forced/interruption final, so a forced commit can no longer produce a duplicated phrase; an exact repeat of a long final is suppressed.
+- **Browser ASR (overlap):** the 450-character interim cap is applied **only with word alignment on** (its clean split needs committed-text stripping). With alignment off a phrase is committed at the natural ~1.8 s quiet boundary, so it is no longer cut mid-sentence and Chrome's re-sent block can no longer publish a fresh final on every interim — finals 513→530 within 0.2 s (which overwrote the completed block and broke its translation) are gone.
+- **Build:** the Rust workspace is clean again under `cargo clippy --workspace --all-targets -- -D warnings` (pedantic lints included) and `cargo fmt --all -- --check`; the Twitch chat pipeline lost a redundant clone and its argument-count warning without any behavior change.
+
+### Security
+
+- **Dependencies (runtime):** `zip` 2.4 (diagnostics archive writer, Local ASR ONNX/CUDA extraction) is replaced with **9.1**, closing the zip-cloaking / symlink-target / AES-HMAC advisories; `rustls` **0.23.46** and `cookie` **0.18.3** carry their security fixes.
+- **Updater:** the Tauri updater plugin now builds without its `zip` payload extractor. `latest.json` ships the NSIS `.exe`, which the updater installs through the exe path, so update behavior is unchanged — re-enable the feature only if a `.zip` payload ever ships.
+- **Dev tooling:** `vite` 6.4.6, `vitest`/`@vitest/mocker` 4.1.12, `happy-dom` 21.0.4, `ws` 8.23.1, `fast-uri` 3.1.9 — `npm audit` reports 0 vulnerabilities.
 
 ## [0.7.2] - 2026-10-07
 
@@ -538,7 +578,8 @@ First VoiceSub release (successor to SST Desktop `0.4.4`). Stack and delivery ar
 
 Earlier `0.2.9.*` SST Desktop history lives in archived GitHub release notes and is not expanded here.
 
-[unreleased]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.2...HEAD
+[unreleased]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.6.5...v0.7.0

@@ -2,7 +2,7 @@
 
 **Live übersetzte Untertitel für Streamer — lokal, privacy-first, OBS-bereit.**
 
-[![Version](https://img.shields.io/badge/version-0.7.2-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#systemanforderungen)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
@@ -23,7 +23,7 @@
 
 Kagevi Subtitles ist eine Windows-Desktop-App, die Sprache in Echtzeit-Untertitel mit optionaler Übersetzung umwandelt. Die Erkennung läuft über **Google Chrome Web Speech** oder optionales Offline-**Local ASR** (Parakeet / ONNX). Alles bleibt auf Ihrem Rechner — Standard-Bind `127.0.0.1:8765`, kein Cloud-Backend, keine Konten.
 
-Erste Kagevi-Subtitles-Version: **`0.5.0`**. Aktuelle Linie: **`0.7.2`**.
+Erste Kagevi-Subtitles-Version: **`0.5.0`**. Aktuelle Linie: **`0.7.3`**.
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Kagevi Subtitles Live-Tab" width="860">
@@ -59,7 +59,7 @@ Erste Kagevi-Subtitles-Version: **`0.5.0`**. Aktuelle Linie: **`0.7.2`**.
 | **SteamVR HUD** | OpenVR-Overlay (`/vr-overlay`) — Untertitel nur für den Träger in PCVR; getrennt von OBS und VRChat |
 | **Ops** | Diagnostics-ZIP; Werksreset und Profile (Dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD); UI-Locales en / de / ru / ja / ko / zh |
 
-Kompaktes Telefon-Layout für Zweitmonitore verfügbar.
+Kompaktes Telefon-Layout für ein schmales Fenster oder einen Zweitmonitor. Die angepinnte Statusleiste ist dort eine einzeilige Phasenzusammenfassung; **Details** öffnet die vollständigen Statuswerte für ASR / WebSocket / Worker / OBS CC.
 
 ## Screenshots
 
@@ -236,7 +236,7 @@ Kein Python, Node.js oder CUDA im Core-Installer. CUDA ist ein optionaler Local-
 
 ## Schnellstart
 
-1. Installieren aus `Kagevi Subtitles_0.7.2_x64-setup.exe` (oder dem neuesten Build in Ihrem Release-Ordner).
+1. Installieren aus `Kagevi Subtitles_0.7.3_x64-setup.exe` (oder dem neuesten Build in Ihrem Release-Ordner).
 2. **Kagevi Subtitles.exe** starten — das Dashboard öffnet sich unter `http://127.0.0.1:8765/`.
 3. In OBS eine **Browser Source** hinzufügen → `http://127.0.0.1:8765/overlay`.
 4. Bei Bedarf Übersetzung und Untertitel-Stil konfigurieren, dann **Start**.
@@ -247,7 +247,7 @@ Kein Python, Node.js oder CUDA im Core-Installer. CUDA ist ein optionaler Local-
 7. Optional **PCVR HUD** — **Module → SteamVR HUD** → **SteamVR starten** (Hero-Karte) → Platzierung und **Was anzeigen** konfigurieren → **Untertitel-Overlay aktivieren** und/oder **Chat-Overlay aktivieren** → **Start** auf Live (für Untertitel) → Modulfenster schließen. Quest Standalone zeigt dieses HUD nicht.
 8. Optional **Twitch-Chat** — **Module → Twitch** → **Broadcaster-Token holen** (Redirect über `/tts`) → **Verbinden** (tritt dem Streamer-Chat automatisch bei). Extra-Kanäle und Bot-Konto optional. **Chat sprechen** / **Kanalereignisse sprechen** für TTS (unabhängig vom Untertitel-TTS; für IRC kein Live-**Start** nötig). Bei altem Token ohne `chat:read` erneut **Broadcaster-Token holen**.
 
-Eine Statusleiste (ASR / WebSocket / Worker / OBS CC + Start/Stop) bleibt auf jedem Tab angepinnt — vollständig auf Live, kompakt sonst.
+Eine Statusleiste (ASR / WebSocket / Worker / OBS CC + Start/Stop) bleibt auf jedem Tab angepinnt. Im Standard-Layout ist sie auf Live vollständig und auf den übrigen Tabs kompakt; im kompakten Layout wird immer die einzeilige Zusammenfassung verwendet, vollständige Verbindungsstatus stehen unter **Details** zur Verfügung.
 
 Schritt-für-Schritt-UI-Guide: [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html)
 
@@ -278,6 +278,7 @@ Schritt-für-Schritt-UI-Guide: [Wiki](https://kiriuru.github.io/Kagevi-Subtitles
 | Text bleibt nach App-Schließung | Overlay löscht über `/live`-Probe + Idle-Replay beim Reconnect; Build aktualisieren, wenn eine alte Browser Source den letzten Frame behält |
 | Port belegt | `8765` freigeben oder Bind ändern (Dev-Builds) |
 | Local ASR fehlt auf Live | Module → Local ASR: Wizard bis `ready` abschließen |
+| Browser-ASR-Diagnosezähler fehlen | Aktivieren Sie unter **Tools & Daten** die vollständige Diagnoseprotokollierung oder detaillierte Laufzeitmetriken und speichern Sie; solange beide Optionen aus sind, werden die erweiterten Zähler nicht erfasst |
 | SteamVR HUD nicht sichtbar | Nur PCVR; **SteamVR starten** in der Hero-Karte; **Untertitel-Overlay aktivieren** und/oder **Chat-Overlay aktivieren** + **Start** auf Live (Untertitel); SteamVR läuft |
 | SteamVR startet nach manuellem Beenden neu | Build aktualisieren — HUD darf `VR_Init` erst wieder aufrufen, wenn Sie SteamVR erneut aus dem Modul starten |
 

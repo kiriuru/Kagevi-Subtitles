@@ -1,6 +1,6 @@
-# Kagevi Subtitles 0.7.2 — Технический документ
+# Kagevi Subtitles 0.7.3 — Технический документ
 
-Актуально для линии кода, где `voicesub-types::PROJECT_VERSION = "0.7.2"`.
+Актуально для линии кода, где `voicesub-types::PROJECT_VERSION = "0.7.3"`.
 
 Этот документ описывает layout проекта Kagevi Subtitles, контракт HTTP/WebSocket/Tauri IPC, схему конфигурации, поток данных через Rust runtime и поверхности frontend. Документ — **канонический технический справочник** для активной разработки. README — обзор продукта; CHANGELOG — история релизов; политика агентов — `AGENTS.md`.
 
@@ -27,6 +27,7 @@
 - [15. Стили субтитров и overlay](#15-стили-субтитров-и-overlay)
 - [16. OBS Closed Captions](#16-obs-closed-captions)
 - [17. TTS-модуль](#17-tts-модуль)
+- [17.1 Модуль Twitch](#171-модуль-twitch)
 - [18. Модуль Local ASR](#18-модуль-local-asr)
 - [18b. Модуль VRChat Chatbox OSC](#18b-модуль-vrchat-chatbox-osc)
 - [18c. Модуль SteamVR OpenVR HUD overlay](#18c-модуль-steamvr-openvr-hud-overlay)
@@ -50,8 +51,9 @@
 | --- | --- |
 | `docs/WIKI.ru.md` | Пользовательский гайд (RU) |
 | `docs/WIKI.en.md` | Пользовательский гайд (EN) |
-| `docs/TECHNICAL_ARCHITECTURE.en.md` | Техническая архитектура (English) |
-| `docs/CHANGELOG.md` | История изменений |
+| `docs/TECHNICAL_ARCHITECTURE.md` | Техническая архитектура (RU) — этот файл |
+| `docs/TECHNICAL_ARCHITECTURE.en.md` | Техническая архитектура (EN) — держать в parity |
+| `docs/CHANGELOG.md` / `docs/CHANGELOG.en.md` | История релизов |
 | `AGENTS.md` | Политика для агентов |
 
 ## Краткая справка
@@ -62,7 +64,7 @@
 # Тесты Rust
 cargo test --workspace
 
-# Сборка frontend (dashboard + worker + TTS + Local ASR + VRChat + SteamVR HUD)
+# Сборка frontend (dashboard + worker + TTS + Twitch + Local ASR + VRChat + SteamVR HUD)
 npm run build
 
 # NSIS-релиз (Windows)
@@ -99,6 +101,8 @@ Tauri dev: встроенный HTTP на `http://127.0.0.1:8765`; главны�
 | `GET /api/exports/diagnostics` | Diagnostics ZIP с редактированием секретов |
 | `GET /api/obs/url` | `{ overlay_url }` для OBS |
 | `GET /api/asr/local/status` | Готовность модуля Local ASR / deps / model |
+| `GET /api/tts/status` | Subtitle TTS: enabled / waiting-for-Live |
+| `GET /api/twitch/status` | Twitch IRC + опциональный chat TTS |
 | `GET /api/vrchat/status` | Модуль VRChat Chatbox: enabled / слой / last send |
 | `GET /api/vrchat/config` | Config модуля VRChat |
 | `POST /api/vrchat/config/save` | Сохранить config VRChat |
@@ -142,8 +146,9 @@ Production Tauri dashboard и окна модулей используют in-pr
 - опциональный перевод на **0..4 линии** (`translation_1`…`translation_4`) с независимым выбором провайдера на слот;
 - единая маршрутизация subtitle payload в Svelte dashboard, vanilla OBS overlay и OBS Closed Captions;
 - опциональный **TTS-модуль** (озвучка субтитров; без окна, нужен Эфир);
-- опциональный **модуль Twitch** (IRC, фильтры, опциональный chat TTS независимо от TTS субтитров);
+- опциональный **модуль Twitch** (IRC, EventSub-алерты, фильтры, опциональный chat/event TTS независимо от TTS субтитров);
 - опциональный **модуль Local ASR** (`/local-asr`, режим `local_parakeet` при `local_module.ready`);
+- опциональные **VRChat Chatbox OSC** (`/vrchat`) и **SteamVR OpenVR HUD** (`/vr-overlay`);
 - экспорт diagnostics ZIP и client-side trace logs.
 
 **Режимы ASR:** `browser_google` (default Web Speech на `/google-asr`) и опциональный `local_parakeet` (модуль Local ASR, gate `asr.local_module.ready`).
@@ -154,25 +159,27 @@ Production Tauri dashboard и окна модулей используют in-pr
 - без cloud backend, accounts, hosted database;
 - **Node.js запрещён в shipped runtime**; Vite/Node — только на машине разработчика/сборки;
 - dashboard и worker — Svelte (compile-time bundle); overlay — **vanilla HTML/JS** (без Svelte);
-- **WebView2 Runtime** — обязателен для Tauri shell (`Kagevi Subtitles.exe`, dashboard, `/tts`, `/local-asr`, `/vrchat`, `/vr-overlay`); NSIS installer может поставить bootstrapper.
+- **WebView2 Runtime** — обязателен для Tauri shell (`Kagevi Subtitles.exe`, dashboard, `/tts`, `/twitch`, `/local-asr`, `/vrchat`, `/vr-overlay`); NSIS installer может поставить bootstrapper.
 - Chrome — отдельная system dependency для Web Speech worker; core installer не тянет Python/torch/Node. Deps ONNX/CUDA и веса модели Local ASR — **lazy-download** в `user-data/modules/local-asr/` (не в core installer).
 
 ## 2. Технологический стек
 
 | Слой | Технологии |
 | --- | --- |
-| Core runtime | Rust 1.85+ (edition 2024), Tokio, Axum 0.8 |
+| Core runtime | Rust 1.88+ (edition 2024), Tokio, Axum 0.8 |
 | Desktop shell | Tauri 2 → `Kagevi Subtitles.exe` (NSIS `setup.exe`) |
 | Dashboard UI | Svelte 5 + Vite → `bin/dashboard/` |
 | Browser worker | Svelte 5 + Vite → `bin/worker/` |
 | TTS UI | Svelte 5 + Vite → `bin/tts/` |
 | Twitch UI | Svelte 5 + Vite → `bin/twitch/` |
 | Local ASR UI | Svelte 5 + Vite → `bin/local-asr/` |
+| VRChat UI | Svelte 5 + Vite → `bin/vrchat/` |
+| SteamVR HUD UI | Svelte 5 + Vite → `bin/vr-overlay/` |
 | OBS overlay | Vanilla HTML/CSS/JS → `bin/overlay/` |
 | Config | TOML (`user-data/config.toml`), JSON-shaped document inside |
 | HTTP client (providers) | `reqwest` + rustls |
 | Logging | `tracing` + rotating files + opt-in JSONL |
-| TTS sidecar | Embedded Python exe в `bin/modules/tts/runtime/` (не в core Rust) |
+| TTS sidecar | Встроенный `google_tts_fetch.exe` в `bin/modules/tts/runtime/win-x64/` (gTTS Python path; не core Rust) |
 | Local ASR inference | `parakeet-rs` + ONNX Runtime DLL (CPU / опционально CUDA EP) |
 
 **Запрещено в active tree:** React, Webpack, Electron, pywebview, FastAPI runtime, in-process NeMo/torch.
@@ -207,6 +214,8 @@ flowchart LR
     TTS["TTS module"]
     TWITCH["Twitch module"]
     LASRUI["Local ASR UI"]
+    VRCHAT["VRChat OSC"]
+    VROVL["SteamVR HUD"]
   end
 
   TA <-->|Tauri IPC| RT
@@ -221,6 +230,8 @@ flowchart LR
   RT --> TTS
   RT --> TWITCH
   RT --> LASRUI
+  RT --> VRCHAT
+  RT --> VROVL
 ```
 
 **Hot path (browser):** `external_asr_update` (WS) → transcript controller → subtitle lifecycle → translation dispatcher → `overlay_update` (WS live + Tauri `runtime-event`) → OBS overlay + dashboard. **Hot path (local ASR):** mic → VAD/decode → `PartialEmitCoordinator` (`should_emit`) → тот же ingest, что и browser. `subtitle_payload_update` — только Tauri IPC snapshot/replay (не дублируется на live `/ws/events`). Replay при WS connect = `runtime_update` + `overlay_update` + `ui_config_sync`. Partial `transcript_update` коалесится (по умолчанию 90 ms); subtitle lifecycle и `overlay_update` видят каждый partial.
@@ -257,12 +268,13 @@ F:\AI\VoiceSub\
 │   ├── dashboard/              # Vite build output
 │   ├── worker/                 # Worker bundle
 │   ├── tts/                    # TTS UI bundle
+│   ├── twitch/                 # Twitch UI bundle
 │   ├── local-asr/              # Local ASR UI bundle
 │   ├── vrchat/                 # VRChat UI bundle
 │   ├── vr-overlay/             # SteamVR HUD UI bundle
 │   ├── overlay/                # Vanilla OBS overlay
 │   ├── fonts/                  # Project fonts
-│   └── modules/                # Sidecar modules (tts, local-asr, vrchat, vr-overlay)
+│   └── modules/                # Sidecar modules (tts, twitch, local-asr, vrchat, vr-overlay)
 │
 ├── tests/
 │   ├── golden/                 # Regression fixtures
@@ -277,14 +289,14 @@ F:\AI\VoiceSub\
 
 | Поверхность | В git | После `npm run build` / installer |
 | --- | --- | --- |
-| `crates/`, `src/`, `src-worker/`, `src-tts/`, `src-local-asr/`, `src-vrchat/`, `src-vr-overlay/` | да | компилируется в exe + static |
-| `bin/dashboard`, `bin/worker`, `bin/tts`, `bin/local-asr`, `bin/vrchat`, `bin/vr-overlay` | build output (tracked или CI) | в NSIS `resources/bin/` |
+| `crates/`, `src/`, `src-worker/`, `src-tts/`, `src-twitch/`, `src-local-asr/`, `src-vrchat/`, `src-vr-overlay/` | да | компилируется в exe + static |
+| `bin/dashboard`, `bin/worker`, `bin/tts`, `bin/twitch`, `bin/local-asr`, `bin/vrchat`, `bin/vr-overlay` | build output | в NSIS `resources/bin/` |
 | `bin/overlay/` | да | в installer |
 | `user-data/`, `logs/` | нет | создаётся при runtime |
 
 ## 5. Rust workspace (crates)
 
-Workspace members (`Cargo.toml`): 18 domain crates + `src-tauri` (отдельного `xtask` нет).
+Workspace members (`Cargo.toml`): **19** domain crates + `src-tauri` (отдельного `xtask` нет).
 
 ### Граф зависимостей (упрощённо)
 
@@ -293,7 +305,8 @@ voicesub-types (Layer 0: DTO, WS types, errors)
     ↑
 voicesub-config, voicesub-subtitle, voicesub-translation, voicesub-browser,
 voicesub-ws, voicesub-logging, voicesub-export, voicesub-obs, voicesub-audio,
-voicesub-tts, voicesub-twitch, voicesub-asr-local, voicesub-vrchat, voicesub-vr-overlay, voicesub-partial-emit (Layer 1–2)
+voicesub-tts, voicesub-twitch, voicesub-asr-local, voicesub-vrchat, voicesub-vr-overlay,
+voicesub-partial-emit, voicesub-transcript-text (Layer 1–2)
     ↑
 voicesub-runtime (Layer 3: wiring, HTTP router, orchestration)
     ↑
@@ -321,6 +334,7 @@ src-tauri (Layer 4: IPC, window, bundle only)
 | `voicesub-vrchat` | VRChat Chatbox OSC output (`/chatbox/input`) |
 | `voicesub-vr-overlay` | SteamVR OpenVR HUD (`VRApplication_Background` → фолбэк `_Overlay`, `IVROverlay_028` → `_027`) |
 | `voicesub-partial-emit` | Shared partial emit policy (`word_growth` / `char_delta`, coalesce) — **применяется на пути Local ASR**; browser Web Speech не вызывает `should_emit` |
+| `voicesub-transcript-text` | Пост-ASR phrase format / пунктуация (`transcript_format`) — **принудительно выключен / UI скрыт** в текущих сборках |
 | `voicesub-runtime` | `RuntimeService`, HTTP router, transcript controller, session wiring |
 
 **Правило:** бизнес-логика не живёт в `src-tauri/`; Tauri — IPC + lifecycle hooks only.
@@ -380,7 +394,7 @@ src-tauri (Layer 4: IPC, window, bundle only)
 | `subtitle_lifecycle` | TTL, sync-флаги; deprecated timing-ключи только normalize |
 | `source_text_replacement` | Find/replace для ASR текста (кастомные пары + builtin-словарь плохих слов / нормализация обходов; в `TranscriptController` до subtitle/translation). Builtin — только словарь целых слов/вариантов для всех языков (`data/source_text_builtin_pairs.json`; без infix-стемов). Латиница/кириллица/Hangul — границы слова; Han/kana — изолированная запись целиком (полные фразы в словарь, не внутри композитов). `whole_words` — только для своих пар. Маска по длине: 4+ → первая+последняя; короче 4 → только первая; формы с `*` не трогаются |
 | `transcript_format` | Пайплайн нарезки фраз после ASR (сейчас **принудительно выкл. / UI скрыт**) |
-| `logging` | `full_enabled` — главный переключатель deep diagnostics; `runtime_metrics_enabled` — подробные runtime-метрики Tools / счётчики decode Local ASR (по умолчанию выкл.; без high-churn `diagnostics_update` при активном распознавании) |
+| `logging` | `full_enabled` — главный переключатель deep diagnostics; `runtime_metrics_enabled` — подробные runtime-метрики Tools / счётчики decode Local ASR (по умолчанию выкл.; без high-churn `diagnostics_update` при активном распознавании). Любой из переключателей включает расширенные счётчики финализации Browser ASR; если оба выключены, они отсутствуют |
 | `updates` | Проверка GitHub Releases (`enabled`, `github_repo`, `check_interval_hours`, `latest_known_version`, …) |
 
 ### Режим ASR (Kagevi Subtitles 0.6.0)
@@ -406,7 +420,7 @@ Ready для `local_parakeet` — runtime gate (`asr.local_module.ready`), не 
 
 `user-data/profiles/{name}.json` — именованные снимки через `/api/profiles/*`.
 
-Каждый профиль хранит payload dashboard `config.toml` **и** объект `modules` со снимками `config.toml` TTS, Local ASR, VRChat и SteamVR HUD (`vr_overlay`). `POST /api/profiles/{name}` всегда захватывает текущие файлы модулей. `POST /api/profiles/{name}/apply` пишет ядро + модули на диск и рассылает `ui_config_sync` (тема/язык/шрифт во все окна) и `module_config_sync` (открытые UI модулей перечитывают настройки). `POST /api/settings/reset-defaults` применяет профиль `default` и заполняет отсутствующие снимки модулей заводскими значениями. Скачанные модели/ORT Local ASR не удаляются.
+Каждый профиль хранит payload dashboard `config.toml` **и** объект `modules` со снимками `config.toml` TTS, Twitch, Local ASR, VRChat и SteamVR HUD (`vr_overlay`). `POST /api/profiles/{name}` всегда захватывает текущие файлы модулей. `POST /api/profiles/{name}/apply` пишет ядро + модули на диск и рассылает `ui_config_sync` (тема/язык/шрифт во все окна) и `module_config_sync` (открытые UI модулей перечитывают настройки). `POST /api/settings/reset-defaults` применяет профиль `default` и заполняет отсутствующие снимки модулей заводскими значениями. Скачанные модели/ORT Local ASR не удаляются.
 
 Старые профили без `modules` по-прежнему применяют настройки панели; модули не трогаются, кроме заводского сброса.
 
@@ -428,7 +442,7 @@ Ready для `local_parakeet` — runtime gate (`asr.local_module.ready`), не 
 | GET | `/api/health` | loopback token | Liveness + WS connections + worker connected |
 | GET | `/api/version` | loopback token | Product metadata + `sync` (updates config, `update_available`, `latest_known_version`) |
 
-**Loopback API auth:** окна Tauri получают per-session token через IPC `get_loopback_api_token` и шлют `x-kagevi-subtitles-token` (также принимаются `x-kagevi-voice-token`, legacy `x-voicesub-token`). App HTML (`/`, `/tts`, `/twitch`, `/local-asr`, `/vrchat`, `/vr-overlay`, `/google-asr`, `/google-asr-compact`) требует одноразовый `?bootstrap=<nonce>` (HttpOnly cookie `kagevi_loopback`) **или** уже валидную session cookie/header — иначе **401** (исключение: неаутентифицированный `/tts` отдаёт только минимальный Twitch OAuth shell). `POST /api/tts/twitch/oauth-complete` публичный (bridge редиректа Twitch в system browser — только pending token/error). OBS overlay **не** вызывает protected `/api/*` (только `/live` + WebSocket).
+**Loopback API auth:** окна Tauri получают per-session token через IPC `get_loopback_api_token` и шлют `x-kagevi-subtitles-token` (также принимаются `x-kagevi-voice-token`, legacy `x-voicesub-token`). App HTML (`/`, `/tts`, `/twitch`, `/local-asr`, `/vrchat`, `/vr-overlay`, `/google-asr`, `/google-asr-compact`) требует одноразовый `?bootstrap=<nonce>` (HttpOnly cookie `kagevi_loopback`) **или** уже валидную session cookie/header — иначе **401** (исключение: неаутентифицированный `/tts` отдаёт только минимальный Twitch OAuth shell). `POST /api/twitch/oauth-complete` и alias `POST /api/tts/twitch/oauth-complete` публичные (bridge редиректа Twitch в system browser — только pending token/error). OBS overlay **не** вызывает protected `/api/*` (только `/live` + WebSocket).
 
 ### Devices / OpenAI helpers
 
@@ -473,13 +487,33 @@ Ready для `local_parakeet` — runtime gate (`asr.local_module.ready`), не 
 
 | Method | Path | Назначение |
 | --- | --- | --- |
-| GET | `/api/tts/google` | Google Translate TTS proxy |
-| GET | `/api/tts/python` | TTS via embedded Python module |
-| GET | `/api/tts/python/status` | Python runtime probe |
+| GET | `/api/tts/status` | Бейдж subtitle TTS (`enabled`, `runtimeActive`, `waitingLive`) |
+| GET | `/api/tts/config` | Загрузка TTS config |
+| POST | `/api/tts/config/save` | Сохранение TTS config |
+| POST | `/api/tts/speak-sample` | Ручной sample speak (Rust orchestrator; без JS queue pump) |
+| POST | `/api/tts/queue/clear` | Очистка очереди озвучки субтитров |
+| POST | `/api/tts/planner/reset` | Сброс состояния speech planner |
+| GET | `/api/tts/devices` | Список устройств вывода WASAPI / cpal |
+| GET | `/api/tts/telemetry` | Снимок telemetry playback / queue |
+| GET | `/api/tts/routing` | Статус legacy per-process audio routing |
+| GET | `/api/tts/google` | Google Translate TTS HTTP proxy |
+| GET | `/api/tts/python` | TTS через встроенный `google_tts_fetch` |
+| GET | `/api/tts/python/status` | Probe Python / embedded fetcher |
 | GET | `/api/tts/voices?provider=` | Каталог голосов/языков движка (`browser_google` / `python_stdlib` → коды gTTS; `winrt` → системные голоса) |
-| POST | `/api/tts/twitch/oauth-open` | Open Twitch OAuth in system browser |
-| GET | `/api/tts/twitch/oauth-pending` | Poll pending token **или** OAuth error (`status`: `token` \| `error` \| `none`) |
-| POST | `/api/tts/twitch/oauth-complete` | **Публичный** bridge: store OAuth token **или** cancel/deny из браузера (`error` + `message`) |
+| GET | `/api/twitch/status` | Состояние модуля Twitch + `speakChat` |
+| GET | `/api/twitch/config` | Загрузка Twitch config |
+| POST | `/api/twitch/config/save` | Сохранение Twitch config (hot-apply фильтров/TTS; без reconnect IRC/EventSub) |
+| POST | `/api/twitch/connect` | Подключение IRC (+ EventSub при наличии broadcaster token) |
+| POST | `/api/twitch/disconnect` | Отключение IRC / EventSub |
+| POST | `/api/twitch/speak-sample` | Ручной sample chat-TTS |
+| POST | `/api/twitch/queue/clear` | Очистка очереди chat/event TTS |
+| GET | `/api/twitch/devices` | Список устройств вывода chat TTS |
+| POST | `/api/twitch/oauth-open` | Открыть Twitch OAuth в system browser |
+| GET | `/api/twitch/oauth-pending` | Poll pending token **или** OAuth error (`status`: `token` \| `error` \| `none`) |
+| POST | `/api/twitch/oauth-complete` | **Публичный** bridge: store OAuth token **или** cancel/deny из браузера |
+| POST | `/api/tts/twitch/oauth-open` | Alias `/api/twitch/oauth-open` |
+| GET | `/api/tts/twitch/oauth-pending` | Alias `/api/twitch/oauth-pending` |
+| POST | `/api/tts/twitch/oauth-complete` | Alias `/api/twitch/oauth-complete` (registered redirect по-прежнему `/tts`) |
 
 ### Local ASR (`/api/asr/local/*`)
 
@@ -502,6 +536,8 @@ Protected like other `/api/*`. Полная таблица в [§18 Модуль
 | GET | `/tts` | `bin/tts/index.html` (без auth — только OAuth shell) |
 | GET | `/twitch` | `bin/twitch/index.html` |
 | GET | `/local-asr` | `bin/local-asr/index.html` |
+| GET | `/vrchat` | `bin/vrchat/index.html` |
+| GET | `/vr-overlay` | `bin/vr-overlay/index.html` |
 | GET | `/project-fonts.css` | Generated `@font-face` from `bin/fonts/` |
 
 ### Static mounts
@@ -515,6 +551,8 @@ Protected like other `/api/*`. Полная таблица в [§18 Модуль
 | `/tts-assets` | `bin/tts/` |
 | `/twitch-assets` | `bin/twitch/` |
 | `/local-asr-assets` | `bin/local-asr/` |
+| `/vrchat-assets` | `bin/vrchat/` |
+| `/vr-overlay-assets` | `bin/vr-overlay/` |
 | `/project-fonts` | `bin/fonts/` |
 
 `bin/` резолвится через `ProjectPaths::locate_bin_dir()` — workspace `bin/` или Tauri NSIS `resources/bin/`.
@@ -563,12 +601,12 @@ Protected like other `/api/*`. Полная таблица в [§18 Модуль
 
 **Stale guard:** overlay (`overlay.js` + `ws-stale-guard-logic.js`) отбрасывает устаревшие события после stop/start (timestamp-first при reset sequence). Guard сбрасывается, когда overlay видит, что runtime недоступен, чтобы sequences нового процесса не блокировались.
 
-### In-process runtime events — Tauri dashboard + TTS (0.5.2+)
+### In-process runtime events — Tauri dashboard + модули
 
 **Реализация:** `RuntimeEventBus` (`crates/voicesub-ws/src/event_bus.rs`) + Tauri emit `runtime-event` (`src-tauri/src/lib.rs`).
 
-- Главный dashboard (`src/lib/runtime-events.ts`) и TTS-модуль (`src-tts/App.svelte`) **не открывают** `ws://127.0.0.1:8765/ws/events` — получают те же envelope `{ type, payload }` через канал событий Tauri.
-- При subscribe: сначала `listen(runtime-event)` (буфер live-кадров), затем IPC `get_runtime_state_snapshot`, затем drain буфера — чтобы stale snapshot не перезаписал более новый live event. Dashboard replay предпочитает `overlay_update` (fallback — `subtitle_payload_update`); TTS replay — `runtime_update` + `twitch_connection_update` + `ui_config_sync`.
+- Главный dashboard (`src/lib/runtime-events.ts`), TTS-модуль (`src-tts/App.svelte`) и Twitch-модуль (`src-twitch/App.svelte`) **не открывают** `ws://127.0.0.1:8765/ws/events` — получают те же envelope `{ type, payload }` через канал событий Tauri.
+- При subscribe: сначала `listen(runtime-event)` (буфер live-кадров), затем IPC `get_runtime_state_snapshot`, затем drain буфера — чтобы stale snapshot не перезаписал более новый live event. Dashboard replay предпочитает `overlay_update` (fallback — `subtitle_payload_update`). Окна модулей фильтруют live envelope по `event_routing.rs` (см. §10); TTS **не** получает события `twitch_*`.
 - WS publisher (`WsEventPublisher`) дублирует большинство broadcast в EventBus; OBS overlay по-прежнему только WS. **Twitch chat** — `publish_event_bus_only` (без fanout на `/ws/events`); обновления connection идут в hub для snapshot replay.
 
 **Legacy:** `src/lib/ws.ts` (`EventsSocket`) — для dev / опциональных внешних browser-клиентов; production Tauri shell использует `runtime-events.ts`.
@@ -597,7 +635,7 @@ Protected like other `/api/*`. Полная таблица в [§18 Модуль
 
 **Регистрация:** `src-tauri/src/lib.rs` → `tauri::generate_handler!`
 
-**Capabilities (на окно):** `src-tauri/capabilities/default.json` (main — только shell `allow-voicesub-ipc`), `tts.json` (`allow-voicesub-tts-ipc`), `local-asr.json` (`allow-voicesub-local-asr-ipc`), `vrchat.json` (`allow-voicesub-vrchat-ipc`), `vr-overlay.json` (`allow-voicesub-vr-overlay-ipc`). `get_loopback_api_token` в allowlist на всех. Все capabilities запрещают frontend `core:event` emit / emit-to (только listen). Матрица ACL — тесты `src-tauri/src/acl_matrix.rs`.
+**Capabilities (на окно):** `src-tauri/capabilities/default.json` (main — только shell `allow-voicesub-ipc`), `tts.json` (`allow-voicesub-tts-ipc`), `twitch.json` (`allow-voicesub-twitch-ipc`), `local-asr.json` (`allow-voicesub-local-asr-ipc`), `vrchat.json` (`allow-voicesub-vrchat-ipc`), `vr-overlay.json` (`allow-voicesub-vr-overlay-ipc`). `get_loopback_api_token` в allowlist на всех. Все capabilities запрещают frontend `core:event` emit / emit-to (только listen). Матрица ACL — тесты `src-tauri/src/acl_matrix.rs`.
 
 ### Shell-команды (только `main`)
 
@@ -605,6 +643,8 @@ Protected like other `/api/*`. Полная таблица в [§18 Модуль
 | --- | --- |
 | `get_loopback_api_token` | Per-session token для protected `/api/*` (окна Tauri; HTML не должен встраивать токен) |
 | `get_runtime_state_snapshot` | Replay runtime/subtitle/overlay/translation/diagnostics для Tauri shell при connect |
+| `prepare_updater_staging` | Перенаправить `TEMP`/`TMP` процесса в корень install/project перед скачиванием in-app updater |
+| `abort_updater_staging` | Восстановить `TEMP`/`TMP` и удалить частичный staging при ошибке |
 | `set_dashboard_layout` | Окно compact (390×844) vs standard (1280×900) |
 | `tts_open_window` | Открыть/сфокусировать webview `/tts` |
 | `twitch_open_window` | Открыть/сфокусировать webview `/twitch` |
@@ -638,6 +678,7 @@ ACL webview: только `get_loopback_api_token`. Open/focus — shell-ком�
 | `webview_memory.rs` | Политика suspend/memory WebView2 (`WebviewMemoryManager`) |
 | `dashboard_nav.rs` | Helpers URL главного webview |
 | `webview2_gate.rs` | Проверка наличия WebView2 runtime перед созданием окна |
+| `updater_staging.rs` | Staging `TEMP`/`TMP` для in-app updater + очистка хвостов |
 | `tts.rs` | Только open/focus окна TTS |
 | `twitch.rs` | Только open/focus окна Twitch |
 | `local_asr.rs` | Только open/focus окна Local ASR |
@@ -647,7 +688,7 @@ ACL webview: только `get_loopback_api_token`. Open/focus — shell-ком�
 
 **События Tauri (shell-клиенты):** `runtime-event` (envelope в форме WS), `tts-speech-activity` / `playback-finished` — только **`emit_to(tts)`** (не global `emit`).
 
-**`runtime-event` routing (per window):** bus→IPC pump (`src-tauri/src/ipc_pump.rs`, фильтры в `event_routing.rs`) эмитит через `emit_to(label, …)`, не global `emit`. **Main** dashboard получает все envelope; **tts** window — только `twitch_chat_message`, `twitch_connection_update`, `runtime_update`, `runtime_status`, `ui_config_sync`; **local-asr** window — только `ui_config_sync` (живая тема/локаль/шрифт без Save); **vrchat** и **vr-overlay** — `ui_config_sync`, `runtime_update`, `module_config_sync`. UI Local ASR, TTS, VRChat и SteamVR HUD **не** открывают `/ws/events` для UI sync (только BroadcastChannel + Tauri IPC) — иначе клиент всё равно получает overlay/runtime на полной частоте. `setLocale` идемпотентен, чтобы обработчики locale-changed / BroadcastChannel не зацикливались. Высокочастотный `transcript_update` / `overlay_update` не флудит IPC модулей. Payload по ссылке (без deep-clone). **`overlay_update` IPC на main dashboard коалесится** (trailing-edge, default 90 ms, env `VOICESUB_OVERLAY_IPC_MIN_INTERVAL_MS`); OBS `/ws/events` получает каждый кадр. `runtime_update` / `translation_update` сбрасывают pending overlay немедленно. При `RecvError::Lagged` — метрики `event_bus_consumer_lagged_*`, pending snapshot resync (последний нужный sync не дропается; 200 ms coalesce между follow-up), затем `snapshot_to_envelopes` (overlay предпочтительнее raw subtitle).
+**`runtime-event` routing (per window):** bus→IPC pump (`src-tauri/src/ipc_pump.rs`, фильтры в `event_routing.rs`) эмитит через `emit_to(label, …)`, не global `emit`. **Main** dashboard получает все envelope; **tts** window — `runtime_update`, `runtime_status`, `ui_config_sync`, `module_config_sync` (без `twitch_*`); **twitch** window — `twitch_chat_message`, `twitch_channel_event`, `twitch_connection_update`, `runtime_update`, `ui_config_sync`, `module_config_sync`; **local-asr** window — только `ui_config_sync` и `module_config_sync`; **vrchat** и **vr-overlay** — `ui_config_sync`, `runtime_update`, `module_config_sync`. UI Local ASR, TTS, Twitch, VRChat и SteamVR HUD **не** открывают `/ws/events` для UI sync (только BroadcastChannel + Tauri IPC) — иначе клиент всё равно получает overlay/runtime на полной частоте. `setLocale` идемпотентен, чтобы обработчики locale-changed / BroadcastChannel не зацикливались. Высокочастотный `transcript_update` / `overlay_update` не флудит IPC модулей. Payload по ссылке (без deep-clone). **`overlay_update` IPC на main dashboard коалесится** (trailing-edge, default 90 ms, env `VOICESUB_OVERLAY_IPC_MIN_INTERVAL_MS`); OBS `/ws/events` получает каждый кадр. `runtime_update` / `translation_update` сбрасывают pending overlay немедленно. При `RecvError::Lagged` — метрики `event_bus_consumer_lagged_*`, pending snapshot resync (последний нужный sync не дропается; 200 ms coalesce между follow-up), затем `snapshot_to_envelopes` (overlay предпочтительнее raw subtitle).
 
 **Partial coalescing:** partial `transcript_update` — leading-edge throttle в `TranscriptController` (default 90 ms, env `VOICESUB_TRANSCRIPT_PARTIAL_MIN_INTERVAL_MS`; новая фраза/`sequence` и все final — без задержки). Subtitle lifecycle и WS `overlay_update` видят каждый partial; ingest сначала обновляет subtitle, затем async fanout transcript. Коалесится только избыточный transcript IPC/WS канал.
 
@@ -767,6 +808,30 @@ ZIP пишутся в `user-data/exports/` как `diagnostics-{unix}_{ms}.zip`.
 
 **Defaults UI worker:** lang `ru-RU`, interim/continuous включены, force-finalization idle **1600 ms** (панель worker), max возраст сессии **180 s**.
 
+### Политика финализации (хвост interim)
+
+Chrome/Blink заменяет interim-гипотезу финалом движка **как есть** — облачный движок может вернуть финал **короче** уже показанного interim (хвостовые слова передекодируются на границе сегмента). Поэтому worker никогда не откатывает живые субтитры назад:
+
+- `mergeFinalWithInterimTail` (`src-worker/lib/asr/recognition-result-logic.ts`): если финал — **пословный префикс** последнего interim, а остаток — короткий хвост (≤ `FINAL_TAIL_MAX_WORDS` = 8 слов **и** ≤ `FINAL_TAIL_MAX_CHARS` = 80 символов), хвост приклеивается обратно перед коммитом финала. Перезапись середины, другая гипотеза и длинный хвост оставляют текст движка без изменений.
+- Overlap-режим: коммит финала вызывает `preferStableOverlapPartial(prev, next, { acceptSmallTrim: false })` — обрезка той же гипотезы на коммите не принимается (для показа interim обрезка ≤16 символов по-прежнему разрешена).
+- `onend` коммитит orphan interim в **обоих** режимах (`onend-orphan` / `overlap-active-onend`): Blink диспатчит только `end` и никогда не превращает interim в final, поэтому без этого последние слова теряются при любом завершении сессии без `isFinal` (15 с тишины, network-ошибка, `stop()` с пустым финалом).
+- Гигиена финалов в Continuous: Chrome может разбить одну фразу на длинный финал и хвостовое слово. `mergeFinalContinuation` дописывает короткий финал (≤60 символов, ≤ половины предыдущего, та же генерация, ≤3 с) к уже опубликованному блоку, не заменяя его, и никогда не дописывает к **forced**-финалу (`lastCommittedFinal.forced`). Финалы публикуются **сразу** — удержания/дебаунса нет, поэтому перевод стартует в момент прихода финала Chrome; точный повтор длинного финала (≥40 символов, ≤3 с) подавляется.
+- Кап overlap-фразы: `OVERLAP_PHRASE_MAX_CHARS` (**450**) применяется на **interim**-пути **только при включённом пословном выравнивании** — его чистое разрезание опирается на вычитание закоммиченного текста. Без выравнивания фраза коммитится на естественной границе ~1.8 с тишины, поэтому фраза не режется посреди предложения (фрагмент переводится как сломанное предложение), а пересланный Chrome блок не может вызывать финал на каждом interim. Когда кап активен, он срабатывает на **прирост** с последнего коммита — мера роста: `stripCommittedOverlap(display, overlapCommittedText)` — а `commitOverlapPhraseAtCapInternal(text, reason, visibleText)` публикует только этот прирост, тогда как `overlapCommittedText` сохраняет полный видимый текст как базу для следующего измерения. Тот же текст запоминается при **любом** hard-коммите (`hardCommitOverlapPhraseInternal` — тишина и кап). `stripCommittedOverlap` вычитает его из следующего interim/финала, поэтому следующий блок начинается с действительно новых слов — без перенесённого хвоста, без повтора фразы и без дублирующего финала. Сопоставление — самый длинный непрерывный участок закоммиченных слов, которым начинается живой текст (Chrome часто присылает блок с середины фразы), без учёта регистра и краевой пунктуации, минимум `OVERLAP_COMMITTED_MIN_WORDS` = 3 слова, окно `OVERLAP_COMMITTED_STRIP_MS` = 10 с; обрезанное последнее слово финала («…за гар» против «…за гарнитуру») сопоставляется частично, и живое слово сохраняется целиком. Если пословное выравнивание не удалось (Chrome передекодировал несколько слов), перенос ограничивается `OVERLAP_COMMITTED_MAX_CARRY_CHARS` = 15 символами по границе слова — целая повторённая фраза в начале следующего блока появиться не может. Причина: Chrome может заново прислать закоммиченный блок в начале следующего interim (новый результат передекодирует буфер), а soft-join намеренно сохраняет текст между рестартами слотов, из-за чего гипотеза может вырасти выше капа (наблюдались partial на 650 символов). Коммит такого сегмента одним финалом запускал long-segment flush, который гасит активный слот посреди монолога, поэтому граница капа **заменяет** flush, а не предшествует ему — `commitOverlapPhraseAtCapInternal` не вызывает `maybeFlushAfterCommittedLongSegment`. Всё поведение стрипа можно включить в **Расширенные настройки Web Speech → Обработка завершённых фраз → Пословное выравнивание** (`asr.browser.overlap_word_alignment`, по умолчанию **выключено**; применяется при следующем старте worker).
+
+**Soft-join сделан намеренно — не удалять.** В overlap-режиме `appendOverlapPhrase` склеивает пословные суффикс/префикс при handoff слотов, `softCommitOverlapPhraseInternal` держит один `client_segment_id` и отдаёт растущий partial, `overlapPhrasePrefix` переживает рестарты, coalesce-таймер закрывает фразу после ~1.8 с тишины в ASR, а `flushOverlapBuddyShadowOnHandoff` публикует последнюю гипотезу buddy. Именно это не даёт субтитрам пропадать, когда Chrome перезапускает распознавание посреди речи.
+
+Диагностика (payload `browser_asr_status` → `BrowserAsrGateway` → `BrowserAsrDiagnostics`), накопительно за сессию worker:
+
+| Счётчик | Смысл |
+| --- | --- |
+| `final_shorter_than_partial_count` | Финалы короче показанного interim (хвост восстановлен) |
+| `final_tail_restored_chars` | Суммарно восстановлено символов из таких interim |
+| `onend_with_partial_count` | `onend` при некоммитнутом interim (закоммичен как forced final или отброшен как дубль) |
+| `abort_with_partial_count` | `abort()` (watchdog / stopping timeout) выбросил некоммитнутый interim |
+| `late_final_after_forced_count` | Финал пришёл после forced final и отличается от его текста |
+
+Пять расширенных счётчиков собираются и присутствуют в payload `browser_asr_status` и в `BrowserAsrDiagnostics`, только когда включён `logging.full_enabled` или `logging.runtime_metrics_enabled`. Если оба выключены, они отсутствуют, а gateway/статус-снимки очищают устаревшие значения. Переключение любого из флагов отправляет подключённому worker `browser_asr_control` с действием `reload_settings`, чтобы ограничение применялось без перезапуска.
+
 **Silence rearm (только native continuous):** при `continuous=true` Chrome часто ждёт ~8 с тишины до `no-speech`. Watchdog циклит распознавание после **9000 ms** без start/result в рамках **текущего** mic-hot streak (`activeSpeechStallMs` / `web_speech_stalled`; cold-start **4.5 с**). Длинная пауза и новая речь **не** вызывают немедленный rearm — таймер stall стартует, когда mic снова становится горячим. В overlap / `continuous=false` этот путь **не** используется (свой silence rearm). Задержка `no_speech` фиксированная (`no_speech_restart_delay_ms`, по умолчанию 150) без накопительного +800 ms backoff. Задержка `network` / `audio_capture` тоже фиксированная (`network_reconnect_initial_ms`, по умолчанию 500) — без экспоненциального роста.
 
 **Visible idle rearm (все режимы):** если окно worker видимо, mic тихий и нет transcript activity (`lastStartAtMs` / `lastResultAtMs`) **30 с** (`visibleIdleRestartMs`; скрытое окно — **60 с**), watchdog force-rearm (`watchdog forced rearm`). Отдельно от active-speech stall (**9 с** при энергии на mic).
@@ -786,12 +851,13 @@ ZIP пишутся в `user-data/exports/` как `diagnostics-{unix}_{ms}.zip`.
 
 ### Расширенные настройки Web Speech (dashboard)
 
-**UI:** Settings → More → Recognition → «Расширенные настройки Web Speech» (`WebSpeechAdvancedSettings.svelte`). У каждого числового поля — кнопка **`!`** (`FieldHelpButton.svelte`) с локализованным описанием (en, de, ru, ja, ko, zh); клик — popover, hover — `title`.
+**UI:** Settings → More → Recognition → «Расширенные настройки Web Speech» (`WebSpeechAdvancedSettings.svelte`). У каждого поля и переключателя — кнопка **`!`** (`FieldHelpButton.svelte`) с локализованным описанием (en, de, ru, ja, ko, zh); клик — popover, hover — `title`.
 
 **Маппинг config:**
 
 | Секция UI | Путь config | Runtime |
 | --- | --- | --- |
+| Обработка завершённых фраз | `asr.browser.overlap_word_alignment` | Финализация overlap в worker (`stripCommittedOverlap`) — применяется при следующем старте worker |
 | Пороги forced final | `asr.browser.force_final_min_*` | Browser worker (`transcript-logic.ts`) |
 | Перезапуск и восстановление | `asr.browser.*_restart_delay_ms`, `minimum_reconnect_interval_ms`, `stuck_stopping_timeout_ms` | Worker session manager |
 | Сеть | `asr.browser.network_reconnect_*` | Worker: фиксированная задержка restart (`network` / `audio_capture`) |
@@ -802,6 +868,7 @@ ZIP пишутся в `user-data/exports/` как `diagnostics-{unix}_{ms}.zip`.
 
 | Ключ | Default |
 | --- | ---: |
+| `overlap_word_alignment` | false |
 | `force_final_min_chars` | 8 |
 | `force_final_min_stable_ms` | 750 |
 | `minimum_reconnect_interval_ms` | 500 |
@@ -1024,7 +1091,7 @@ Live path: plan → resolve голоса (`voice_resolve.rs`: remap `lang_voices
 | Config I/O | `config.rs` | In-memory cache; atomic save; corrupt backup |
 | Planner | `subtitle_speech.rs` | `completed_with_partial` speech planning; `completed_sequence` для dedupe |
 | Chat log UI | `src-twitch/lib/twitch-chat-log.ts` | Dedupe по Twitch `id` / `event_sequence` перед prepend |
-| Voice gain | `voicesub-audio/playback.rs`, `config.rs` | clamp `speech_volume` **0–150%**; Twitch override наследует или переопределяет root |
+| Voice gain | `voicesub-audio/playback.rs`, `config.rs` | clamp `speech_volume` **0–200%**; Twitch override наследует или переопределяет root |
 
 **Удалено в 0.5.4 (чистка TTS):** `speech-engine.ts`, browser playback в `google-tts.ts`, deprecated IPC (`tts_enqueue`, `tts_plan_subtitle_speech`, `tts_channel_*` enqueue handshake, `tts_sync_source_text_replacement`).
 
@@ -1036,6 +1103,8 @@ Live path: plan → resolve голоса (`voice_resolve.rs`: remap `lang_voices
 | `sonic` | libsonic tempo stretch, pitch-preserving rate | Очередь / rate boost |
 | `browser` (legacy) | — | **Мигрирует в `sonic`** при загрузке config |
 
+`native` остаётся поддержанным для сохранённых конфигов, но в выпадающем списке playback модулей больше не показывается (в списке — `sonic`; выбор переключает режим).
+
 Событие Tauri: `playback-finished` `{ channel, item_id, ok, error? }`.
 
 Устройства: **label-first** (WASAPI friendly name → `cpal::Device`). Список — `tts_list_output_devices`.
@@ -1044,13 +1113,13 @@ Live path: plan → resolve голоса (`voice_resolve.rs`: remap `lang_voices
 
 | Поле | Диапазон | Применение |
 | --- | --- | --- |
-| `speech_volume` (корень) | **0.0–1.5** (0–150%) | `clamp_speech_volume` в `voicesub-audio`; native `PlaybackHub` через `rodio` `amplify()` |
+| `speech_volume` (корень) | **0.0–2.0** (0–200%) | `clamp_speech_volume` в `voicesub-audio`; применяется к decoded `f32` PCM до cpal |
 | `[twitch].speech_volume` | **≥ 0** override, **−1** inherit | Тот же clamp при активном override (`effective_speech_volume`) |
 | `speech_rate` / `[twitch].speech_rate` | **0.5–2.0×** | Только sonic/browser path; native mode фиксирует 1.0× |
 
-Нормализация при каждом save/load (`normalize_tts_config`, IPC `update_voice_settings`). UI: `src-tts/lib/playback-format.ts` — `formatSpeechVolume` (`85%`, `150%`), `formatPlaybackRate` (`1.25×`); вкладки Speech и Twitch advanced — live-числа у слайдеров.
+Нормализация при каждом save/load (`normalize_tts_config`, IPC `update_voice_settings`). UI: `src-tts/lib/playback-format.ts` — `formatSpeechVolume` (`85%`, `200%`), `formatPlaybackRate` (`1.25×`); вкладки Speech и Twitch advanced — live-числа у слайдеров.
 
-**Реализация:** decode MP3 → `f32` PCM → `apply_speech_volume_to_pcm`: линейно ≤100%; **>100%** — compression + makeup gain + brick-wall limit на 0 dBFS. Browser sample — тот же алгоритм на `AudioBuffer`.
+**Реализация:** decode MP3 → `f32` PCM → `apply_speech_volume_to_pcm`: линейно ≤100%; **>100%** — линейный gain для всего сигнала и soft-limit только пиков выше −0.9 dBFS (8:1) под 0 dBFS, **без** нормализации результата обратно. Поэтому 200% реально громче 150% / 125% (старая цепочка «compress → gain → normalize к 1.0» гасила буст на full-scale TTS/MP3). Оба канала `PlaybackHub` (speech / Twitch) используют этот путь.
 
 ### Legacy audio routing
 
@@ -1060,7 +1129,7 @@ Live path: plan → resolve голоса (`voice_resolve.rs`: remap `lang_voices
 
 Независимый модуль (`id = "twitch"`) в `bin/modules/twitch/` + Svelte UI на `/twitch` (`src-twitch/` → `bin/twitch/`). Enable-without-window: закрытие webview **не** рвёт IRC/EventSub и не глушит TTS чата/событий. Chat TTS (`speak_chat`) и event TTS (`events.speak_events`) **не** зависят от `tts.enabled`. При старте приложения, если модуль включён и есть bot/broadcaster credentials, IRC **и EventSub подключаются сами**. Сохранение фильтров, шаблонов алертов и прочих UI-настроек hot-apply в live state и **не** переподключает сессию. Явный Connect / включение модуля / apply профиля по-прежнему поднимают соединение.
 
-Config: `user-data/modules/twitch/config.toml`. При первом старте копируется legacy-секция `[twitch]` из TTS-конфига (если есть), затем она удаляется. Профили пишут `modules.twitch`; старый `modules.tts.twitch` поднимается при apply. Движок озвучки чата **независим** от субтитрового TTS: тот же набор `tts_provider` (gTTS browser/Python, `winrt`) плюс `voice_id` / `lang_voices` и `playback_mode` в конфиге Twitch; в UI — селекты движка/голоса/playback, **ползунки скорости/громкости** (только модуль Twitch, без наследования от TTS субтитров; native не меняет скорость) и `POST /api/twitch/speak-sample`. Опциональный `forward_to_vr_overlay` (по умолчанию `false`) передаёт сырой чат и события канала (без TTS-фильтров `speakable`) во вторую панель SteamVR HUD через listener в `RuntimeService`.
+Config: `user-data/modules/twitch/config.toml`. При первом старте копируется legacy-секция `[twitch]` из TTS-конфига (если есть), затем она удаляется. Профили пишут `modules.twitch`; старый `modules.tts.twitch` поднимается при apply. Движок озвучки чата **независим** от субтитрового TTS: тот же набор `tts_provider` (gTTS browser/Python, `winrt`) плюс `voice_id` / `lang_voices` и `playback_mode` в конфиге Twitch; в UI — селекты движка/голоса/playback, **ползунки скорости/громкости** (только модуль Twitch, без наследования от TTS субтитров; native не меняет скорость) и `POST /api/twitch/speak-sample`. При включённом `speak_chat` режим `speak_mode`: `all` (по умолчанию) или `highlighted_only` (Channel Points «Highlight My Message», IRC `msg-id=highlighted-message`; достаточно `chat:read` у токена, читающего чат). Опциональный `forward_to_vr_overlay` (по умолчанию `false`) передаёт сырой чат и события канала (без TTS-фильтров `speakable`) во вторую панель SteamVR HUD через listener в `RuntimeService`.
 
 OAuth redirect URI остаётся `http://localhost:{port}/tts` (Twitch Console). Два implicit-аккаунта (как в Streamer.bot): **бот** `chat:read` для доп. каналов IRC (необязательно), **стример (broadcaster)** `chat:read moderator:read:followers channel:read:subscriptions bits:read channel:read:redemptions` для JOIN своего чата + EventSub **только своего канала**. Connect работает с одним Broadcaster (авто-JOIN `#<владелец токена>`, пометка Broadcaster); доп. `chat.channels` необязательны. Неаутентифицированный `GET /tts` — public OAuth shell. Канон HTTP: `/api/twitch/oauth-*`, алиасы `/api/tts/twitch/oauth-*`.
 
@@ -1091,7 +1160,7 @@ OAuth redirect URI остаётся `http://localhost:{port}/tts` (Twitch Consol
 | Symbols | `strip_symbols` — comma-separated токены (default `@, &, $, _`); `&`/`$` между цифрами → пробел (URL query `&` сохраняется); digit groups (`500&100`) озвучиваются; optional `replace_underscore_with_space` |
 | Lang | Lingua 1.8 subset + Unicode heuristics + whatlang; `strip_leading_speaker_label` (не трактует `https:` как метку спикера) |
 | Мат | Опциональный builtin-список (`include_builtin_profanity`); независимо от замены слов в dashboard. Маска: 4+ → первая+последняя (`fuck`→`f**k`); короче 4 → только первая (`бля`→`б**`); формы с `*` не трогаются |
-| UI | `src-twitch/components/TwitchPanel.svelte`: connection card, бейдж EventSub, `speak_chat` / `speak_events`, шаблоны событий, **движок TTS** + playback + ползунки скорости/громкости, тестовая фраза, save queue (`saveNow` / debounce + flush на `pagehide`), бейдж «Настройки применены» |
+| UI | `src-twitch/components/TwitchPanel.svelte`: connection card, бейдж EventSub, `speak_chat` / `speak_events`, шаблоны событий, **движок TTS** + playback + ползунки скорости/громкости, **выпадающий язык по умолчанию** (предупреждает, если переназначение gTTS перекрывает язык), спойлер замены ников, тестовая фраза, save queue (`saveNow` / debounce + flush на `pagehide`), бейдж «Настройки применены» |
 | Chat log UI | `src-twitch/lib/twitch-chat-log.ts` — дедуп по Twitch `id` / `event_sequence` перед prepend |
 
 Config: `user-data/modules/twitch/config.toml`.
@@ -1132,13 +1201,16 @@ ONNX Runtime инициализируется **лениво при первом
 
 | Поле | Смысл |
 | --- | --- |
-| `ready` | CPU-путь usable (deps + model + warm load) — на Эфире доступен `local_parakeet` |
-| `cuda_ready` | deps CUDA EP + probe OK |
+| `ready` | `setup_complete && deps_ready && model_installed` — на Эфире доступен `local_parakeet`. **Не** требует `model_loaded` (warm load / ONNX-сессия может подняться на Live Start или `/model/load`) |
+| `cuda_ready` | deps CUDA EP + probe OK (или setup валидирован для CUDA) |
 | `phase` | setup / ready / error / … |
 | `execution_provider` | выбранный `cpu` \| `cuda` |
-| `active_execution_provider` | фактически используемый EP (возможен fallback на CPU) |
+| `active_execution_provider` | фактически используемый EP при loaded (возможен fallback на CPU) |
+| `model_loaded` | Отдельно от `ready` — ONNX-сессия сейчас в памяти |
 
-Карточка Modules и селектор режима на Эфире читают этот snapshot (HTTP / runtime status). Отдельного runtime-event `local_asr_module_update` в 0.6.0 **нет**.
+`setup_complete` (checklist): deps выбранного EP, модель установлена, совпадающий `validated_execution_provider`, `mic_test_passed`, `parakeet_final_received`.
+
+Карточка Modules и селектор режима на Эфире читают этот snapshot (HTTP / runtime status). Отдельного runtime-event `local_asr_module_update` **нет**.
 
 ### Runtime Start / Stop
 
@@ -1366,9 +1438,9 @@ Tauri `subtitle_payload_listener` (`src-tauri/src/lib.rs`) пересылает 
 - Bundle: **NSIS** (`targets: ["nsis"]`, `installMode: currentUser`, языки en/de/ru/ja/ko/zh)
 - `createUpdaterArtifacts: true` + `plugins.updater` (endpoint GitHub `latest.json`, minisign pubkey, Windows `installMode: passive`)
 - Шаблон NSIS: `src-tauri/windows/installer.nsi`, hooks: `src-tauri/windows/hooks.nsh` (через `bundle.windows.nsis.template` / `installerHooks`)
-- **Очистка при обновлении:** `NSIS_HOOK_PREINSTALL` удаляет shipped `$INSTDIR\bin\{dashboard,worker,tts,local-asr,vrchat,vr-overlay,overlay,fonts,modules}` (и то же под `resources\bin`) перед копированием новых ресурсов, чтобы сиротские Vite content-hash файлы и Nuitka `*.build` не переживали апдейт. `user-data/` и `logs/` не трогаются.
+- **Очистка при обновлении:** `NSIS_HOOK_PREINSTALL` удаляет shipped `$INSTDIR\bin\{dashboard,worker,tts,twitch,local-asr,vrchat,vr-overlay,overlay,fonts,modules}` (и то же под `resources\bin`) перед копированием новых ресурсов, чтобы сиротские Vite content-hash файлы и Nuitka `*.build` не переживали апдейт. `user-data/` и `logs/` не трогаются.
 - WebView2: `downloadBootstrapper` (silent=false)
-- Resources: `bin/dashboard`, `overlay`, `worker`, `tts`, `local-asr`, `vrchat`, `vr-overlay`, **staged** `bin/.bundle-fonts/` → `bin/fonts/` (только файлы верхнего уровня `.ttf`/`.otf`/`.woff`/`.woff2` + `OFL.txt` / `*-LICENSE.txt` — без распакованных семейств и метаданных zip Google Fonts), **staged** `bin/.bundle-modules/` → `bin/modules/` (allowlist: каждый `module.toml` + `runtime/<platform>/*.{exe,dll}` / бинарники без расширения). Живые `bin/modules/` и `bin/fonts/` **не** копируются целиком.
+- Resources: `bin/dashboard`, `overlay`, `worker`, `tts`, `twitch`, `local-asr`, `vrchat`, `vr-overlay`, **staged** `bin/.bundle-fonts/` → `bin/fonts/` (только файлы верхнего уровня `.ttf`/`.otf`/`.woff`/`.woff2` + `OFL.txt` / `*-LICENSE.txt` — без распакованных семейств и метаданных zip Google Fonts), **staged** `bin/.bundle-modules/` → `bin/modules/` (allowlist: каждый `module.toml` + `runtime/<platform>/*.{exe,dll}` / бинарники без расширения). Живые `bin/modules/` и `bin/fonts/` **не** копируются целиком.
 
 Legacy WiX `src-tauri/wix/main.wxs` — **не используется** (только reference).
 
@@ -1378,7 +1450,7 @@ Legacy WiX `src-tauri/wix/main.wxs` — **не используется** (то�
 build-release-msi.bat          # точка входа для back-compat
   → build-release-msi.ps1
   → build-release.ps1
-    1. npm run build (+ build:tts + build:local-asr + build:vrchat + build:vr-overlay)
+    1. npm run build  (dashboard + worker + TTS + Twitch + Local ASR + VRChat + SteamVR HUD + i18n:export)
     2. bin\modules\tts\build_runtime.bat (если нет google_tts_fetch.exe); cargo build OpenVR host → bin\modules\vr-overlay\runtime\win-x64\; npm run scrub:shipped-bin (убрать *.build / runtime/build; allowlist в bin/.bundle-modules/)
     3. node scripts/validate-nsis-i18n.mjs
     4. cargo tauri build (NSIS + updater .sig; нужен secrets/tauri-updater.key)
@@ -1445,7 +1517,7 @@ Single-page app с **primary destinations** (`src/lib/navigation.ts`) — без
 
 Standard layout использует те же destinations через `NavRail` / `BottomNav`. Command palette (`Ctrl+K`) — deep links через `NavTarget`.
 
-**Статус-бар Эфира:** `RuntimeBar.svelte` (`RuntimeStatusStrip` + `RuntimeDetailsSheet`) закреплён над контентом на **всех** destinations. На Эфире (`collapsed=false`) — полные KPI-чипы (ASR / WebSocket / Worker / OBS CC), фаза/текст статуса, Подробнее, Старт / Стоп. На остальных вкладках (`collapsed={standardNav !== "live"}`) — сжатая полоска без eyebrow «Эфир» / фазы / текста статуса. Тот же бар в `StandardShell` и `CompactShell`.
+**Статус-бар Эфира:** `RuntimeBar.svelte` (`RuntimeStatusStrip` + `RuntimeDetailsSheet`) закреплён над контентом на **всех** destinations. На Эфире (`collapsed=false`) — полные KPI-чипы (ASR / WebSocket / Worker / OBS CC), фаза/текст статуса, Подробнее, Старт / Стоп. На остальных вкладках (`collapsed={standardNav !== "live"}`) — сжатая полоска без eyebrow «Эфир» / фазы / текста статуса. Тот же бар в `StandardShell` и `CompactShell`; компактный layout использует однострочную сводку (точка/фаза статуса, иконка «Подробнее», а также Старт / Стоп там, где нет FAB Эфира), полные чипы подключений доступны в окне «Подробнее».
 
 **Тема UI:** галерея пресетов в `ThemePanel.svelte` (`UI_THEME_PRESETS`). Клик применяет тему+палитру и шлёт `/api/ui/sync`. Sample: чипы, поле ввода, primary/ghost-кнопки.
 
@@ -1504,16 +1576,16 @@ Autostart: query-параметр `?autostart=1`.
 
 | Поверхность | Каталог / источник правды |
 | --- | --- |
-| Dashboard / Local ASR / worker | **Править** `scripts/voicesub-locale-overrides.mjs` (+ `scripts/local-asr-locale-supplement.mjs` для ja/ko/zh Local ASR). **Сгенерировано:** `src/lib/i18n/locales/{locale}.json` через `npm run i18n:export` |
-| TTS-модуль | Править `src/lib/i18n/locales/tts-{locale}.json` напрямую |
-| Модуль Twitch | Править `src/lib/i18n/locales/twitch-{locale}.json` напрямую |
+| Dashboard / Local ASR / worker | **Править** `scripts/voicesub-locale-overrides.mjs` (`voicesubNewKeysEn` + extras); немецкие extras `scripts/voicesub-locale-de.mjs`; Local ASR ja/ko/zh также `scripts/local-asr-locale-supplement.mjs`. **Сгенерировано:** `src/lib/i18n/locales/{en,de,ru,ja,ko,zh}.json` через `npm run i18n:export` — не править generated JSON отдельно |
+| TTS-модуль | Править `src/lib/i18n/locales/tts-{locale}.json` напрямую (включая `tts-de.json`) |
+| Модуль Twitch | Править `src/lib/i18n/locales/twitch-{locale}.json` напрямую (включая `twitch-de.json`) |
 | Overlay | **Править** `scripts/i18n-source/locales/*.js` → `npm run i18n:bundle` → `bin/overlay/shared/js/i18n/` (whitelist: только `document.title.overlay`) |
 | Worker locale | query-параметр `locale` + i18n worker из каталогов dashboard |
 
-Merge в runtime: `src/lib/i18n/index.ts` — основной + TTS-каталоги на локаль.  
+Merge в runtime: `src/lib/i18n/index.ts` — основной + TTS + Twitch каталоги на локаль.  
 Export: `npm run i18n:export` → `scripts/export-i18n.mjs` (SST `scripts/i18n-source/locales/*.js` + extras, затем **overrides побеждают**).  
 Bundle overlay: `npm run i18n:bundle` → `scripts/build-locale-bundle.mjs` (минимальный payload для CEF).  
-Ключ config: `ui.language` (пусто = default браузера).
+Ключ config: `ui.language` (пусто = default браузера / ОС; NSIS и UI автовыбирают `de` на Windows de-DE).
 
 ## 25. Версионирование и проверка обновлений
 
@@ -1536,7 +1608,7 @@ Bundle overlay: `npm run i18n:bundle` → `scripts/build-locale-bundle.mjs` (м�
 - **Новый Rust-модуль — только вместе с тестами** в той же задаче
 - Golden fixtures в `tests/golden/` — обновлять при смене поведенческих контрактов
 - Перед завершением задачи обязателен `cargo test --workspace`
-- CI: `cargo clippy --workspace --all-targets -- -D warnings`; workspace lints в корневом `Cargo.toml` — `clippy::pedantic = warn` (точечные allow на docs/API/cast/style шум), deny `unused_async` / `await_holding_lock` / `await_holding_refcell_ref` / `redundant_clone` + `clippy.toml` MSRV `1.85`
+- CI: `cargo clippy --workspace --all-targets -- -D warnings`; workspace lints в корневом `Cargo.toml` — `clippy::pedantic = warn` (точечные allow на docs/API/cast/style шум), deny `unused_async` / `await_holding_lock` / `await_holding_refcell_ref` / `redundant_clone` + `clippy.toml` MSRV `1.88`
 - Гигиена async на hot path: process work Chrome / Local ASR и zip extract Local ASR через `spawn_blocking`; не держать locks оркестратора / translation controller across status broadcast или enqueue awaits
 
 ### Уровни
@@ -1583,7 +1655,7 @@ Bundle overlay: `npm run i18n:bundle` → `scripts/build-locale-bundle.mjs` (м�
 ## 29. Модель безопасности и приватности
 
 - **Политика bind:** localhost по умолчанию; LAN только через явный `VOICESUB_ALLOW_LAN=1`
-- **Loopback API auth:** `/api/*` требует per-session `x-kagevi-subtitles-token` (также `x-kagevi-voice-token`, legacy `x-voicesub-token`) **или** HttpOnly cookie `kagevi_loopback` после bootstrap Chrome worker; HTML не встраивает токен; `POST /api/tts/twitch/oauth-complete` — публичный OAuth bridge; WS endpoints без auth by design
+- **Loopback API auth:** `/api/*` требует per-session `x-kagevi-subtitles-token` (также `x-kagevi-voice-token`, legacy `x-voicesub-token`) **или** HttpOnly cookie `kagevi_loopback` после bootstrap Chrome worker; HTML не встраивает токен; `POST /api/twitch/oauth-complete` (alias `/api/tts/twitch/oauth-complete`) — публичный OAuth bridge; WS endpoints без auth by design (loopback; LAN — см. §8)
 - **CSP** на всех HTTP-ответах (ограничительный `default-src 'self'`)
 - **Экспорт diagnostics:** редактирование config перед ZIP
 - **Нет telemetry** на серверы вендора по умолчанию
@@ -1620,7 +1692,7 @@ Bundle overlay: `npm run i18n:bundle` → `scripts/build-locale-bundle.mjs` (м�
 | **Golden test** | Регрессионный тест на fixtures |
 | **Overlay** | Vanilla-страница OBS Browser Source на `/overlay` |
 | **Segment / revision** | Идентичность supersession перевода `(segment_id, revision)` |
-| **Sidecar module** | Опциональная фича (TTS, Local ASR) в `bin/modules/` |
+| **Sidecar module** | Опциональная фича в `bin/modules/` (TTS, Twitch, Local ASR, VRChat, SteamVR HUD) |
 | **Stale drop** | Отбрасывание in-flight перевода, вытесненного более новым сегментом |
 | **Local ASR** | Офлайн-модуль Parakeet (`/local-asr`, режим `local_parakeet`) |
-| **Kagevi Subtitles** | Имя продукта линии 0.6.x (базовый первый релиз: 0.5.0) |
+| **Kagevi Subtitles** | Имя продукта (первый релиз `0.5.0`; текущая линия `0.7.x`) |

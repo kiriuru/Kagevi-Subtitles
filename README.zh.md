@@ -2,7 +2,7 @@
 
 **面向主播的实时翻译字幕 — 本地优先、隐私优先、OBS 可用。**
 
-[![Version](https://img.shields.io/badge/version-0.7.2-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#系统要求)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
@@ -23,7 +23,7 @@
 
 Kagevi Subtitles 是一款 Windows 桌面应用，可将语音转为实时字幕并可选翻译。识别通过 **Google Chrome Web Speech**，或可选离线 **Local ASR**（Parakeet / ONNX）。一切在本机运行 — 默认绑定 `127.0.0.1:8765`，无云端后端、无账户。
 
-Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.2`**。
+Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.3`**。
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Kagevi Subtitles Live 标签页" width="860">
@@ -59,7 +59,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.2`**。
 | **SteamVR HUD** | OpenVR 叠加层（`/vr-overlay`）— PCVR 中仅佩戴者可见字幕；与 OBS、VRChat 分离 |
 | **运维** | Diagnostics ZIP；恢复出厂与配置档（dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD）；UI 语言 en / de / ru / ja / ko / zh |
 
-提供适用于副屏的紧凑手机式布局。
+紧凑手机式布局适用于窄窗口或副屏。顶部固定的状态栏会变为单行阶段摘要，点击 **详情** 可查看 ASR / WebSocket / Worker / OBS CC 的完整状态。
 
 ## 截图
 
@@ -236,7 +236,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.2`**。
 
 ## 快速开始
 
-1. 从 `Kagevi Subtitles_0.7.2_x64-setup.exe`（或发布目录中的最新构建）安装。
+1. 从 `Kagevi Subtitles_0.7.3_x64-setup.exe`（或发布目录中的最新构建）安装。
 2. 启动 **Kagevi Subtitles.exe** — 仪表盘打开于 `http://127.0.0.1:8765/`。
 3. 在 OBS 中添加 **Browser Source** → `http://127.0.0.1:8765/overlay`。
 4. 按需配置翻译与字幕样式，然后点击 **Start**。
@@ -247,7 +247,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.2`**。
 7. 可选 **PCVR HUD** — **模块 → SteamVR HUD** → **启动 SteamVR**（主卡片）→ 配置摆放与 **显示内容** → **启用字幕叠加层** 和/或 **启用聊天叠加层** → Live 上 **Start**（字幕）→ 关闭模块窗口。Quest 独立模式无法显示此 HUD。
 8. 可选 **Twitch 聊天** — **模块 → Twitch** → **获取主播令牌**（经 `/tts` 重定向）→ **连接**（自动加入主播聊天）。额外频道与机器人账号可选。需要 TTS 时启用 **朗读聊天** / **朗读频道事件**（独立于字幕 TTS；IRC 不需要 Live **Start**）。若旧令牌缺少 `chat:read`，再次 **获取主播令牌**。
 
-状态栏（ASR / WebSocket / Worker / OBS CC + Start/Stop）固定在每个标签页 — Live 为完整，其余为紧凑。
+状态栏（ASR / WebSocket / Worker / OBS CC + Start/Stop）固定在所有标签页。标准布局在 Live 显示完整版，其他标签页显示紧凑条；紧凑布局始终使用单行摘要，完整连接状态在 **详情** 中查看。
 
 分步 UI 指南：[Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html)
 
@@ -278,6 +278,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.2`**。
 | 关闭应用后文字残留 | 重连时通过 `/live` 探测 + idle 回放清除；若旧 Browser Source 仍保留最后一帧，请更新构建 |
 | 端口占用 | 释放 `8765` 或更改绑定（开发构建） |
 | Live 上无 Local ASR | 模块 → Local ASR：完成向导至 `ready` |
+| 缺少 Browser ASR 诊断计数器 | 启用 **工具和数据 → 启用完整诊断日志** 或 **启用详细运行时指标** 并保存；两者都关闭时不会收集扩展计数器 |
 | 看不到 SteamVR HUD | 仅 PCVR；在主卡片按 **启动 SteamVR**；**启用字幕叠加层** 和/或 **启用聊天叠加层** + Live **Start**（字幕）；SteamVR 已运行 |
 | 手动退出后 SteamVR 重启 | 更新构建 — 在模块中再次启动 SteamVR 之前，HUD 不得调用 `VR_Init` |
 

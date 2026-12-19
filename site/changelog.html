@@ -75,6 +75,45 @@
           <article class="doc-prose is-active" data-lang-panel="en" id="doc-en">
             
 <p>This file covers the desktop line: <strong>Kagevi Subtitles</strong> (formerly VoiceSub, from <code>0.5.0</code>).</p>
+<h2><a href="https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.2...v0.7.3">0.7.3</a> - 2026-12-19</h2>
+<h3>Added</h3>
+<ul>
+<li>Header and command palette: dedicated layout (<strong>compact</strong> / <strong>standard</strong>) and theme (<strong>light</strong> / <strong>dark</strong>) toggle buttons next to search in both layouts; icons show the target mode and every button has a hover tooltip.</li>
+<li>Settings → Advanced Web Speech: <strong>Word alignment</strong> toggle (<code>asr.browser.overlap_word_alignment</code>, default <strong>off</strong>, applies on the next worker start) — when enabled, strips already committed text from the next overlap partial; when off, the worker renders exactly what Chrome returns.</li>
+<li><strong>Browser ASR diagnostics:</strong> counters <code>final_shorter_than_partial_count</code>, <code>final_tail_restored_chars</code>, <code>onend_with_partial_count</code>, <code>abort_with_partial_count</code>, <code>late_final_after_forced_count</code> in the worker status payload and <code>BrowserAsrDiagnostics</code>.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Layout (<strong>compact</strong> / <strong>standard</strong>) and theme (<strong>light</strong> / <strong>dark</strong>) toggles are saved to <code>user-data/config.toml</code> immediately; pressing <strong>Save</strong> is no longer required.</li>
+<li>Command palette (<code>Ctrl+K</code>): the layout command names the target mode — “Compact mode” in the standard layout and “Standard mode” in the compact layout.</li>
+<li>Interface language picker: language names are always shown as endonyms (<code>English</code>, <code>Deutsch</code>, <code>Русский</code>, <code>日本語</code>, <code>한국어</code>, <code>中文</code>) in every UI locale; only the field label is translated.</li>
+<li>Header search: the glyph is replaced with the Lucide <code>Search</code> icon; the compact header title truncates with an ellipsis so long titles do not break the row with the new buttons.</li>
+<li><strong>Twitch</strong> module: <strong>Nick replacements</strong> moved out of the “Chat filters” spoiler into its own spoiler, matching “Voices by language”. The add form is a single row <code>[From] [To] [Add pair]</code>, the saved rows use the same chip layout (<code>from → to</code> plus <code>×</code> to remove), and the block spans the full width.</li>
+<li><strong>Twitch</strong> module: <strong>Default language</strong> is now a dropdown of supported languages (unknown legacy codes are preserved); the code is normalized (<code>trim</code>/lowercase) on config load. If the selected language has a remap to another language (e.g. <code>ru → ja</code>), a warning with a <strong>Remove remap</strong> button appears below the field.</li>
+<li><strong>TTS</strong> and <strong>Twitch</strong> modules: the <strong>Native (Rust)</strong> entry is hidden from the <strong>Playback</strong> dropdown (the list shows Sonic; saved <code>native</code> configs keep working).</li>
+<li><strong>TTS</strong> and <strong>Twitch</strong> modules: volume range extended to <strong>200%</strong> (was 150%).</li>
+<li><strong>Compact mode:</strong> the runtime status bar is now a single-line summary — phase dot and label, icon-only <strong>Details</strong>, and <strong>Start</strong> / <strong>Stop</strong> where the Live FAB is absent. Full ASR / WebSocket / Worker / OBS CC statuses remain in the <strong>Details</strong> sheet; the standard layout is unchanged.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><strong>TTS / Twitch TTS:</strong> volume above 100% is now actually louder — above 100% the whole signal gets linear gain and only peaks are soft-limited (above −0.9 dBFS) with no normalization back to 0 dBFS. The old “compress → gain → normalize peak to 1.0” chain cancelled the boost on full-scale TTS/MP3, so 125% sounded almost like 150%. On speech-like material, 150% is ≈ +3.2 dB RMS and 200% is ≈ +4.9 dB.</li>
+<li><strong>Voices by language</strong> (TTS and Twitch): added rows no longer render as black blocks on the light theme — the row background and border come from the theme.</li>
+<li><strong>Runtime status:</strong> connection chips now render their status dots; in compact mode the phase dot shows idle, starting, active and error states.</li>
+<li><strong>Browser ASR diagnostics:</strong> <code>final_shorter_than_partial_count</code>, <code>final_tail_restored_chars</code>, <code>onend_with_partial_count</code>, <code>abort_with_partial_count</code> and <code>late_final_after_forced_count</code> are collected and returned only when <strong>full diagnostic logging</strong> or <strong>detailed runtime metrics</strong> is enabled; with both off they are omitted from the worker status payload and <code>BrowserAsrDiagnostics</code>.</li>
+<li><strong>Windows installer:</strong> install/upgrade now removes the Twitch module assets; ACL grants on <code>user-data</code> and <code>logs</code> run through <code>nsExec::ExecToLog</code>, so no console window flashes during install.</li>
+<li><strong>Browser ASR:</strong> when Chrome returns a final shorter than the interim already on screen, the trailing words are no longer cut — the worker restores the tail from the last interim (word-prefix match only, ≤ 8 words / ≤ 80 chars) before committing the phrase.</li>
+<li><strong>Browser ASR:</strong> <code>onend</code> now commits the orphan interim in the default (non-overlap) mode as well, so the last words are not lost when a session ends without <code>isFinal</code> (15 s idle, network error, <code>stop()</code> with an empty final).</li>
+<li><strong>Browser ASR:</strong> a short final that Chrome sends right after a long phrase (3-4 characters like “за гар”) no longer replaces the completed block — it is merged into the previous block (≤60 chars, ≤ half of the previous, within 3 s). Finals are still published immediately, so translation starts without delay.</li>
+<li><strong>Browser ASR:</strong> Chrome&#39;s late final is never appended to a forced/interruption final, so a forced commit can no longer produce a duplicated phrase; an exact repeat of a long final is suppressed.</li>
+<li><strong>Browser ASR (overlap):</strong> the 450-character interim cap is applied <strong>only with word alignment on</strong> (its clean split needs committed-text stripping). With alignment off a phrase is committed at the natural ~1.8 s quiet boundary, so it is no longer cut mid-sentence and Chrome&#39;s re-sent block can no longer publish a fresh final on every interim — finals 513→530 within 0.2 s (which overwrote the completed block and broke its translation) are gone.</li>
+<li><strong>Build:</strong> the Rust workspace is clean again under <code>cargo clippy --workspace --all-targets -- -D warnings</code> (pedantic lints included) and <code>cargo fmt --all -- --check</code>; the Twitch chat pipeline lost a redundant clone and its argument-count warning without any behavior change.</li>
+</ul>
+<h3>Security</h3>
+<ul>
+<li><strong>Dependencies (runtime):</strong> <code>zip</code> 2.4 (diagnostics archive writer, Local ASR ONNX/CUDA extraction) is replaced with <strong>9.1</strong>, closing the zip-cloaking / symlink-target / AES-HMAC advisories; <code>rustls</code> <strong>0.23.46</strong> and <code>cookie</code> <strong>0.18.3</strong> carry their security fixes.</li>
+<li><strong>Updater:</strong> the Tauri updater plugin now builds without its <code>zip</code> payload extractor. <code>latest.json</code> ships the NSIS <code>.exe</code>, which the updater installs through the exe path, so update behavior is unchanged — re-enable the feature only if a <code>.zip</code> payload ever ships.</li>
+<li><strong>Dev tooling:</strong> <code>vite</code> 6.4.6, <code>vitest</code>/<code>@vitest/mocker</code> 4.1.12, <code>happy-dom</code> 21.0.4, <code>ws</code> 8.23.1, <code>fast-uri</code> 3.1.9 — <code>npm audit</code> reports 0 vulnerabilities.</li>
+</ul>
 <h2><a href="https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.1...v0.7.2">0.7.2</a> - 2026-10-07</h2>
 <h3>Changed</h3>
 <ul>
@@ -587,6 +626,45 @@
 проект следует <a href="https://semver.org/lang/ru/">Semantic Versioning</a>.</p>
 <p><a href="changelog.html">English</a> • <a href="changelog.html">Русский</a></p>
 <p>Файл охватывает desktop-линию: <strong>Kagevi Subtitles</strong> (ранее VoiceSub, с <code>0.5.0</code>).</p>
+<h2><a href="https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.2...v0.7.3">0.7.3</a> - 2026-12-19</h2>
+<h3>Added</h3>
+<ul>
+<li>Шапка и палитра команд: отдельные кнопки переключения макета (<strong>компактный</strong> / <strong>стандартный</strong>) и темы (<strong>светлая</strong> / <strong>тёмная</strong>) рядом с поиском в обоих макетах; иконки показывают целевой режим, у каждой кнопки — подсказка при наведении.</li>
+<li>Настройки → Расширенные настройки Web Speech: переключатель <strong>Пословное выравнивание</strong> (<code>asr.browser.overlap_word_alignment</code>, по умолчанию <strong>выключен</strong>, применяется при следующем старте worker) — при включении вычитает уже закоммиченный текст из следующего overlap-partial; при выключении worker показывает ровно то, что вернул Chrome.</li>
+<li><strong>Диагностика Browser ASR:</strong> счётчики <code>final_shorter_than_partial_count</code>, <code>final_tail_restored_chars</code>, <code>onend_with_partial_count</code>, <code>abort_with_partial_count</code>, <code>late_final_after_forced_count</code> в payload статуса worker и в <code>BrowserAsrDiagnostics</code>.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Переключение макета (<strong>компактный</strong> / <strong>стандартный</strong>) и темы (<strong>светлая</strong> / <strong>тёмная</strong>) сразу сохраняется в <code>user-data/config.toml</code>; нажимать <strong>Сохранить</strong> больше не нужно.</li>
+<li>Палитра команд (<code>Ctrl+K</code>): пункт переключения макета называется по целевому режиму — «Компактный режим» в стандартном макете и «Стандартный режим» в компактном.</li>
+<li>Выбор языка интерфейса: названия языков всегда показаны на своих языках (<code>English</code>, <code>Deutsch</code>, <code>Русский</code>, <code>日本語</code>, <code>한국어</code>, <code>中文</code>) во всех UI-локалях; переводится только подпись поля.</li>
+<li>Поиск в шапке: глиф заменён на иконку Lucide <code>Search</code>; заголовок компактной шапки обрезается многоточием, чтобы длинные названия не ломали строку с кнопками.</li>
+<li>Модуль <strong>Twitch</strong>: <strong>Замена ников</strong> вынесена из спойлера «Фильтры чата» в отдельный спойлер — так же, как «Переназначение голосов по языкам». Форма добавления — в одну строку <code>[Откуда] [Куда] [Добавить пару]</code>, строки списка оформлены как в «Переназначении голосов» (<code>откуда → куда</code> и <code>×</code> для удаления), блок занимает всю ширину.</li>
+<li>Модуль <strong>Twitch</strong>: <strong>Язык по умолчанию</strong> теперь выпадающий список поддерживаемых языков (с сохранением неизвестного legacy-кода); код языка нормализуется (<code>trim</code>/lowercase) при загрузке конфига. Если для выбранного языка включено переназначение на другой язык (например <code>ru → ja</code>), под полем появляется предупреждение с кнопкой <strong>Убрать переназначение</strong>.</li>
+<li>Модули <strong>TTS</strong> и <strong>Twitch</strong>: пункт <strong>Нативное (Rust)</strong> скрыт из выпадающего списка <strong>Воспроизведение</strong> (в списке остаётся Sonic; сохранённые конфиги с <code>native</code> продолжают работать).</li>
+<li>Модули <strong>TTS</strong> и <strong>Twitch</strong>: диапазон громкости расширен до <strong>200%</strong> (было 150%).</li>
+<li><strong>Компактный режим:</strong> статус-бар runtime теперь однострочный — точка и подпись фазы, иконка <strong>Подробнее</strong> и кнопки <strong>Старт</strong> / <strong>Стоп</strong> там, где нет FAB Эфира. Полные статусы ASR / WebSocket / Worker / OBS CC остаются в окне <strong>Подробнее</strong>; стандартный макет не изменён.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><strong>TTS / Twitch TTS:</strong> громкость выше 100% теперь действительно громче — при значении &gt;100% весь сигнал получает линейное усиление, а ограничиваются только пики (soft-limit выше −0.9 dBFS), без нормализации результата обратно к 0 dBFS. Раньше цепочка «компрессия → усиление → нормализация пика к 1.0» гасила буст на full-scale TTS/MP3, и 125% звучали почти как 150%. На речи 150% даёт ≈ +3.2 dB RMS, 200% — ≈ +4.9 dB.</li>
+<li><strong>Переназначение голосов по языкам</strong> (TTS и Twitch): добавленные строки больше не заливаются чёрным на светлой теме — фон и рамка строки берутся из темы.</li>
+<li><strong>Статус runtime:</strong> чипы подключений снова показывают точки статуса; в компактном режиме точка фазы отражает ожидание, запуск, активную работу и ошибку.</li>
+<li><strong>Диагностика Browser ASR:</strong> <code>final_shorter_than_partial_count</code>, <code>final_tail_restored_chars</code>, <code>onend_with_partial_count</code>, <code>abort_with_partial_count</code> и <code>late_final_after_forced_count</code> собираются и возвращаются только при включённом <strong>полном диагностическом логировании</strong> или <strong>подробных runtime-метриках</strong>; если оба выключены, они отсутствуют в payload статуса worker и в <code>BrowserAsrDiagnostics</code>.</li>
+<li><strong>Установщик Windows:</strong> установка/обновление теперь чистит <code>bin/twitch</code>; выдача ACL на <code>user-data</code> и <code>logs</code> идёт через <code>nsExec::ExecToLog</code>, поэтому окно консоли при установке не мигает.</li>
+<li><strong>Browser ASR:</strong> если Chrome возвращает финал короче уже показанного interim, хвостовые слова больше не обрезаются — worker восстанавливает хвост из последнего interim (только пословный префикс, ≤ 8 слов / ≤ 80 символов) перед коммитом фразы.</li>
+<li><strong>Browser ASR:</strong> <code>onend</code> теперь коммитит orphan interim и в обычном (не-overlap) режиме, поэтому последние слова не теряются, когда сессия завершается без <code>isFinal</code> (15 с тишины, network-ошибка, <code>stop()</code> с пустым финалом).</li>
+<li><strong>Browser ASR:</strong> короткий финал, который Chrome присылает сразу после длинной фразы (3-4 символа вроде «за гар»), больше не затирает завершённый блок — он склеивается с предыдущим блоком (≤60 символов, ≤ половины предыдущего, в пределах 3 с). Финалы по-прежнему публикуются сразу, поэтому перевод стартует без задержки.</li>
+<li><strong>Browser ASR:</strong> поздний финал Chrome больше не дописывается к forced-финалу (принудительный коммит), поэтому дублирование фразы после forced final невозможно; точный повтор длинного финала подавляется.</li>
+<li><strong>Browser ASR (overlap):</strong> кап 450 символов на interim-пути применяется <strong>только при включённом пословном выравнивании</strong> (его чистое разрезание опирается на вычитание закоммиченного текста). Без выравнивания фраза коммитится на естественной границе ~1.8 с тишины: её больше не режет посреди предложения, а пересланный Chrome блок больше не публикует новый финал на каждом interim — финалы 513→530 за 0.2 с (они перезаписывали завершённый блок и ломали перевод) исчезли.</li>
+<li><strong>Сборка:</strong> Rust-workspace снова чистый под <code>cargo clippy --workspace --all-targets -- -D warnings</code> (включая pedantic-линты) и <code>cargo fmt --all -- --check</code>; в Twitch-пайплайне чата убраны лишний <code>clone</code> и предупреждение о числе аргументов — без изменения поведения.</li>
+</ul>
+<h3>Безопасность</h3>
+<ul>
+<li><strong>Зависимости (runtime):</strong> <code>zip</code> 2.4 (запись архива диагностики, распаковка ONNX/CUDA для Local ASR) заменён на <strong>9.1</strong> — закрыты advisories zip-cloaking / symlink-target / AES-HMAC; <code>rustls</code> <strong>0.23.46</strong> и <code>cookie</code> <strong>0.18.3</strong> содержат свои security-фиксы.</li>
+<li><strong>Апдейтер:</strong> плагин Tauri-апдейтера теперь собирается без экстрактора <code>zip</code>-payload. <code>latest.json</code> отдаёт NSIS <code>.exe</code>, который апдейтер ставит через exe-путь, поэтому поведение обновления не меняется — фичу стоит включать только если когда-нибудь появится <code>.zip</code>-payload.</li>
+<li><strong>Dev-тулинг:</strong> <code>vite</code> 6.4.6, <code>vitest</code>/<code>@vitest/mocker</code> 4.1.12, <code>happy-dom</code> 21.0.4, <code>ws</code> 8.23.1, <code>fast-uri</code> 3.1.9 — <code>npm audit</code> показывает 0 уязвимостей.</li>
+</ul>
 <h2><a href="https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.1...v0.7.2">0.7.2</a> - 2026-10-07</h2>
 <h3>Changed</h3>
 <ul>

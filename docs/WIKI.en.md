@@ -1,6 +1,6 @@
 # Kagevi Subtitles Wiki
 
-User guide for **Kagevi Subtitles `0.7.2`** — how to get live subtitles on stream, what each screen does, and how to fix common problems.
+User guide for **Kagevi Subtitles `0.7.3`** — how to get live subtitles on stream, what each screen does, and how to fix common problems.
 
 <p align="center">
   <a href="../README.md">README</a> ·
@@ -82,7 +82,7 @@ Everything runs on **your PC**. There is no account and no Kagevi cloud. The app
 | Subtitles in VRChat social chatbox | **VRChat** module (OSC Chatbox) |
 | Subtitles inside your PCVR headset | **SteamVR HUD** module (wearer only) |
 
-Current version line: **`0.7.2`** (first Kagevi release was `0.5.0`). In this line: **VRChat Chatbox OSC** (long phrases split across packets), **SteamVR HUD**, Twitch **Channel Points** alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Details: [Changelog](./CHANGELOG.en.md).
+Current version line: **`0.7.3`** (first Kagevi release was `0.5.0`). In this line: **VRChat Chatbox OSC** (long phrases split across packets), **SteamVR HUD**, Twitch **Channel Points** alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Details: [Changelog](./CHANGELOG.en.md).
 
 The app is free to use. Copyright © 2026 Kiriuru. All rights reserved. See the **[Kagevi Subtitles License](../LICENSE)** for terms of use.
 
@@ -104,7 +104,7 @@ No Python or Node.js is required to run the installed app.
 
 ### Install and update
 
-1. Run `Kagevi Subtitles_0.7.2_x64-setup.exe` (or the latest setup from the [releases page](https://github.com/kiriuru/Kagevi-Subtitles/releases)).
+1. Run `Kagevi Subtitles_0.7.3_x64-setup.exe` (or the latest setup from the [releases page](https://github.com/kiriuru/Kagevi-Subtitles/releases)).
 2. Open **Kagevi Subtitles.exe**.
 3. Later updates: the dashboard can show an **update banner**. **Install update** downloads the signed NSIS installer (minisign), runs it, and relaunches the app. You can still close the app and install a new setup over the old one from GitHub. Settings in `user-data/` stay put.
 
@@ -146,7 +146,7 @@ Manual **Download** / release-page links remain available if you prefer not to i
    - **Local ASR** — only appears after setup is finished (see [Local ASR](#local-asr)).
 4. Optional: open **Translation**, turn translation on, enable at least one line, pick a provider (three work with **no API key** — see below).
 5. Optional: open **Subtitles** / **Style** to set preset, TTL, fonts, colors, **Subtitle scrolling**, and **Scroll speed**.
-6. Press **Start**. A status bar (ASR / WebSocket / Worker / OBS CC + Start/Stop) stays on **every** tab — full on Live, compact elsewhere.
+6. Press **Start**. A status bar (ASR / WebSocket / Worker / OBS CC + Start/Stop) stays on **every** tab. In the standard layout it is full on Live and compact elsewhere; compact layout always uses the one-line phase summary, with full connection statuses in **Details**.
 7. Speak — check the Live preview, then check OBS.
 8. Optional **VRChat**: [VRChat module](#vrchat-module) — OSC on → **Enable output** → **Start** on Live.
 9. Optional **PCVR**: [SteamVR HUD](#steamvr-hud-module) — **Start SteamVR** on the module hero card → **Enable subtitle overlay** and/or **Enable chat overlay** → **Start** on Live (captions). Quest standalone cannot show this overlay.
@@ -164,7 +164,7 @@ Before Start, the preview shows sample text so you can tune style. After Start, 
 
 ### Compact window
 
-Use compact layout for a tall, phone-like window on a second monitor (**Settings** → Layout, or `Ctrl+K`). Live stays in focus; other hubs stay one tap away. The same status bar (full on Live, compact elsewhere) stays at the top.
+Use compact layout for a tall, phone-like window on a second monitor (**Settings** → Layout, or `Ctrl+K`). Live stays in focus; other hubs stay one tap away. In compact layout the pinned runtime bar is always a one-line summary: phase dot and label, icon-only **Details**, and **Start** / **Stop** where the Live FAB is absent. The full ASR / WebSocket / Worker / OBS CC statuses are in the **Details** sheet.
 
 <p align="center">
   <img src="../Images/kagevi_compact_UI.png" alt="Compact layout" width="420"><br>
@@ -267,7 +267,7 @@ Laptop / two GPUs: leave SteamVR on the GPU that drives the headset. The HUD fol
 
 The HUD draws its own pixels (it is not a browser). Empty boxes used to appear for Japanese `、。`, Polish / Turkish / Vietnamese letters, and digits next to Thai. Current builds use full Noto Sans plus CJK / Arabic / Hindi / Thai faces, and fall back to Segoe UI on Windows.
 
-- Update to the latest `0.7.2` (or newer) build.
+- Update to the latest `0.7.3` (or newer) build.
 - **Send test** with a line that includes those characters.
 - OBS `/overlay` is unrelated — Chrome already falls back to system fonts there.
 
@@ -293,7 +293,7 @@ Primary destinations (left rail / bottom nav):
 
 | Place | What you do there |
 | --- | --- |
-| **Live** | Start/Stop, recognition mode, **status bar** (full KPI here), transcript, subtitle preview |
+| **Live** | Start/Stop, recognition mode, **status bar** (full KPI in the standard layout; one-line phase summary in compact layout), transcript, subtitle preview |
 | **Translation** | Providers, up to 4 lines, cache, live/realtime options |
 | **Subtitles** | Overlay layout, **Subtitle scrolling** + speed, visibility, order, how long completed lines stay |
 | **OBS** | Copy overlay URL; optional Closed Captions |
@@ -655,7 +655,7 @@ Subtitle speech needs **Start** on Live (unlike Twitch IRC, which can run withou
 ### Subtitle speech
 
 - Turn the speech channel on, pick voice / rate / volume.
-- Volume goes up to **150%**.
+- Volume goes up to **200%**.
 - Playback modes:
   - **Native** — lowest latency, rate fixed at 1.0×
   - **Sonic** — change speaking rate while keeping pitch
@@ -679,7 +679,7 @@ The Google TTS helper binary is bundled under the TTS module runtime — you do 
 
 <p align="center">
   <img src="../Images/kagevi_tts_twitch_2.png" alt="Twitch filters" width="820"><br>
-  <em><strong>Twitch filters</strong> — emotes, language, speak template, nick replacements</em>
+  <em><strong>Twitch filters</strong> — emotes, language, speak template; nick replacements live in their own spoiler</em>
 </p>
 
 <p align="center">
@@ -705,7 +705,8 @@ On app start, if the module is enabled and Broadcaster or bot credentials exist,
 ### Chat TTS engine and playback
 
 - **TTS engine:** Google HTTP proxy (`browser_google`) or Python sidecar (`python_stdlib`) — separate from subtitle TTS settings.
-- **Playback mode:** Native or Sonic (same semantics as the TTS module).
+- **Playback mode:** Sonic (same semantics as the TTS module); Native stays available for already saved configs but is not listed.
+- **Default language** is a dropdown of supported languages. If the selected language has a voice remap to another language (e.g. `ru → ja`), a warning with a **Remove remap** button appears below the field.
 - **Output device**, volume, and rate for chat/event TTS are configured here (independent of subtitle speech; rate applies in Sonic mode).
 - **Test phrase** and **Clear queue** help verify audio without waiting for chat.
 
@@ -962,7 +963,7 @@ OpenVR / D3D11 / raster contracts: [Technical Architecture §18c](./TECHNICAL_AR
 <details>
 <summary><strong>Deep diagnostics (advanced)</strong></summary>
 
-Turn on full logging in Settings / config (`logging.full_enabled`) or set `VOICESUB_DEEP_DIAGNOSTICS=1`. Extra JSONL traces can be enabled with `VOICESUB_TRACE_*` variables. Detailed Tools metrics / Local ASR decode counters need `logging.runtime_metrics_enabled` (off by default). Only needed when hunting a tough bug.
+Turn on full logging in Settings / config (`logging.full_enabled`) or set `VOICESUB_DEEP_DIAGNOSTICS=1`. Extra JSONL traces can be enabled with `VOICESUB_TRACE_*` variables. Detailed Tools metrics / Local ASR decode counters need `logging.runtime_metrics_enabled` (off by default). The extended Browser ASR finalization counters in the worker status payload and `BrowserAsrDiagnostics` are emitted only while **full diagnostic logging** or **detailed runtime metrics** is enabled; with both off they are omitted. Changes apply after Save without restarting the app.
 
 </details>
 

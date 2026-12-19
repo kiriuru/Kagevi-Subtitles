@@ -71,7 +71,7 @@
         <div class="doc-panels">
           <article class="doc-prose is-active" data-lang-panel="en" id="doc-en">
             
-<p>User guide for <strong>Kagevi Subtitles <code>0.7.2</code></strong> — how to get live subtitles on stream, what each screen does, and how to fix common problems.</p>
+<p>User guide for <strong>Kagevi Subtitles <code>0.7.3</code></strong> — how to get live subtitles on stream, what each screen does, and how to fix common problems.</p>
 <p align="center">
   <a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a> ·
   <a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/docs/TECHNICAL_ARCHITECTURE.en.md" target="_blank" rel="noopener noreferrer">Architecture</a> ·
@@ -123,7 +123,7 @@
 <td><strong>SteamVR HUD</strong> module (wearer only)</td>
 </tr>
 </tbody></table>
-<p>Current version line: <strong><code>0.7.2</code></strong> (first Kagevi release was <code>0.5.0</code>). In this line: <strong>VRChat Chatbox OSC</strong> (long phrases split across packets), <strong>SteamVR HUD</strong>, Twitch <strong>Channel Points</strong> alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Details: <a href="changelog.html">Changelog</a>.</p>
+<p>Current version line: <strong><code>0.7.3</code></strong> (first Kagevi release was <code>0.5.0</code>). In this line: <strong>VRChat Chatbox OSC</strong> (long phrases split across packets), <strong>SteamVR HUD</strong>, Twitch <strong>Channel Points</strong> alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Details: <a href="changelog.html">Changelog</a>.</p>
 <p>The app is free to use. Copyright © 2026 Kiriuru. All rights reserved. See the <strong><a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/LICENSE">Kagevi Subtitles License</a></strong> for terms of use.</p>
 <blockquote class="doc-callout--important"><p><strong>IMPORTANT</strong>
 In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updating the app, <strong>reload</strong> that Browser Source if the overlay looks stuck or blank.</p>
@@ -160,7 +160,7 @@ In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updatin
 <p>No Python or Node.js is required to run the installed app.</p>
 <h3>Install and update</h3>
 <ol>
-<li>Run <code>Kagevi Subtitles_0.7.2_x64-setup.exe</code> (or the latest setup from the <a href="https://github.com/kiriuru/Kagevi-Subtitles/releases">releases page</a>).</li>
+<li>Run <code>Kagevi Subtitles_0.7.3_x64-setup.exe</code> (or the latest setup from the <a href="https://github.com/kiriuru/Kagevi-Subtitles/releases">releases page</a>).</li>
 <li>Open <strong>Kagevi Subtitles.exe</strong>.</li>
 <li>Later updates: the dashboard can show an <strong>update banner</strong>. <strong>Install update</strong> downloads the signed NSIS installer (minisign), runs it, and relaunches the app. You can still close the app and install a new setup over the old one from GitHub. Settings in <code>user-data/</code> stay put.</li>
 </ol>
@@ -234,7 +234,7 @@ In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updatin
 </li>
 <li>Optional: open <strong>Translation</strong>, turn translation on, enable at least one line, pick a provider (three work with <strong>no API key</strong> — see below).</li>
 <li>Optional: open <strong>Subtitles</strong> / <strong>Style</strong> to set preset, TTL, fonts, colors, <strong>Subtitle scrolling</strong>, and <strong>Scroll speed</strong>.</li>
-<li>Press <strong>Start</strong>. A status bar (ASR / WebSocket / Worker / OBS CC + Start/Stop) stays on <strong>every</strong> tab — full on Live, compact elsewhere.</li>
+<li>Press <strong>Start</strong>. A status bar (ASR / WebSocket / Worker / OBS CC + Start/Stop) stays on <strong>every</strong> tab. In the standard layout it is full on Live and compact elsewhere; compact layout always uses the one-line phase summary, with full connection statuses in <strong>Details</strong>.</li>
 <li>Speak — check the Live preview, then check OBS.</li>
 <li>Optional <strong>VRChat</strong>: <a href="#vrchat-module">VRChat module</a> — OSC on → <strong>Enable output</strong> → <strong>Start</strong> on Live.</li>
 <li>Optional <strong>PCVR</strong>: <a href="#steamvr-hud-module">SteamVR HUD</a> — <strong>Start SteamVR</strong> on the module hero card → <strong>Enable subtitle overlay</strong> and/or <strong>Enable chat overlay</strong> → <strong>Start</strong> on Live (captions). Quest standalone cannot show this overlay.</li>
@@ -259,7 +259,7 @@ In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updatin
 <h3>Preview on Live</h3>
 <p>Before Start, the preview shows sample text so you can tune style. After Start, it shows what OBS should see. Saving settings alone will not wipe that preview when idle.</p>
 <h3>Compact window</h3>
-<p>Use compact layout for a tall, phone-like window on a second monitor (<strong>Settings</strong> → Layout, or <code>Ctrl+K</code>). Live stays in focus; other hubs stay one tap away. The same status bar (full on Live, compact elsewhere) stays at the top.</p>
+<p>Use compact layout for a tall, phone-like window on a second monitor (<strong>Settings</strong> → Layout, or <code>Ctrl+K</code>). Live stays in focus; other hubs stay one tap away. In compact layout the pinned runtime bar is always a one-line summary: phase dot and label, icon-only <strong>Details</strong>, and <strong>Start</strong> / <strong>Stop</strong> where the Live FAB is absent. The full ASR / WebSocket / Worker / OBS CC statuses are in the <strong>Details</strong> sheet.</p>
 <p align="center">
   <img loading="lazy" src="images/kagevi_compact_UI.png" alt="Compact layout" width="420"><br>
   <em><strong>Compact layout</strong> — phone-style window for a second monitor</em>
@@ -369,7 +369,7 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <h3>Squares instead of commas / letters in the SteamVR HUD</h3>
 <p>The HUD draws its own pixels (it is not a browser). Empty boxes used to appear for Japanese <code>、。</code>, Polish / Turkish / Vietnamese letters, and digits next to Thai. Current builds use full Noto Sans plus CJK / Arabic / Hindi / Thai faces, and fall back to Segoe UI on Windows.</p>
 <ul>
-<li>Update to the latest <code>0.7.2</code> (or newer) build.</li>
+<li>Update to the latest <code>0.7.3</code> (or newer) build.</li>
 <li><strong>Send test</strong> with a line that includes those characters.</li>
 <li>OBS <code>/overlay</code> is unrelated — Chrome already falls back to system fonts there.</li>
 </ul>
@@ -396,7 +396,7 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 </thead>
 <tbody><tr>
 <td><strong>Live</strong></td>
-<td>Start/Stop, recognition mode, <strong>status bar</strong> (full KPI here), transcript, subtitle preview</td>
+<td>Start/Stop, recognition mode, <strong>status bar</strong> (full KPI in the standard layout; one-line phase summary in compact layout), transcript, subtitle preview</td>
 </tr>
 <tr>
 <td><strong>Translation</strong></td>
@@ -782,7 +782,7 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Subtitle speech</h3>
 <ul>
 <li>Turn the speech channel on, pick voice / rate / volume.</li>
-<li>Volume goes up to <strong>150%</strong>.</li>
+<li>Volume goes up to <strong>200%</strong>.</li>
 <li>Playback modes:<ul>
 <li><strong>Native</strong> — lowest latency, rate fixed at 1.0×</li>
 <li><strong>Sonic</strong> — change speaking rate while keeping pitch</li>
@@ -804,7 +804,7 @@ While you start a new sentence, the previous finished translation can stay until
 
 <p align="center">
   <img loading="lazy" src="images/kagevi_tts_twitch_2.png" alt="Twitch filters" width="820"><br>
-  <em><strong>Twitch filters</strong> — emotes, language, speak template, nick replacements</em>
+  <em><strong>Twitch filters</strong> — emotes, language, speak template; nick replacements live in their own spoiler</em>
 </p>
 
 <p align="center">
@@ -827,7 +827,8 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Chat TTS engine and playback</h3>
 <ul>
 <li><strong>TTS engine:</strong> Google HTTP proxy (<code>browser_google</code>) or Python sidecar (<code>python_stdlib</code>) — separate from subtitle TTS settings.</li>
-<li><strong>Playback mode:</strong> Native or Sonic (same semantics as the TTS module).</li>
+<li><strong>Playback mode:</strong> Sonic (same semantics as the TTS module); Native stays available for already saved configs but is not listed.</li>
+<li><strong>Default language</strong> is a dropdown of supported languages. If the selected language has a voice remap to another language (e.g. <code>ru → ja</code>), a warning with a <strong>Remove remap</strong> button appears below the field.</li>
 <li><strong>Output device</strong>, volume, and rate for chat/event TTS are configured here (independent of subtitle speech; rate applies in Sonic mode).</li>
 <li><strong>Test phrase</strong> and <strong>Clear queue</strong> help verify audio without waiting for chat.</li>
 </ul>
@@ -1201,7 +1202,7 @@ While you start a new sentence, the previous finished translation can stay until
 <details>
 <summary><strong>Deep diagnostics (advanced)</strong></summary>
 
-<p>Turn on full logging in Settings / config (<code>logging.full_enabled</code>) or set <code>VOICESUB_DEEP_DIAGNOSTICS=1</code>. Extra JSONL traces can be enabled with <code>VOICESUB_TRACE_*</code> variables. Detailed Tools metrics / Local ASR decode counters need <code>logging.runtime_metrics_enabled</code> (off by default). Only needed when hunting a tough bug.</p>
+<p>Turn on full logging in Settings / config (<code>logging.full_enabled</code>) or set <code>VOICESUB_DEEP_DIAGNOSTICS=1</code>. Extra JSONL traces can be enabled with <code>VOICESUB_TRACE_*</code> variables. Detailed Tools metrics / Local ASR decode counters need <code>logging.runtime_metrics_enabled</code> (off by default). The extended Browser ASR finalization counters in the worker status payload and <code>BrowserAsrDiagnostics</code> are emitted only while <strong>full diagnostic logging</strong> or <strong>detailed runtime metrics</strong> is enabled; with both off they are omitted. Changes apply after Save without restarting the app.</p>
 </details>
 
 <p align="right"><a href="#doc-main">↑ Top</a></p>
@@ -1330,7 +1331,7 @@ While you start a new sentence, the previous finished translation can stay until
           </article>
           <article class="doc-prose" data-lang-panel="ru" id="doc-ru" hidden>
             
-<p>Руководство пользователя для <strong>Kagevi Subtitles <code>0.7.2</code></strong> — как получить живые субтитры на стриме, что делает каждый экран и как чинить типичные проблемы.</p>
+<p>Руководство пользователя для <strong>Kagevi Subtitles <code>0.7.3</code></strong> — как получить живые субтитры на стриме, что делает каждый экран и как чинить типичные проблемы.</p>
 <p align="center">
   <a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/README.ru.md" target="_blank" rel="noopener noreferrer">README</a> ·
   <a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/docs/TECHNICAL_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Архитектура</a> ·
@@ -1382,7 +1383,7 @@ While you start a new sentence, the previous finished translation can stay until
 <td>модуль <strong>SteamVR HUD</strong> (только для носителя)</td>
 </tr>
 </tbody></table>
-<p>Текущая линия: <strong><code>0.7.2</code></strong> (первый релиз Kagevi — <code>0.5.0</code>). В этой линии: <strong>VRChat Chatbox OSC</strong> (длинные фразы режутся на пакеты), <strong>SteamVR HUD</strong>, алерты Twitch <strong>Channel Points</strong>, скорость прокрутки субтитров, сброс к заводским, полные снимки профилей и статус-бар Эфира на всех вкладках. Подробности: <a href="changelog.html">список изменений</a>.</p>
+<p>Текущая линия: <strong><code>0.7.3</code></strong> (первый релиз Kagevi — <code>0.5.0</code>). В этой линии: <strong>VRChat Chatbox OSC</strong> (длинные фразы режутся на пакеты), <strong>SteamVR HUD</strong>, алерты Twitch <strong>Channel Points</strong>, скорость прокрутки субтитров, сброс к заводским, полные снимки профилей и статус-бар Эфира на всех вкладках. Подробности: <a href="changelog.html">список изменений</a>.</p>
 <p>Программой можно пользоваться бесплатно. Copyright © 2026 Kiriuru. Все права защищены. Условия использования — в <strong><a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/LICENSE">лицензии Kagevi Subtitles</a></strong>.</p>
 <blockquote class="doc-callout--important"><p><strong>IMPORTANT</strong>
 В OBS нужен именно: <code>http://127.0.0.1:8765/overlay</code><br>После обновления приложения <strong>перезагрузите</strong> Browser Source, если overlay пустой или «залип».</p>
@@ -1419,7 +1420,7 @@ While you start a new sentence, the previous finished translation can stay until
 <p>Для запуска установленного приложения Python и Node.js не нужны.</p>
 <h3>Установка и обновление</h3>
 <ol>
-<li>Запустите <code>Kagevi Subtitles_0.7.2_x64-setup.exe</code> (или свежий setup со <a href="https://github.com/kiriuru/Kagevi-Subtitles/releases">страницы релизов</a>).</li>
+<li>Запустите <code>Kagevi Subtitles_0.7.3_x64-setup.exe</code> (или свежий setup со <a href="https://github.com/kiriuru/Kagevi-Subtitles/releases">страницы релизов</a>).</li>
 <li>Откройте <strong>Kagevi Subtitles.exe</strong>.</li>
 <li>Позже: на dashboard может появиться <strong>баннер обновления</strong>. <strong>Установить обновление</strong> скачивает подписанный NSIS (minisign), ставит его и перезапускает приложение. По-прежнему можно закрыть приложение и поставить новый setup поверх со страницы GitHub. Настройки в <code>user-data/</code> сохраняются.</li>
 </ol>
@@ -1493,7 +1494,7 @@ While you start a new sentence, the previous finished translation can stay until
 </li>
 <li>По желанию: <strong>Перевод</strong> — включите перевод, активируйте хотя бы одну линию, выберите провайдера (три работают <strong>без API key</strong> — ниже).</li>
 <li>По желанию: <strong>Субтитры</strong> / <strong>Стиль</strong> — пресет, TTL, шрифты, цвета, <strong>Прокручивание субтитров</strong> и <strong>скорость прокрутки</strong>.</li>
-<li>Нажмите <strong>Start</strong>. Статус-бар (ASR / WebSocket / Worker / OBS CC + Старт / Стоп) остаётся на <strong>всех</strong> вкладках — полный на Эфире, сжатый на остальных.</li>
+<li>Нажмите <strong>Start</strong>. Статус-бар (ASR / WebSocket / Worker / OBS CC + Старт / Стоп) остаётся на <strong>всех</strong> вкладках. В стандартном макете он полный на Эфире и сжатый на остальных; в компактном всегда используется однострочная сводка фазы, а полные статусы подключений доступны в <strong>Подробнее</strong>.</li>
 <li>Говорите — смотрите превью на Live, затем OBS.</li>
 <li>По желанию <strong>VRChat</strong>: <a href="#vrchat-%D0%BC%D0%BE%D0%B4%D1%83%D0%BB%D1%8C">VRChat-модуль</a> — OSC вкл. → <strong>Включить вывод</strong> → <strong>Start</strong> на Эфире.</li>
 <li>По желанию <strong>PCVR</strong>: <a href="#steamvr-hud-%D0%BC%D0%BE%D0%B4%D1%83%D0%BB%D1%8C">SteamVR HUD</a> — <strong>Запустить SteamVR</strong> в верхней карточке модуля → <strong>Включить оверлей субтитров</strong> и/или <strong>Включить чат-оверлей</strong> → <strong>Start</strong> на Эфире (субтитры). Quest standalone этот overlay не показывает.</li>
@@ -1518,7 +1519,7 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Превью на Live</h3>
 <p>До Start показывается пример текста — удобно настроить стиль. После Start — то, что должно уходить в OBS. Одно только сохранение настроек в idle не «стирает» превью.</p>
 <h3>Компактное окно</h3>
-<p>Компактный layout — высокое «телефонное» окно на второй монитор (<strong>Настройки</strong> → Layout или <code>Ctrl+K</code>). Live остаётся в фокусе, остальное — в один тап. Тот же статус-бар (полный на Эфире, сжатый на остальных) остаётся сверху.</p>
+<p>Компактный layout — высокое «телефонное» окно на второй монитор (<strong>Настройки</strong> → Layout или <code>Ctrl+K</code>). Live остаётся в фокусе, остальное — в один тап. В компактном layout закреплённый статус-бар всегда однострочный: точка и подпись фазы, иконка <strong>Подробнее</strong> и <strong>Старт</strong> / <strong>Стоп</strong> там, где нет FAB Эфира. Полные статусы ASR / WebSocket / Worker / OBS CC — в окне <strong>Подробнее</strong>.</p>
 <p align="center">
   <img loading="lazy" src="images/kagevi_compact_UI.png" alt="Компактный layout" width="420"><br>
   <em><strong>Компактный layout</strong> — узкое окно под второй монитор</em>
@@ -1628,7 +1629,7 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Квадраты вместо запятых / букв в SteamVR HUD</h3>
 <p>HUD рисует свои пиксели (это не браузер). Пустые рамки раньше были у японских <code>、。</code>, польских / турецких / вьетнамских букв и цифр рядом с тайским. В текущих сборках — полный Noto Sans, CJK / арабица / хинди / тайский и фолбэк на Segoe UI в Windows.</p>
 <ul>
-<li>Обновитесь до актуального <code>0.7.2</code> (или новее).</li>
+<li>Обновитесь до актуального <code>0.7.3</code> (или новее).</li>
 <li><strong>Отправить тест</strong> со строкой, где есть эти символы.</li>
 <li>OBS <code>/overlay</code> здесь ни при чём — Chrome и так подставляет системные шрифты.</li>
 </ul>
@@ -1655,7 +1656,7 @@ While you start a new sentence, the previous finished translation can stay until
 </thead>
 <tbody><tr>
 <td><strong>Эфир (Live)</strong></td>
-<td>Start/Stop, режим распознавания, <strong>статус-бар</strong> (полный KPI здесь), транскрипт, превью</td>
+<td>Start/Stop, режим распознавания, <strong>статус-бар</strong> (полный KPI в стандартном макете; однострочная сводка фазы в компактном), транскрипт, превью</td>
 </tr>
 <tr>
 <td><strong>Перевод</strong></td>
@@ -2041,7 +2042,7 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Озвучка субтитров</h3>
 <ul>
 <li>Включите speech-канал, выберите голос / скорость / громкость.</li>
-<li>Громкость до <strong>150%</strong>.</li>
+<li>Громкость до <strong>200%</strong>.</li>
 <li>Режимы playback:<ul>
 <li><strong>Native</strong> — минимальная задержка, скорость 1.0×</li>
 <li><strong>Sonic</strong> — менять скорость речи с сохранением высоты тона</li>
@@ -2063,7 +2064,7 @@ While you start a new sentence, the previous finished translation can stay until
 
 <p align="center">
   <img loading="lazy" src="images/kagevi_tts_twitch_2.png" alt="Фильтры Twitch" width="820"><br>
-  <em><strong>Фильтры Twitch</strong> — emotes, язык, шаблон озвучки, замена ников</em>
+  <em><strong>Фильтры Twitch</strong> — emotes, язык, шаблон озвучки; замена ников — в отдельном спойлере</em>
 </p>
 
 <p align="center">
@@ -2086,7 +2087,8 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Движок и playback chat TTS</h3>
 <ul>
 <li><strong>Движок TTS:</strong> Google HTTP proxy (<code>browser_google</code>) или Python sidecar (<code>python_stdlib</code>) — отдельно от настроек субтитрового TTS.</li>
-<li><strong>Режим playback:</strong> Native или Sonic (как в модуле TTS).</li>
+<li><strong>Режим playback:</strong> Sonic (как в модуле TTS); Native остаётся для уже сохранённых конфигов, но в списке его нет.</li>
+<li><strong>Язык по умолчанию</strong> — выпадающий список поддерживаемых языков. Если для выбранного языка включено переназначение голоса на другой язык (например <code>ru → ja</code>), под полем появится предупреждение с кнопкой <strong>Убрать переназначение</strong>.</li>
 <li><strong>Устройство вывода</strong>, громкость и скорость для озвучки чата/событий настраиваются здесь (независимо от TTS субтитров; скорость действует в режиме Sonic).</li>
 <li><strong>Тестовая фраза</strong> и <strong>Очистить очередь</strong> — проверка звука без ожидания чата.</li>
 </ul>
@@ -2460,7 +2462,7 @@ While you start a new sentence, the previous finished translation can stay until
 <details>
 <summary><strong>Глубокая диагностика (advanced)</strong></summary>
 
-<p>Включите полное логирование в настройках / config (<code>logging.full_enabled</code>) или <code>VOICESUB_DEEP_DIAGNOSTICS=1</code>. Доп. JSONL — через <code>VOICESUB_TRACE_*</code>. Подробные метрики Tools / счётчики Local ASR — <code>logging.runtime_metrics_enabled</code> (по умолчанию выкл.). Нужно только для сложных багов.</p>
+<p>Включите полное логирование в настройках / config (<code>logging.full_enabled</code>) или <code>VOICESUB_DEEP_DIAGNOSTICS=1</code>. Доп. JSONL — через <code>VOICESUB_TRACE_*</code>. Подробные метрики Tools / счётчики Local ASR — <code>logging.runtime_metrics_enabled</code> (по умолчанию выкл.). Расширенные счётчики финализации Browser ASR в payload статуса worker и в <code>BrowserAsrDiagnostics</code> передаются только при включённом <strong>полном диагностическом логировании</strong> или <strong>подробных runtime-метриках</strong>; если оба выключены, они отсутствуют. Изменения применяются после Save без перезапуска приложения.</p>
 </details>
 
 <p align="right"><a href="#doc-main">↑ Top</a></p>

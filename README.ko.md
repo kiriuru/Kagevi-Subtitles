@@ -2,7 +2,7 @@
 
 **스트리머를 위한 실시간 번역 자막 — 로컬 우선, 프라이버시 우선, OBS 대응.**
 
-[![Version](https://img.shields.io/badge/version-0.7.2-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#시스템-요구-사항)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
@@ -23,7 +23,7 @@
 
 Kagevi Subtitles는 음성을 실시간 자막으로 바꾸고 선택적 번역을 제공하는 Windows 데스크톱 앱입니다. 인식은 **Google Chrome Web Speech** 또는 오프라인 **Local ASR**(Parakeet / ONNX)입니다. 모든 처리는 로컬에서 이루어집니다 — 기본 바인드 `127.0.0.1:8765`, 클라우드 백엔드·계정 없음.
 
-Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.2`**.
+Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.3`**.
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Kagevi Subtitles Live 탭" width="860">
@@ -59,7 +59,7 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.2`**.
 | **SteamVR HUD** | OpenVR 오버레이 (`/vr-overlay`) — PCVR에서 착용자만 자막; OBS·VRChat과 분리 |
 | **운영** | Diagnostics ZIP; 공장 초기화 및 프로필 (dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD); UI 로케일 en / de / ru / ja / ko / zh |
 
-보조 모니터용 컴팩트 폰 스타일 레이아웃 제공.
+좁은 창이나 보조 모니터를 위한 컴팩트 폰 스타일 레이아웃입니다. 고정 상태 표시줄은 한 줄 단계 요약이며, **자세히**에서 ASR / WebSocket / Worker / OBS CC의 전체 상태를 엽니다.
 
 ## 스크린샷
 
@@ -236,7 +236,7 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.2`**.
 
 ## 빠른 시작
 
-1. `Kagevi Subtitles_0.7.2_x64-setup.exe`(또는 릴리스 폴더의 최신 빌드)에서 설치.
+1. `Kagevi Subtitles_0.7.3_x64-setup.exe`(또는 릴리스 폴더의 최신 빌드)에서 설치.
 2. **Kagevi Subtitles.exe** 실행 — 대시보드가 `http://127.0.0.1:8765/`에서 열립니다.
 3. OBS에서 **Browser Source** 추가 → `http://127.0.0.1:8765/overlay`.
 4. 필요하면 번역과 자막 스타일을 설정한 뒤 **Start**.
@@ -247,7 +247,7 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.2`**.
 7. 선택 **PCVR HUD** — **모듈 → SteamVR HUD** → **SteamVR 시작**(히어로 카드) → 배치 및 **표시 내용** 설정 → **자막 오버레이 사용** 및/또는 **채팅 오버레이 사용** → Live에서 **Start**(자막) → 모듈 창 닫기. Quest 스탠드얼론에서는 이 HUD를 표시할 수 없습니다.
 8. 선택 **Twitch 채팅** — **모듈 → Twitch** → **Broadcaster 토큰 받기**(`/tts` 리다이렉트) → **연결**(스트리머 채팅에 자동 참여). 추가 채널·봇은 선택. TTS가 필요하면 **채팅 말하기** / **채널 이벤트 말하기**(자막 TTS와 독립; IRC에 Live **Start** 불필요). 예전 토큰에 `chat:read`가 없으면 다시 **Broadcaster 토큰 받기**.
 
-상태 표시줄(ASR / WebSocket / Worker / OBS CC + Start/Stop)은 모든 탭에 고정 — Live에서는 전체, 그 외에는 컴팩트.
+상태 표시줄(ASR / WebSocket / Worker / OBS CC + Start/Stop)은 모든 탭에 고정됩니다. 표준 레이아웃에서는 Live에서 전체, 나머지 탭에서 컴팩트로 표시되며, 컴팩트 레이아웃에서는 항상 한 줄 요약을 사용하고 전체 연결 상태는 **자세히**에서 확인할 수 있습니다.
 
 단계별 UI 가이드: [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html)
 
@@ -278,6 +278,7 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.2`**.
 | 앱 종료 후에도 글자가 남음 | 재연결 시 `/live` 프로브 + idle replay로 지움; 예전 Browser Source가 마지막 프레임을 유지하면 빌드 업데이트 |
 | 포트 사용 중 | `8765` 비우거나 bind 변경(개발 빌드) |
 | Live에 Local ASR 없음 | 모듈 → Local ASR: 마법사를 `ready`까지 완료 |
+| Browser ASR 진단 카운터가 없음 | **도구 및 데이터 → 전체 진단 로깅 사용** 또는 **상세 런타임 메트릭 사용**을 켜고 Save하세요. 둘 다 꺼져 있으면 확장 카운터가 수집되지 않습니다 |
 | SteamVR HUD가 안 보임 | PCVR만; 히어로 카드에서 **SteamVR 시작**; **자막 오버레이 사용** 및/또는 **채팅 오버레이 사용** + Live에서 **Start**(자막); SteamVR 실행 중 |
 | 수동 종료 후 SteamVR이 다시 시작됨 | 빌드 업데이트 — 모듈에서 다시 SteamVR을 시작할 때까지 HUD가 `VR_Init`을 호출하면 안 됨 |
 

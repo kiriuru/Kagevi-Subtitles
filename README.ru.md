@@ -2,7 +2,7 @@
 
 **Живые переводимые субтитры для стримеров — локально, privacy-first, готово для OBS.**
 
-[![Version](https://img.shields.io/badge/version-0.7.2-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#системные-требования)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
@@ -23,7 +23,7 @@
 
 Kagevi Subtitles — Windows desktop-приложение, которое превращает речь в субтитры в реальном времени с опциональным переводом. Распознавание — через **Google Chrome Web Speech** или опциональный офлайн **Local ASR** (Parakeet / ONNX). Всё работает локально: bind по умолчанию `127.0.0.1:8765`, без cloud backend и аккаунтов.
 
-Первый релиз Kagevi Subtitles: **`0.5.0`**. Текущая линия: **`0.7.2`**.
+Первый релиз Kagevi Subtitles: **`0.5.0`**. Текущая линия: **`0.7.3`**.
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Вкладка Live в Kagevi Subtitles" width="860">
@@ -38,10 +38,10 @@ Kagevi Subtitles — Windows desktop-приложение, которое пре
 - [Системные требования](#системные-требования)
 - [Быстрый старт](#быстрый-старт)
 - [Пути данных](#пути-данных)
-- [Troubleshooting](#troubleshooting)
+- [Устранение неполадок](#устранение-неполадок)
 - [Документация](#документация)
-- [Contributing](#contributing)
-- [License](#license)
+- [Участие в разработке](#участие-в-разработке)
+- [Лицензия](#лицензия)
 
 ## Возможности
 
@@ -59,7 +59,7 @@ Kagevi Subtitles — Windows desktop-приложение, которое пре
 | **SteamVR HUD** | OpenVR overlay (`/vr-overlay`) — субтитры только для носителя в PCVR; отдельно от OBS и VRChat |
 | **Ops** | Diagnostics ZIP; сброс к заводским и профили (dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD); локали UI en / de / ru / ja / ko / zh |
 
-Компактный макет под второй монитор / узкое окно.
+Компактный макет — «телефонное» окно для узкого экрана или второго монитора. Его закреплённый статус-бар — однострочная сводка фазы; **Подробнее** открывает полные статусы ASR / WebSocket / Worker / OBS CC.
 
 ## Скриншоты
 
@@ -236,7 +236,7 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 
 ## Быстрый старт
 
-1. Установите из `Kagevi Subtitles_0.7.2_x64-setup.exe` (или последней сборки в папке релиза).
+1. Установите из `Kagevi Subtitles_0.7.3_x64-setup.exe` (или последней сборки в папке релиза).
 2. Запустите **Kagevi Subtitles.exe** — dashboard откроется на `http://127.0.0.1:8765/`.
 3. В OBS добавьте **Browser Source** → `http://127.0.0.1:8765/overlay`.
 4. При необходимости настройте перевод и стиль субтитров, нажмите **Start**.
@@ -247,7 +247,7 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 7. Опционально **PCVR HUD** — **Модули → SteamVR HUD** → **Запустить SteamVR** (верхняя карточка) → настройте размещение и **Что показывать** → **Включить оверлей субтитров** и/или **Включить чат-оверлей** → **Start** на Эфире (для субтитров) → закройте окно модуля. Quest standalone HUD не показывает.
 8. Опционально **Twitch** — **Модули → Twitch** → **Токен стримера** (redirect через `/tts`) → **Подключить** (чат стримера подключается сам). Доп. каналы и бот необязательны. **Озвучивать сообщения чата** / **Озвучивать события канала**, если нужна озвучка (независимо от TTS субтитров; для IRC **Start** на Эфире не нужен). Если старый токен без `chat:read` — снова **Токен стримера**.
 
-Статус-бар (ASR / WebSocket / Worker / OBS CC + Старт / Стоп) закреплён на всех вкладках — полный на Эфире, сжатый на остальных.
+Статус-бар (ASR / WebSocket / Worker / OBS CC + Старт / Стоп) закреплён на всех вкладках. В стандартном макете он полный на Эфире и сжатый на остальных; в компактном всегда используется однострочная сводка, а полные статусы подключений доступны в **Подробнее**.
 
 Пошаговый гайд: [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html)
 
@@ -266,7 +266,7 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 | `logs/` | `core.log`, `runtime-events.log`, `session-latest.jsonl` |
 | `bin/fonts/` | Шрифты субтитров |
 
-## Troubleshooting
+## Устранение неполадок
 
 | Симптом | Что проверить |
 | --- | --- |
@@ -278,10 +278,11 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 | Текст застрял после закрытия приложения | Overlay очищается через `/live` probe + idle replay при reconnect; обновите сборку, если старый Browser Source всё ещё держит последний кадр |
 | Порт занят | Освободите `8765` или смените bind (dev-сборки) |
 | Нет Local ASR на Эфире | Модули → Local ASR: завершите wizard до `ready` |
+| Нет счётчиков диагностики Browser ASR | Включите **Инструменты и данные → Включить полное диагностическое логирование** или **Включить подробные runtime-метрики** и нажмите Save; пока оба выключены, расширенные счётчики не собираются |
 | HUD SteamVR не виден | Только PCVR; нажмите **Запустить SteamVR** в верхней карточке модуля; **Включить оверлей субтитров** и/или **Включить чат-оверлей** + **Start** на Эфире (субтитры); SteamVR запущен |
 | SteamVR перезапускается после ручного выхода | Обновите сборку — HUD не должен вызывать `VR_Init`, пока вы снова не запустите SteamVR из модуля |
 
-Полный гайд: [Wiki → Troubleshooting](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html).
+Полный гайд: [Wiki → Устранение неполадок](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html).
 
 ## Документация
 
@@ -290,7 +291,7 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 - [Technical Architecture (RU)](./docs/TECHNICAL_ARCHITECTURE.md) / [(EN)](./docs/TECHNICAL_ARCHITECTURE.en.md)
 - Исходники в репозитории: [`docs/WIKI.*.md`](./docs/WIKI.ru.md), [`docs/CHANGELOG*.md`](./docs/CHANGELOG.md)
 
-## Contributing
+## Участие в разработке
 
 PR приветствуются. Для крупных изменений — сначала issue.
 
@@ -348,7 +349,7 @@ Tauri `beforeBuildCommand`: `npm run build && npm run scrub:shipped-bin`. В bun
 
 </details>
 
-## License
+## Лицензия
 
 Copyright © 2026 Kiriuru. Все права защищены. Условия использования — в **[лицензии Kagevi Subtitles](./LICENSE)**.
 
