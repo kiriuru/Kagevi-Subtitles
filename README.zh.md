@@ -61,7 +61,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
 
 紧凑手机式布局适用于窄窗口或副屏。顶部固定的状态栏会变为单行阶段摘要，点击 **详情** 可查看 ASR / WebSocket / Worker / OBS CC 的完整状态。
 
-每个窗口都会记住位置、大小和最大化状态——仪表板、Web Speech worker（完整与紧凑模式分别记忆）、TTS、Twitch、Local ASR、VRChat 和 SteamVR HUD。移动一次后正常关闭，下次启动会自动恢复（原显示器不可用时则居中显示）。
+每个窗口都会记住位置和大小——仪表板、Web Speech worker（完整与紧凑模式分别记忆）、TTS、Twitch、Local ASR、VRChat 和 SteamVR HUD。Tauri 窗口还会记住最大化状态。移动一次后，下次启动会自动恢复（原显示器不可用时则居中显示）。
 
 ## 截图
 

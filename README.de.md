@@ -61,7 +61,7 @@ Erste Kagevi-Subtitles-Version: **`0.5.0`**. Aktuelle Linie: **`0.7.4`**.
 
 Kompaktes Telefon-Layout für ein schmales Fenster oder einen Zweitmonitor. Die angepinnte Statusleiste ist dort eine einzeilige Phasenzusammenfassung; **Details** öffnet die vollständigen Statuswerte für ASR / WebSocket / Worker / OBS CC.
 
-Position, Größe und maximierter Zustand werden pro Fenster gemerkt — Dashboard, Web-Speech-Worker (voll und kompakt getrennt), TTS, Twitch, Local ASR, VRChat und SteamVR HUD. Fenster einmal verschieben und normal schließen; beim nächsten Start wird es wiederhergestellt (oder zentriert, wenn der alte Monitor fehlt).
+Position und Größe werden pro Fenster gemerkt — Dashboard, Web-Speech-Worker (voll und kompakt getrennt), TTS, Twitch, Local ASR, VRChat und SteamVR HUD. Tauri-Fenster merken sich zusätzlich den maximierten Zustand. Fenster einmal verschieben; beim nächsten Start wird es wiederhergestellt (oder zentriert, wenn der alte Monitor fehlt).
 
 ## Screenshots
 

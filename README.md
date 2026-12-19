@@ -61,7 +61,7 @@ First Kagevi Subtitles release: **`0.5.0`**. Current line: **`0.7.4`**.
 
 Compact is a phone-style layout for a narrow window or a secondary monitor. Its pinned runtime bar is a one-line phase summary — **Details** opens the full ASR / WebSocket / Worker / OBS CC status.
 
-Window position, size, and maximized state are remembered per window — dashboard, Web Speech worker (full and compact separately), TTS, Twitch, Local ASR, VRChat, and SteamVR HUD. Move a window once, then just close it normally; the next launch restores it (or centers it if the old monitor is gone).
+Window position and size are remembered per window — dashboard, Web Speech worker (full and compact separately), TTS, Twitch, Local ASR, VRChat, and SteamVR HUD. Tauri windows also keep their maximized state. Move a window once; the next launch restores it (or centers it if the old monitor is gone).
 
 ## Screenshots
 

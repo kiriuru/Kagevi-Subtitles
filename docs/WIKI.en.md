@@ -166,7 +166,7 @@ Before Start, the preview shows sample text so you can tune style. After Start, 
 
 Use compact layout for a tall, phone-like window on a second monitor (**Settings** → Layout, or `Ctrl+K`). Live stays in focus; other hubs stay one tap away. In compact layout the pinned runtime bar is always a one-line summary: phase dot and label, icon-only **Details**, and **Start** / **Stop** where the Live FAB is absent. The full ASR / WebSocket / Worker / OBS CC statuses are in the **Details** sheet.
 
-Window position, size, and maximized state are remembered for the dashboard, Chrome worker (full and compact separately), TTS, Twitch, Local ASR, VRChat, and SteamVR HUD. Move a window once and close it normally; the next launch restores it, or centers it if its old monitor is gone.
+Window position and size are remembered for the dashboard, Chrome worker (full and compact separately), TTS, Twitch, Local ASR, VRChat, and SteamVR HUD. Tauri windows also keep their maximized state. Move a window once; the next launch restores it, or centers it if its old monitor is gone.
 
 <p align="center">
   <img src="../Images/kagevi_compact_UI.png" alt="Compact layout" width="420"><br>

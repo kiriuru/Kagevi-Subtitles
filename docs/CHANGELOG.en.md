@@ -16,7 +16,7 @@ This file covers the desktop line: **Kagevi Subtitles** (formerly VoiceSub, from
 
 ### Added
 
-- Window geometry is remembered across launches: dashboard (with its last layout), full and compact Web Speech workers, TTS, Twitch, Local ASR, VRChat, and SteamVR HUD keep their position, size, and maximized state. Off-screen saved positions are centered; corrupt saved state falls back to defaults.
+- Window geometry is remembered across launches: dashboard (with its last layout), full and compact Web Speech workers, TTS, Twitch, Local ASR, VRChat, and SteamVR HUD keep their position and size; Tauri windows also keep their maximized state. Off-screen saved positions are centered; corrupt saved state falls back to defaults.
 
 ## [0.7.3] - 2026-12-19
 

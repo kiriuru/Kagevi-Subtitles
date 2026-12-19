@@ -61,7 +61,7 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.7.4`**.
 
 좁은 창이나 보조 모니터를 위한 컴팩트 폰 스타일 레이아웃입니다. 고정 상태 표시줄은 한 줄 단계 요약이며, **자세히**에서 ASR / WebSocket / Worker / OBS CC의 전체 상태를 엽니다.
 
-창 위치, 크기, 최대화 상태는 창마다 기억됩니다 — 대시보드, Web Speech worker(전체 / 컴팩트 별도), TTS, Twitch, Local ASR, VRChat, SteamVR HUD. 한 번 옮긴 뒤 평소처럼 닫으면 다음 실행 때 복원됩니다(기존 모니터가 없으면 화면 중앙에 배치).
+창 위치와 크기는 창마다 기억됩니다 — 대시보드, Web Speech worker(전체 / 컴팩트 별도), TTS, Twitch, Local ASR, VRChat, SteamVR HUD. Tauri 창은 최대화 상태도 기억합니다. 한 번 옮기면 다음 실행 때 복원됩니다(기존 모니터가 없으면 화면 중앙에 배치).
 
 ## 스크린샷
 
