@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="Kagevi Subtitles 0.7 — live translated subtitles for streamers. OBS, VRChat Chatbox, SteamVR HUD, Local ASR. Local-first, privacy-first."
+      content="Kagevi Subtitles 0.8 — live translated subtitles for streamers. OBS, VRChat Chatbox, SteamVR HUD, Local ASR, System Audio. Local-first, privacy-first."
     />
     <meta name="theme-color" content="#101319" />
-    <meta property="og:title" content="Kagevi Subtitles 0.7" />
+    <meta property="og:title" content="Kagevi Subtitles 0.8" />
     <meta
       property="og:description"
-      content="Live translated subtitles for streamers — OBS, VRChat, SteamVR HUD, Local ASR. Local-first, privacy-first."
+      content="Live translated subtitles for streamers — OBS, VRChat, SteamVR HUD, Local ASR, System Audio. Local-first, privacy-first."
     />
     <meta property="og:image" content="images/kagevi_live.png" />
     <meta property="og:type" content="website" />
-    <title>Kagevi Subtitles — v0.7</title>
+    <title>Kagevi Subtitles — v0.8</title>
     <link rel="icon" type="image/png" href="assets/kagevi-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -98,9 +98,10 @@
             Live translated subtitles for streamers
           </h1>
           <p class="hero__lede" data-i18n="heroLede">
-            Speech to captions with optional translation — OBS, VRChat Chatbox, and
-            SteamVR HUD. Local-first, privacy-first, no cloud accounts.
+            Speech to captions with optional translation — OBS, VRChat Chatbox,
+            SteamVR HUD, Local ASR, and System Audio. Local-first, privacy-first, no cloud accounts.
           </p>
+
           <div class="hero__cta">
             <a
               class="btn btn--primary"
@@ -112,8 +113,9 @@
             <a class="btn btn--secondary" href="#guide" data-i18n="ctaGuide">Feature guide</a>
           </div>
           <p class="hero__meta">
-            <span data-i18n="heroMeta">Windows 10/11 · Free to use · v0.7.4</span>
+            <span data-i18n="heroMeta">Windows 10/11 · Free to use · v0.8.0</span>
           </p>
+          <p class="hero__note" data-i18n="heroNew">New in 0.8.0: System Audio module · GigaAM / TinyASR Local ASR · SteamVR hover halo, Grip drag &amp; System Audio source</p>
         </div>
         <a class="hero__scroll" href="#guide" aria-label="Scroll to guide">
           <span class="hero__scroll-line" aria-hidden="true"></span>
@@ -138,6 +140,7 @@
             <button type="button" class="guide-tab" role="tab" aria-selected="false" data-tab="subs" data-i18n="tabSubs">Subtitles</button>
             <button type="button" class="guide-tab" role="tab" aria-selected="false" data-tab="obs" data-i18n="tabObs">OBS</button>
             <button type="button" class="guide-tab" role="tab" aria-selected="false" data-tab="modules" data-i18n="tabModules">Modules</button>
+            <button type="button" class="guide-tab" role="tab" aria-selected="false" data-tab="sysaudio" data-i18n="tabSysaudio">System Audio</button>
             <button type="button" class="guide-tab" role="tab" aria-selected="false" data-tab="vrchat" data-i18n="tabVrchat">VRChat</button>
             <button type="button" class="guide-tab" role="tab" aria-selected="false" data-tab="steamvr" data-i18n="tabSteamvr">SteamVR</button>
             <button type="button" class="guide-tab" role="tab" aria-selected="false" data-tab="tts" data-i18n="tabTts">TTS</button>
@@ -211,16 +214,16 @@
                 <div class="guide-carousel__dots" data-carousel-dots></div>
               </figure>
               <div class="guide-panel__body">
-                <h3 data-i18n="gLocalTitle">Local ASR — offline Parakeet</h3>
+                <h3 data-i18n="gLocalTitle">Local ASR — Parakeet, GigaAM, TinyASR</h3>
                 <p data-i18n="gLocalIntro">
-                  Optional module: offline Parakeet via ONNX Runtime (CPU or CUDA).
+                  Optional module: offline Parakeet TDT, GigaAM v4 / Multilingual v2, and TinyASR via ONNX Runtime 1.32 (CPU or CUDA).
                   No Chrome worker when Live mode is Local ASR.
                 </p>
                 <ul>
-                  <li data-i18n="gLocal1">Open Modules → Local ASR and finish setup until ready.</li>
-                  <li data-i18n="gLocal2">Lazy-download ORT, model weights, optional Silero VAD and CUDA redist.</li>
-                  <li data-i18n="gLocal3">Native mic capture (cpal) with WebRTC or Silero VAD.</li>
-                  <li data-i18n="gLocal4">Same subtitle / translation / overlay path as Web Speech after ingest.</li>
+                  <li data-i18n="gLocal1">Open Modules → Local ASR, pick a model family, and finish setup until ready.</li>
+                  <li data-i18n="gLocal2">Lazy-download ORT, model weights, optional Silero VAD and CUDA redist; old ORT DLLs get an update warning.</li>
+                  <li data-i18n="gLocal3">Model-derived language picker (TinyASR / GigaAM Multilingual v2); bounded rolling partials with phrase soft-commit.</li>
+                  <li data-i18n="gLocal4">Same subtitle / translation / overlay path as Web Speech; System Audio can run a second model with its own floating HUD.</li>
                 </ul>
               </div>
             </article>
@@ -299,20 +302,36 @@
             <article class="guide-panel" data-panel="modules" role="tabpanel" hidden>
               <figure class="guide-panel__media guide-carousel" data-carousel>
                 <div class="guide-carousel__frame">
-                  <img class="is-active" data-slide src="images/kagevi_modules_main.png" alt="" loading="lazy" width="860" height="540" data-caption-en="Modules — TTS, Twitch, Local ASR, VRChat, SteamVR" data-caption-ru="Модули — TTS, Twitch, Local ASR, VRChat, SteamVR" />
+                  <img class="is-active" data-slide src="images/kagevi_modules_main.png" alt="" loading="lazy" width="860" height="540" data-caption-en="Modules — TTS, Twitch, Local ASR, System Audio, VRChat, SteamVR" data-caption-ru="Модули — TTS, Twitch, Local ASR, System Audio, VRChat, SteamVR" />
                 </div>
               </figure>
               <div class="guide-panel__body">
                 <h3 data-i18n="gModulesTitle">Modules — optional add-ons</h3>
                 <p data-i18n="gModulesIntro">
-                  Hub for extras beyond the core Live → translate → OBS path. Open a card to
-                  set up; enable it, then close the window — it keeps running with Live Start.
+                  Hub for extras beyond the core Live → translate → OBS path. Open a card to set up; enable it, then close the window —
+                  it keeps running with Live Start (System Audio starts only on its own Start).
                 </p>
                 <ul>
-                  <li data-i18n="gModules1">Local ASR — offline Parakeet recognition (CPU or CUDA), no Chrome worker.</li>
-                  <li data-i18n="gModules2">TTS — speak finalized subtitle lines (gTTS or WinRT; Native / Sonic playback).</li>
+                  <li data-i18n="gModules1">Local ASR — offline Parakeet TDT, GigaAM v4 / Multilingual v2, TinyASR (CPU or CUDA); language picker; ONNX Runtime 1.32.</li>
+                  <li data-i18n="gModules2">TTS — speak finalized subtitle lines (gTTS or WinRT; Sonic playback; saved native configs still work).</li>
                   <li data-i18n="gModules3">Twitch — IRC chat, EventSub alerts (follow / sub / raid / cheer / Channel Points), optional chat TTS.</li>
-                  <li data-i18n="gModules4">VRChat Chatbox OSC + SteamVR wearer HUD — social text in-world and a private PCVR overlay.</li>
+                  <li data-i18n="gModules4">VRChat Chatbox OSC, SteamVR HUD (Live / System Audio source, hover halo, Grip drag), and System Audio with floating HUD.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="guide-panel" data-panel="sysaudio" role="tabpanel" hidden>
+              <div class="guide-panel__body">
+                <h3 data-i18n="gSysaudioTitle">System Audio — speech from system output</h3>
+                <p data-i18n="gSysaudioIntro">
+                  Captures WASAPI loopback from system output, a specific app/process, or an input device, recognizes with its own Local ASR engine and shows a text-only floating HUD. Starts only on explicit Start and works without Live Start.
+                </p>
+                <ul>
+                  <li data-i18n="gSysaudio1">Open Modules → System Audio; pick an output, application/process tree, or input device, then Probe format and level.</li>
+                  <li data-i18n="gSysaudio2">Reuse Local ASR's installed models or run a second model (e.g. GigaAM / TinyASR) beside Live; model, language and provider can inherit.</li>
+                  <li data-i18n="gSysaudio3">Optional translation: up to 2 module lines inheriting provider settings, keys, limits and cache policy from the main Translation tab.</li>
+                  <li data-i18n="gSysaudio4">Floating HUD: source / translation / both, TTL, style presets, click-through, always-on-top; closing the window keeps it running.</li>
+                  <li data-i18n="gSysaudio5">Profiles and factory reset include System Audio; SteamVR HUD can show System Audio as its subtitle source without Live Start.</li>
                 </ul>
               </div>
             </article>
@@ -362,9 +381,9 @@
                   Quest standalone cannot show this HUD.
                 </p>
                 <ul>
-                  <li data-i18n="gSteamvr1">Start SteamVR from the module hero card, then Enable HUD + Live Start.</li>
-                  <li data-i18n="gSteamvr2">Attach to HMD, controller (wrist / palm / above), or world.</li>
-                  <li data-i18n="gSteamvr3">What to show: source plus enabled translation lines.</li>
+                  <li data-i18n="gSteamvr1">Start SteamVR from the module hero card, then Enable HUD + Live Start (or pick System Audio as subtitle source).</li>
+                  <li data-i18n="gSteamvr2">Attach to HMD, controller (wrist / palm / above), or world; hold Grip to drag and save a world position.</li>
+                  <li data-i18n="gSteamvr3">What to show: Live recognition or System Audio module; source plus enabled translation lines; hover halo while aiming.</li>
                   <li data-i18n="gSteamvr4">Manual SteamVR exit does not auto-relaunch — start again from the module.</li>
                 </ul>
               </div>
@@ -385,7 +404,7 @@
                 <ul>
                   <li data-i18n="gTts1">Open from Modules → TTS (separate window, /tts).</li>
                   <li data-i18n="gTts2">Speak translated or source lines as they finalize.</li>
-                  <li data-i18n="gTts3">Engines: gTTS (browser / Python) or WinRT; Native or Sonic playback; per-language voice remaps.</li>
+                  <li data-i18n="gTts3">Engines: gTTS (browser / Python) or WinRT; Sonic playback; saved native configs still work; per-language voice remaps.</li>
                   <li data-i18n="gTts4">Output device and tempo are configured in the TTS module, not OBS.</li>
                 </ul>
               </div>
@@ -463,7 +482,7 @@
                 </p>
                 <ul>
                   <li data-i18n="gMore1">Word replace fixes ASR mistakes (and optional masking) before translation and outputs.</li>
-                  <li data-i18n="gMore2">Profiles save dashboard + TTS + Twitch + Local ASR + VRChat + SteamVR together.</li>
+                  <li data-i18n="gMore2">Profiles save dashboard + TTS + Twitch + Local ASR + System Audio + VRChat + SteamVR together.</li>
                   <li data-i18n="gMore3">Factory reset restores the default profile and all module configs in one step.</li>
                   <li data-i18n="gMore4">UI Theme, Tools &amp; Data, and Help live under More.</li>
                 </ul>
@@ -477,7 +496,7 @@
         <div class="section__head">
           <h2 data-i18n="pipeTitle">One local pipeline</h2>
           <p data-i18n="pipeLede">
-            From microphone to OBS, VRChat, SteamVR, and TTS — without shipping your
+            From microphone or system audio to OBS, VRChat, SteamVR, and TTS — without shipping your
             stream audio to a proprietary backend.
           </p>
         </div>
@@ -496,7 +515,7 @@
           </li>
           <li>
             <span class="pipe__step">04</span>
-            <span class="pipe__label" data-i18n="pipe4">OBS · TTS · Twitch · VRChat · SteamVR</span>
+            <span class="pipe__label" data-i18n="pipe4">OBS · TTS · Twitch · VRChat · SteamVR · System Audio</span>
           </li>
         </ol>
       </section>
@@ -509,7 +528,7 @@
         <ol class="steps">
           <li>
             <h3 data-i18n="s1Title">Install</h3>
-            <p data-i18n="s1Body">Run the Windows x64 setup from the latest GitHub Release (v0.7.4+).</p>
+            <p data-i18n="s1Body">Run the Windows x64 setup from the latest GitHub Release (v0.8.0+).</p>
           </li>
           <li>
             <h3 data-i18n="s2Title">Launch</h3>
@@ -522,13 +541,13 @@
           <li>
             <h3 data-i18n="s4Title">Start recognition</h3>
             <p data-i18n="s4Body">
-              Web Speech (leave the Chrome window open) or Local ASR when ready — then press Start.
+              Web Speech (leave the Chrome window open), Local ASR when ready, or System Audio in its module — then press Start.
             </p>
           </li>
           <li>
             <h3 data-i18n="s5Title">Optional VR</h3>
             <p data-i18n="s5Body">
-              Modules → VRChat or SteamVR HUD → enable → keep Live running. PCVR only for the HUD.
+              Modules → VRChat, SteamVR HUD (Live or System Audio), or System Audio → enable / press Start. PCVR only for the HUD.
             </p>
           </li>
         </ol>
@@ -539,7 +558,7 @@
           <div>
             <h2 data-i18n="dlTitle">Get Kagevi Subtitles</h2>
             <p data-i18n="dlLede">
-              v0.7.4 for Windows 10/11 (x64). WebView2 required; Chrome only for the Web Speech worker.
+              v0.8.0 for Windows 10/11 (x64). WebView2 required; Chrome only for the Web Speech worker.
             </p>
             <ul class="req-list">
               <li data-i18n="req1">Windows 10 or 11 (x64)</li>
@@ -567,7 +586,7 @@
             >
             <a
               class="btn btn--ghost"
-              href="https://www.donationalerts.com/r/kiriuru"
+              href="https://boosty.to/kiriuru"
               target="_blank"
               rel="noopener noreferrer"
               data-i18n="ctaSupport"
@@ -581,18 +600,26 @@
         <div class="section__head">
           <h2 data-i18n="licTitle">Licenses &amp; attribution</h2>
           <p data-i18n="licLede">
-            Copyright © 2026 Kiriuru. All rights reserved. Local ASR models and
+            Copyright © 2027 Kiriuru. All rights reserved. Local ASR models and
             several runtimes keep their own licenses — key attributions below.
           </p>
         </div>
         <ul class="lic-list">
           <li>
             <strong data-i18n="licAppName">Kagevi Subtitles</strong>
-            <span data-i18n="licAppBody">Copyright © 2026 Kiriuru. All rights reserved.</span>
+            <span data-i18n="licAppBody">Copyright © 2027 Kiriuru. All rights reserved.</span>
           </li>
           <li>
             <strong data-i18n="licParaName">NVIDIA Parakeet ASR</strong>
             <span data-i18n="licParaBody">CC-BY-4.0 — NeMo / Suno.ai models via ONNX exports</span>
+          </li>
+          <li>
+            <strong data-i18n="licGigaName">GigaChat GigaAM ASR</strong>
+            <span data-i18n="licGigaBody">MIT — GigaAM v4 / Multilingual v2 ONNX exports</span>
+          </li>
+          <li>
+            <strong data-i18n="licTinyName">Telegram TinyASR ASR</strong>
+            <span data-i18n="licTinyBody">GPL-3.0-or-later — istupakov/tinyasr-onnx exports</span>
           </li>
           <li>
             <strong data-i18n="licOrtName">ONNX Runtime</strong>
@@ -642,7 +669,7 @@
         >
         <a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/LICENSE" data-github="license" data-i18n="licFooterLink">License</a>
       </div>
-      <p class="footer__copy">© 2026 Kiriuru · <span data-i18n="footerPowered">Powered by Kiriuru</span></p>
+      <p class="footer__copy">© 2027 Kiriuru · <span data-i18n="footerPowered">Powered by Kiriuru</span></p>
     </footer>
 
     <dialog class="lightbox" id="lightbox" aria-label="Screenshot">

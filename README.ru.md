@@ -2,11 +2,11 @@
 
 **Живые переводимые субтитры для стримеров — локально, privacy-first, готово для OBS.**
 
-[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#системные-требования)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
-[![Поддержать](https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-DonationAlerts-ff4747.svg)](https://www.donationalerts.com/r/kiriuru)
+[![Поддержать](https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-Boosty-ff6b35.svg)](https://boosty.to/kiriuru)
 
 <p align="center">
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/">Сайт</a> ·
@@ -17,13 +17,12 @@
   <a href="./README.ko.md">한국어</a> ·
   <a href="./README.zh.md">中文</a> ·
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/wiki.html">Wiki</a> ·
-  <a href="./docs/TECHNICAL_ARCHITECTURE.md">Архитектура</a> ·
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/changelog.html">Список изменений</a>
 </p>
 
-Kagevi Subtitles — Windows desktop-приложение, которое превращает речь в субтитры в реальном времени с опциональным переводом. Распознавание — через **Google Chrome Web Speech** или опциональный офлайн **Local ASR** (Parakeet / ONNX). Всё работает локально: bind по умолчанию `127.0.0.1:8765`, без cloud backend и аккаунтов.
+Kagevi Subtitles — Windows desktop-приложение, которое превращает речь в субтитры в реальном времени с опциональным переводом. Распознавание — через **Google Chrome Web Speech**, опциональный офлайн **Local ASR** (Parakeet TDT / GigaAM / TinyASR ONNX) или модуль **Global Captions** для системного вывода, приложений и устройств ввода. Всё работает локально: bind по умолчанию `127.0.0.1:8765`, без cloud backend и аккаунтов.
 
-Первый релиз Kagevi Subtitles: **`0.5.0`**. Текущая линия: **`0.7.4`**.
+Первый релиз Kagevi Subtitles: **`0.5.0`**. Текущая линия: **`0.8.0`**.
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Вкладка Live в Kagevi Subtitles" width="860">
@@ -47,21 +46,22 @@ Kagevi Subtitles — Windows desktop-приложение, которое пре
 
 | Область | Что даёт |
 | --- | --- |
-| **Речь** | Google Chrome Web Speech worker или офлайн Local ASR (Parakeet / ONNX, CPU или CUDA) |
+| **Речь** | Google Chrome Web Speech worker или офлайн Local ASR (Parakeet / GigaAM / TinyASR ONNX, CPU или CUDA) |
 | **Формат текста** | В этой сборке скрыт / выключен (пайплайн не активен) |
 | **Перевод** | 17 провайдеров (в т.ч. Baidu / Youdao / Tencent / Caiyun), до **4** линий перевода (исходник отдельно). Опциональный **realtime**-перевод для классического MT (по умолчанию выкл.). Три работают **без API key**: Google Web, Free Web Translate и Bing Translator |
 | **OBS** | Browser Source overlay (**Прокручивание субтитров** + скорость) + опциональные Closed Captions через OBS WebSocket (в основном для Twitch) |
 | **Стиль** | Анимированные пресеты субтитров, стили по слотам; галерея темы UI с предпросмотром |
-| **TTS** | Native / Sonic playback; озвучка субтитров (без окна; нужен Эфир) |
+| **TTS** | Воспроизведение Sonic с сохранением высоты тона; озвучка субтитров (без окна; нужен Эфир); сохранённые конфиги `native` работают, но скрыты в списке |
 | **Twitch** | IRC (Broadcaster сам подключается к чату стримера; доп. каналы необязательны, только чат, до 5 JOIN), EventSub-алерты на канале стримера (фоллоу / саб / рейд / чир / channel-point rewards), фильтры, опциональная озвучка чата и событий независимо от TTS субтитров |
-| **Local ASR** | Wizard на `/local-asr`; режим `local_parakeet` на Эфире при `ready` |
+| **Local ASR** | Wizard на `/local-asr`; семейства моделей Parakeet TDT, GigaChat GigaAM v4 (RU/EN, CTC + RNN-T) / Multilingual v2 RNN-T (до 21 языка), Telegram TinyASR (ограниченное скользящее окно partial + полный Final); выбор языка по возможностям модели на Эфире и в модуле; ONNX Runtime 1.32 с предупреждением об устаревших DLL; режим `local_parakeet` на Эфире при `ready` |
 | **VRChat** | Chatbox OSC (`/vrchat`) — финалы в социальный Chatbox VRChat (144 символа) |
-| **SteamVR HUD** | OpenVR overlay (`/vr-overlay`) — субтитры только для носителя в PCVR; отдельно от OBS и VRChat |
-| **Ops** | Diagnostics ZIP; сброс к заводским и профили (dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD); локали UI en / de / ru / ja / ko / zh |
+| **SteamVR HUD** | OpenVR overlay (`/vr-overlay`) — субтитры только для носителя в PCVR; переключение источника субтитров между основным распознаванием Live и модулем Global Captions; ореол наведения и перетаскивание грипом; отдельно от OBS и VRChat |
+| **Global Captions** | Распознавание речи из системного вывода / приложения / устройства ввода (`/system-audio`) со своим плавающим HUD и своей копией локальной модели; опциональный перевод до 2 линий с наследованием настроек провайдеров из основного приложения |
+| **Ops** | Diagnostics ZIP; сброс к заводским и профили (dashboard + TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD); локали UI en / de / ru / ja / ko / zh |
 
 Компактный макет — «телефонное» окно для узкого экрана или второго монитора. Его закреплённый статус-бар — однострочная сводка фазы; **Подробнее** открывает полные статусы ASR / WebSocket / Worker / OBS CC.
 
-Позиция и размер запоминаются для каждого окна — dashboard, Web Speech worker (полный и компактный отдельно), TTS, Twitch, Local ASR, VRChat и SteamVR HUD. Tauri-окна также сохраняют maximized-состояние. Переместите окно один раз; следующий запуск восстановит его (или отцентрирует, если старый монитор больше недоступен).
+Позиция и размер запоминаются для каждого окна — dashboard, Web Speech worker (полный и компактный отдельно), TTS, Twitch, Local ASR, Global Captions (настройки и HUD), VRChat и SteamVR HUD. Tauri-окна также сохраняют maximized-состояние. Переместите окно один раз; следующий запуск восстановит его (или отцентрирует, если старый монитор больше недоступен).
 
 ## Скриншоты
 
@@ -97,7 +97,7 @@ Kagevi Subtitles — Windows desktop-приложение, которое пре
     <td align="center">
       <img src="./Images/kagevi_modules_main.png" alt="Вкладка Modules" width="420"><br>
       <strong>Модули</strong><br>
-      <sub>Открытие sidecar-окон TTS, Twitch, Local ASR, VRChat и SteamVR HUD</sub>
+      <sub>Открытие sidecar-окон TTS, Twitch, Local ASR, Global Captions, VRChat и SteamVR HUD</sub>
     </td>
     <td align="center">
       <img src="./Images/kagevi_settings.png" alt="Settings" width="420"><br>
@@ -109,7 +109,7 @@ Kagevi Subtitles — Windows desktop-приложение, которое пре
     <td align="center">
       <img src="./Images/kagevi_localASR_1.png" alt="Модуль Local ASR" width="420"><br>
       <strong>Local ASR</strong><br>
-      <sub>Офлайн Parakeet / ONNX (CPU или CUDA)</sub>
+      <sub>Офлайн Parakeet / GigaAM / TinyASR ONNX (CPU или CUDA)</sub>
     </td>
     <td align="center">
       <img src="./Images/kagevi_tts_1.png" alt="Модуль TTS" width="420"><br>
@@ -150,7 +150,7 @@ Kagevi Subtitles — Windows desktop-приложение, которое пре
     <td align="center">
       <img src="./Images/kagevi_localASR_setup.png" alt="Local ASR setup" width="420"><br>
       <strong>Local ASR setup</strong><br>
-      <sub>Компоненты ORT / CUDA и модели Parakeet</sub>
+      <sub>Компоненты ORT / CUDA и модели Parakeet / GigaAM / TinyASR</sub>
     </td>
   </tr>
   <tr>
@@ -238,7 +238,7 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 
 ## Быстрый старт
 
-1. Установите из `Kagevi Subtitles_0.7.4_x64-setup.exe` (или последней сборки в папке релиза).
+1. Установите из `Kagevi Subtitles_0.8.0_x64-setup.exe` (или последней сборки в папке релиза).
 2. Запустите **Kagevi Subtitles.exe** — dashboard откроется на `http://127.0.0.1:8765/`.
 3. В OBS добавьте **Browser Source** → `http://127.0.0.1:8765/overlay`.
 4. При необходимости настройте перевод и стиль субтитров, нажмите **Start**.
@@ -246,8 +246,9 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
    - **Web Speech** — не сворачивайте окно Chrome worker (можно перекрывать другими окнами; разрешение микрофона выдаётся там). Опционально компактный worker: `/google-asr-compact`.
    - **Local ASR** — **Модули → Local ASR**, завершите setup до `ready`, выберите Local ASR на Эфире, затем Start.
 6. Опционально **VRChat Chatbox** — **Модули → VRChat** → OSC в VRChat → **Проверить соединение** / **Отправить тест** → **Включить вывод** → **Start** на Эфире → закройте окно.
-7. Опционально **PCVR HUD** — **Модули → SteamVR HUD** → **Запустить SteamVR** (верхняя карточка) → настройте размещение и **Что показывать** → **Включить оверлей субтитров** и/или **Включить чат-оверлей** → **Start** на Эфире (для субтитров) → закройте окно модуля. Quest standalone HUD не показывает.
+7. Опционально **PCVR HUD** — **Модули → SteamVR HUD** → **Запустить SteamVR** (верхняя карточка) → настройте размещение, **Источник субтитров** (основное распознавание Live или модуль Global Captions) и **Что показывать** → **Включить оверлей субтитров** и/или **Включить чат-оверлей** → **Start** на Эфире (для субтитров Live; источник Global Captions работает без Live) → закройте окно модуля. В VR наведите контроллер на окно субтитров или чата (появится мягкий ореол наведения) и зажмите **Grip**, чтобы перетащить его; отпустите Grip — мировая позиция сохранится. Quest standalone HUD не показывает.
 8. Опционально **Twitch** — **Модули → Twitch** → **Токен стримера** (redirect через `/tts`) → **Подключить** (чат стримера подключается сам). Доп. каналы и бот необязательны. **Озвучивать сообщения чата** / **Озвучивать события канала**, если нужна озвучка (независимо от TTS субтитров; для IRC **Start** на Эфире не нужен). Если старый токен без `chat:read` — снова **Токен стримера**.
+9. Опционально **Global Captions** — завершите setup **Модули → Local ASR**, откройте **Модули → Global Captions**, выберите источник, модель/язык (только установленные модели или наследование Local ASR) и при желании перевод (до 2 линий), затем **Start** в модуле. Плавающий HUD показывает только текст; после закрытия окна модуль продолжает работать.
 
 Статус-бар (ASR / WebSocket / Worker / OBS CC + Старт / Стоп) закреплён на всех вкладках. В стандартном макете он полный на Эфире и сжатый на остальных; в компактном всегда используется однострочная сводка, а полные статусы подключений доступны в **Подробнее**.
 
@@ -264,6 +265,8 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 | `user-data/modules/local-asr/` | Config Local ASR, модели, ORT / CUDA runtime |
 | `user-data/modules/vrchat/` | Настройки VRChat Chatbox OSC |
 | `user-data/modules/vr-overlay/` | Настройки SteamVR HUD overlay |
+| `user-data/modules/system-audio/` | Настройки Global Captions и свой кэш перевода |
+| `user-data/window-state.json` | Запомненные позиция/размер окон (dashboard, окна модулей, настройки и HUD Global Captions) |
 | `user-data/translation-cache/` | Кэш перевода |
 | `logs/` | `core.log`, `runtime-events.log`, `session-latest.jsonl` |
 | `bin/fonts/` | Шрифты субтитров |
@@ -283,6 +286,7 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 | Нет счётчиков диагностики Browser ASR | Включите **Инструменты и данные → Включить полное диагностическое логирование** или **Включить подробные runtime-метрики** и нажмите Save; пока оба выключены, расширенные счётчики не собираются |
 | HUD SteamVR не виден | Только PCVR; нажмите **Запустить SteamVR** в верхней карточке модуля; **Включить оверлей субтитров** и/или **Включить чат-оверлей** + **Start** на Эфире (субтитры); SteamVR запущен |
 | SteamVR перезапускается после ручного выхода | Обновите сборку — HUD не должен вызывать `VR_Init`, пока вы снова не запустите SteamVR из модуля |
+| Global Captions без текста / HUD не виден | Local ASR `ready` + установленная модель; выберите источник и нажмите **Probe**; нажмите **Start** в модуле; на вкладке HUD включите **Видимость** / **Поверх окон**, выключите **Click-through**; пустая заглушка до первой фразы — нормально |
 
 Полный гайд: [Wiki → Устранение неполадок](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html).
 
@@ -290,7 +294,6 @@ Python, Node.js и CUDA **не входят** в core-установщик. CUDA
 
 - [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html) — пользовательский гайд (EN/RU на сайте)
 - [Список изменений](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html) — релизы (EN/RU на сайте)
-- [Technical Architecture (RU)](./docs/TECHNICAL_ARCHITECTURE.md) / [(EN)](./docs/TECHNICAL_ARCHITECTURE.en.md)
 - Исходники в репозитории: [`docs/WIKI.*.md`](./docs/WIKI.ru.md), [`docs/CHANGELOG*.md`](./docs/CHANGELOG.md)
 
 ## Участие в разработке
@@ -323,6 +326,7 @@ npm run test:frontend
 | Twitch | Svelte + `voicesub-twitch` (опциональный chat TTS через общий sidecar) |
 | Local ASR | Svelte + `voicesub-asr-local` + ONNX Runtime (lazy download) |
 | VRChat / SteamVR HUD | Svelte UI модулей + Rust output crates (`voicesub-vrchat`, `voicesub-vr-overlay`) |
+| Global Captions | Svelte UI модуля + `voicesub-system-audio` (WASAPI loopback, свой движок ASR/перевода, плавающий HUD) |
 
 Node.js — **только на этапе сборки**, не в установщике.
 
@@ -330,33 +334,32 @@ Node.js — **только на этапе сборки**, не в устано�
 
 ```powershell
 npm install
-npm run build          # dashboard + worker + TTS + Twitch + Local ASR + VRChat + SteamVR HUD
+npm run build          # dashboard + worker + TTS + Twitch + Local ASR + Global Captions + VRChat + SteamVR HUD
 npm run i18n:export    # scripts/i18n-source → locale JSON
 npm run i18n:bundle    # overlay locales bundle
 cargo test --workspace
 build-release-msi.bat  # → NSIS setup.exe в release_root
 ```
 
-Tauri `beforeBuildCommand`: `npm run build && npm run scrub:shipped-bin`. В bundle: `bin/dashboard`, `overlay`, `worker`, `tts`, `twitch`, `local-asr`, `vrchat`, `vr-overlay`, плюс allowlist-копии `bin/.bundle-fonts/` → `bin/fonts` (шрифты верхнего уровня + лицензии) и `bin/.bundle-modules/` → `bin/modules` (`module.toml` и платформенные бинарники — без Python/build-скриптов TTS и распакованных семейств шрифтов).
+Tauri `beforeBuildCommand`: `npm run build && npm run scrub:shipped-bin`. В bundle: `bin/dashboard`, `overlay`, `worker`, `tts`, `twitch`, `local-asr`, `vrchat`, `vr-overlay`, `system-audio`, плюс allowlist-копии `bin/.bundle-fonts/` → `bin/fonts` (шрифты верхнего уровня + лицензии) и `bin/.bundle-modules/` → `bin/modules` (`module.toml` и платформенные бинарники — без Python/build-скриптов TTS и распакованных семейств шрифтов).
 
 ### Ключевые crates
 
-`voicesub-runtime` · `voicesub-subtitle` · `voicesub-translation` · `voicesub-browser` · `voicesub-ws` · `voicesub-tts` · `voicesub-twitch` · `voicesub-asr-local` · `voicesub-vrchat` · `voicesub-vr-overlay` · `voicesub-partial-emit` · `voicesub-obs`
+`voicesub-runtime` · `voicesub-subtitle` · `voicesub-translation` · `voicesub-browser` · `voicesub-ws` · `voicesub-tts` · `voicesub-twitch` · `voicesub-asr-local` · `voicesub-system-audio` · `voicesub-vrchat` · `voicesub-vr-overlay` · `voicesub-partial-emit` · `voicesub-obs`
 
 `src-tauri/` — тонкая IPC-оболочка, без domain logic.
 
 Источник версии: `voicesub-types::PROJECT_VERSION` в `crates/voicesub-types/src/version.rs` — bump только там, затем `npm run version:sync` (также из `npm run build`).
 
-Полный справочник: [Technical Architecture](./docs/TECHNICAL_ARCHITECTURE.md).
 
 </details>
 
 ## Лицензия
 
-Copyright © 2026 Kiriuru. Все права защищены. Условия использования — в **[лицензии Kagevi Subtitles](./LICENSE)**.
+Copyright © 2027 Kiriuru. Все права защищены. Условия использования — в **[лицензии Kagevi Subtitles](./LICENSE)**.
 
 Программой можно **бесплатно пользоваться** как инструментом, в том числе на стриме или канале с монетизацией (реклама, подписки, донаты). **Продавать приложение, распространять его или иначе коммерциализировать само ПО** (платные сборки, платные функции, SaaS, платные бандлы и т.п.) нельзя.
 
 **Товарные знаки / бренд:** «Kagevi», «Kagevi Subtitles» и логотипы/иконки проекта — обозначения Kiriuru. Лицензия покрывает авторские права на ПО и **не** даёт права на эти имена и брендинг. См. раздел Trademarks в [LICENSE](./LICENSE).
 
-Сторонние модели и рантаймы (NVIDIA Parakeet — **CC-BY-4.0**, ONNX Runtime, Silero VAD, Sonic/libsonic и др.) остаются под своими лицензиями — см. [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+Сторонние модели и рантаймы (NVIDIA Parakeet — **CC-BY-4.0**, GigaChat GigaAM — **MIT**, ONNX-экспорты Telegram TinyASR — **GPL-3.0-or-later**, ONNX Runtime, Silero VAD, Sonic/libsonic и др.) остаются под своими лицензиями — см. [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

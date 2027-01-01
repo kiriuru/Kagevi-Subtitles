@@ -21,8 +21,8 @@ See [SECURITY.md](./SECURITY.md). Do not report vulnerabilities in public issues
 ## Community standards
 
 - [Code of Conduct](./CODE_OF_CONDUCT.md)
-- [License](./LICENSE) — Copyright © 2026 Kiriuru. All rights reserved.
+- [License](./LICENSE) — Copyright © 2027 Kiriuru. All rights reserved.
 
 ## Optional support
 
-If you want to support the maintainer: https://www.donationalerts.com/r/kiriuru
+If you want to support the maintainer: https://boosty.to/kiriuru

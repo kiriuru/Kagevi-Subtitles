@@ -2,11 +2,11 @@
 
 **面向主播的实时翻译字幕 — 本地优先、隐私优先、OBS 可用。**
 
-[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#系统要求)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
-[![Support](https://img.shields.io/badge/Support-DonationAlerts-ff4747.svg)](https://www.donationalerts.com/r/kiriuru)
+[![Support](https://img.shields.io/badge/Support-Boosty-ff6b35.svg)](https://boosty.to/kiriuru)
 
 <p align="center">
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/">Website</a> ·
@@ -17,13 +17,12 @@
   <a href="./README.ko.md">한국어</a> ·
   <a href="./README.zh.md">中文</a> ·
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/wiki.html">Wiki</a> ·
-  <a href="./docs/TECHNICAL_ARCHITECTURE.en.md">架构</a> ·
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/changelog.html">Changelog</a>
 </p>
 
-Kagevi Subtitles 是一款 Windows 桌面应用，可将语音转为实时字幕并可选翻译。识别通过 **Google Chrome Web Speech**，或可选离线 **Local ASR**（Parakeet / ONNX）。一切在本机运行 — 默认绑定 `127.0.0.1:8765`，无云端后端、无账户。
+Kagevi Subtitles 是一款 Windows 桌面应用，可将语音转为实时字幕并可选翻译。识别通过 **Google Chrome Web Speech**、可选离线 **Local ASR**（Parakeet TDT / GigaAM / TinyASR ONNX），或用于系统输出、应用与输入设备音频的 **Global Captions** 模块运行。一切在本机运行 — 默认绑定 `127.0.0.1:8765`，无云端后端、无账户。
 
-Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
+Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.8.0`**。
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Kagevi Subtitles Live 标签页" width="860">
@@ -47,21 +46,22 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
 
 | 领域 | 能力 |
 | --- | --- |
-| **语音** | Google Chrome Web Speech 工作进程，或离线 Local ASR（Parakeet / ONNX，CPU 或 CUDA） |
+| **语音** | Google Chrome Web Speech 工作进程，或离线 Local ASR（Parakeet / GigaAM / TinyASR ONNX，CPU 或 CUDA） |
 | **文本格式** | 本构建中隐藏 / 禁用（管线保持关闭） |
 | **翻译** | 17 家提供商（含 Baidu / Youdao / Tencent / Caiyun），最多 **4** 条翻译行（源文单独）。经典 MT 可选 **realtime** 翻译（默认关）。**无需 API 密钥**三者：Google Web、Free Web Translate、Bing Translator |
 | **OBS** | Browser Source 叠加层（**字幕滚动** + 速度）+ 可选 Closed Captions（经 OBS WebSocket，主要用于 Twitch） |
 | **样式** | 动画字幕预设、按槽样式；带悬停预览的 UI 主题库 |
-| **TTS** | Native / Sonic 播放；字幕朗读（可不打开窗口启用；需 Live Start） |
+| **TTS** | 保持音高的 Sonic 播放；字幕朗读（可不打开窗口启用；需 Live Start）；已保存的 `native` 配置仍可用，但不在选择列表中显示 |
 | **Twitch** | IRC（Broadcaster 自动加入主播聊天；额外频道可选、仅聊天、最多 5 JOIN）、主播频道 EventSub 提醒（关注 / 订阅 / raid / cheer / 频道积分奖励）、过滤、与字幕 TTS 独立的聊天与事件 TTS |
-| **Local ASR** | `/local-asr` 安装向导；就绪后 Live 模式 `local_parakeet` |
+| **Local ASR** | `/local-asr` 安装向导；模型家族 Parakeet TDT、GigaChat GigaAM v4（RU/EN，CTC + RNN-T）/ Multilingual v2 RNN-T（最多 21 种语言）、Telegram TinyASR（有界滚动 partial + 整段 Final）；Live 和模块中基于模型的语言选择器；ONNX Runtime 1.32 及旧 DLL 更新提示；就绪后 Live 模式 `local_parakeet` |
 | **VRChat** | Chatbox OSC 输出（`/vrchat`）— 定稿送入 VRChat 社交 Chatbox（144 字符） |
-| **SteamVR HUD** | OpenVR 叠加层（`/vr-overlay`）— PCVR 中仅佩戴者可见字幕；与 OBS、VRChat 分离 |
-| **运维** | Diagnostics ZIP；恢复出厂与配置档（dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD）；UI 语言 en / de / ru / ja / ko / zh |
+| **SteamVR HUD** | OpenVR 叠加层（`/vr-overlay`）— PCVR 中仅佩戴者可见字幕；Live 识别与 Global Captions 模块字幕源切换；悬停光晕 + 握持拖动；与 OBS、VRChat 分离 |
+| **Global Captions** | 识别系统输出 / 应用 / 输入设备的声音（`/system-audio`），自带悬浮 HUD 和独立的本地模型副本，可选翻译（最多 2 行，提供商设置继承自主应用） |
+| **运维** | Diagnostics ZIP；恢复出厂与配置档（dashboard + TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD）；UI 语言 en / de / ru / ja / ko / zh |
 
 紧凑手机式布局适用于窄窗口或副屏。顶部固定的状态栏会变为单行阶段摘要，点击 **详情** 可查看 ASR / WebSocket / Worker / OBS CC 的完整状态。
 
-每个窗口都会记住位置和大小——仪表板、Web Speech worker（完整与紧凑模式分别记忆）、TTS、Twitch、Local ASR、VRChat 和 SteamVR HUD。Tauri 窗口还会记住最大化状态。移动一次后，下次启动会自动恢复（原显示器不可用时则居中显示）。
+每个窗口都会记住位置和大小——仪表板、Web Speech worker（完整与紧凑模式分别记忆）、TTS、Twitch、Local ASR、Global Captions（设置和 HUD）、VRChat 和 SteamVR HUD。Tauri 窗口还会记住最大化状态。移动一次后，下次启动会自动恢复（原显示器不可用时则居中显示）。
 
 ## 截图
 
@@ -97,7 +97,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
     <td align="center">
       <img src="./Images/kagevi_modules_main.png" alt="Modules 标签页" width="420"><br>
       <strong>模块</strong><br>
-      <sub>打开 TTS、Twitch、Local ASR、VRChat、SteamVR HUD 侧窗</sub>
+      <sub>打开 TTS、Twitch、Local ASR、Global Captions、VRChat、SteamVR HUD 侧窗</sub>
     </td>
     <td align="center">
       <img src="./Images/kagevi_settings.png" alt="Settings" width="420"><br>
@@ -109,7 +109,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
     <td align="center">
       <img src="./Images/kagevi_localASR_1.png" alt="Local ASR 模块" width="420"><br>
       <strong>Local ASR</strong><br>
-      <sub>离线 Parakeet / ONNX（CPU 或 CUDA）</sub>
+      <sub>离线 Parakeet / GigaAM / TinyASR ONNX（CPU 或 CUDA）</sub>
     </td>
     <td align="center">
       <img src="./Images/kagevi_tts_1.png" alt="TTS 模块" width="420"><br>
@@ -150,7 +150,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
     <td align="center">
       <img src="./Images/kagevi_localASR_setup.png" alt="Local ASR 安装" width="420"><br>
       <strong>Local ASR 安装</strong><br>
-      <sub>ORT / CUDA 组件与 Parakeet 模型</sub>
+      <sub>ORT / CUDA 组件与 Parakeet / GigaAM / TinyASR 模型</sub>
     </td>
   </tr>
   <tr>
@@ -238,7 +238,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
 
 ## 快速开始
 
-1. 从 `Kagevi Subtitles_0.7.4_x64-setup.exe`（或发布目录中的最新构建）安装。
+1. 从 `Kagevi Subtitles_0.8.0_x64-setup.exe`（或发布目录中的最新构建）安装。
 2. 启动 **Kagevi Subtitles.exe** — 仪表盘打开于 `http://127.0.0.1:8765/`。
 3. 在 OBS 中添加 **Browser Source** → `http://127.0.0.1:8765/overlay`。
 4. 按需配置翻译与字幕样式，然后点击 **Start**。
@@ -246,8 +246,9 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
    - **Web Speech** — 不要最小化 Chrome 工作进程（可置于其他应用后方；麦克风权限在该窗口授予）。可选紧凑工作进程：`/google-asr-compact`。
    - **Local ASR** — **模块 → Local ASR**，完成安装至 ready，在 Live 选择 Local ASR，再 Start。
 6. 可选 **VRChat Chatbox** — **模块 → VRChat** → 在 VRChat 打开 OSC → **测试连接** / **发送测试** → **启用输出** → Live 上 **Start** → 关闭窗口。
-7. 可选 **PCVR HUD** — **模块 → SteamVR HUD** → **启动 SteamVR**（主卡片）→ 配置摆放与 **显示内容** → **启用字幕叠加层** 和/或 **启用聊天叠加层** → Live 上 **Start**（字幕）→ 关闭模块窗口。Quest 独立模式无法显示此 HUD。
+7. 可选 **PCVR HUD** — **模块 → SteamVR HUD** → **启动 SteamVR**（主卡片）→ 配置摆放、**字幕来源**（Live 识别或 Global Captions 模块）与 **显示内容** → **启用字幕叠加层** 和/或 **启用聊天叠加层** → Live 上 **Start**（Live 字幕；Global Captions 来源无需 Live）→ 关闭模块窗口。在 VR 中用控制器指向字幕或聊天窗口（会出现柔和悬停光晕），按住 **Grip** 拖动，松开即保存世界位置。Quest 独立模式无法显示此 HUD。
 8. 可选 **Twitch 聊天** — **模块 → Twitch** → **获取主播令牌**（经 `/tts` 重定向）→ **连接**（自动加入主播聊天）。额外频道与机器人账号可选。需要 TTS 时启用 **朗读聊天** / **朗读频道事件**（独立于字幕 TTS；IRC 不需要 Live **Start**）。若旧令牌缺少 `chat:read`，再次 **获取主播令牌**。
+9. 可选 **Global Captions** — 完成 **模块 → Local ASR** 设置，打开 **模块 → Global Captions**，选择来源、模型/语言（仅已安装模型或继承 Local ASR）及可选翻译（最多 2 行），然后在模块中按 **Start**。悬浮 HUD 只显示文本；关闭窗口后识别仍继续。
 
 状态栏（ASR / WebSocket / Worker / OBS CC + Start/Stop）固定在所有标签页。标准布局在 Live 显示完整版，其他标签页显示紧凑条；紧凑布局始终使用单行摘要，完整连接状态在 **详情** 中查看。
 
@@ -264,6 +265,8 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
 | `user-data/modules/local-asr/` | Local ASR 配置、模型、ORT / CUDA 运行时 |
 | `user-data/modules/vrchat/` | VRChat Chatbox OSC 设置 |
 | `user-data/modules/vr-overlay/` | SteamVR HUD 叠加层设置 |
+| `user-data/modules/system-audio/` | Global Captions 设置与独立翻译缓存 |
+| `user-data/window-state.json` | 记住的窗口位置/大小（仪表板、模块窗口、Global Captions 设置与 HUD） |
 | `user-data/translation-cache/` | 翻译缓存 |
 | `logs/` | `core.log`, `runtime-events.log`, `session-latest.jsonl` |
 | `bin/fonts/` | 字幕字体 |
@@ -283,6 +286,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
 | 缺少 Browser ASR 诊断计数器 | 启用 **工具和数据 → 启用完整诊断日志** 或 **启用详细运行时指标** 并保存；两者都关闭时不会收集扩展计数器 |
 | 看不到 SteamVR HUD | 仅 PCVR；在主卡片按 **启动 SteamVR**；**启用字幕叠加层** 和/或 **启用聊天叠加层** + Live **Start**（字幕）；SteamVR 已运行 |
 | 手动退出后 SteamVR 重启 | 更新构建 — 在模块中再次启动 SteamVR 之前，HUD 不得调用 `VR_Init` |
+| Global Captions 无文字 / 看不到 HUD | Local ASR 为 `ready` 且有模型；用 **Probe** 检查来源电平；在模块中按 **Start**；HUD 打开 **可见** 和 **置顶**，关闭 **鼠标穿透**；第一条短语前显示空占位符是正常的 |
 
 完整指南：[Wiki → Troubleshooting](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html)。
 
@@ -290,7 +294,6 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.7.4`**。
 
 - [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html) — 用户指南（站点为 EN/RU）
 - [Changelog](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html) — 发行说明（站点为 EN/RU）
-- [Technical Architecture (EN)](./docs/TECHNICAL_ARCHITECTURE.en.md) / [(RU)](./docs/TECHNICAL_ARCHITECTURE.md)
 - 仓库内 Markdown：[`docs/WIKI.*.md`](./docs/WIKI.en.md)、[`docs/CHANGELOG*.md`](./docs/CHANGELOG.en.md)
 
 ## 贡献
@@ -323,6 +326,7 @@ npm run test:frontend
 | Twitch | Svelte + `voicesub-twitch`（经共享 sidecar 的可选聊天 TTS） |
 | Local ASR | Svelte + `voicesub-asr-local` + ONNX Runtime（惰性下载） |
 | VRChat / SteamVR HUD | Svelte 模块 UI + Rust 输出 crate（`voicesub-vrchat`, `voicesub-vr-overlay`） |
+| Global Captions | Svelte 模块 UI + `voicesub-system-audio`（WASAPI 环回、独立 ASR/翻译引擎、悬浮 HUD） |
 
 Node.js **仅用于构建时** — 不随安装包分发。
 
@@ -330,33 +334,32 @@ Node.js **仅用于构建时** — 不随安装包分发。
 
 ```powershell
 npm install
-npm run build          # dashboard + worker + TTS + Twitch + Local ASR + VRChat + SteamVR HUD
+npm run build          # dashboard + worker + TTS + Twitch + Local ASR + Global Captions + VRChat + SteamVR HUD
 npm run i18n:export    # scripts/i18n-source → locale JSON
 npm run i18n:bundle    # overlay locales bundle
 cargo test --workspace
 build-release-msi.bat  # → release_root 中的 NSIS setup.exe
 ```
 
-Tauri `beforeBuildCommand`：`npm run build && npm run scrub:shipped-bin`。打包资源：`bin/dashboard`、`overlay`、`worker`、`tts`、`twitch`、`local-asr`、`vrchat`、`vr-overlay`，以及白名单复制 `bin/.bundle-fonts/` → `bin/fonts`（顶层字面 + 许可）与 `bin/.bundle-modules/` → `bin/modules`（`module.toml` + 平台二进制 — 不含 TTS Python/构建脚本或解压后的字体系树）。
+Tauri `beforeBuildCommand`：`npm run build && npm run scrub:shipped-bin`。打包资源：`bin/dashboard`、`overlay`、`worker`、`tts`、`twitch`、`local-asr`、`system-audio`、`vrchat`、`vr-overlay`，以及白名单复制 `bin/.bundle-fonts/` → `bin/fonts`（顶层字面 + 许可）与 `bin/.bundle-modules/` → `bin/modules`（`module.toml` + 平台二进制 — 不含 TTS Python/构建脚本或解压后的字体系树）。
 
 ### 关键 crate
 
-`voicesub-runtime` · `voicesub-subtitle` · `voicesub-translation` · `voicesub-browser` · `voicesub-ws` · `voicesub-tts` · `voicesub-twitch` · `voicesub-asr-local` · `voicesub-vrchat` · `voicesub-vr-overlay` · `voicesub-partial-emit` · `voicesub-obs`
+`voicesub-runtime` · `voicesub-subtitle` · `voicesub-translation` · `voicesub-browser` · `voicesub-ws` · `voicesub-tts` · `voicesub-twitch` · `voicesub-asr-local` · `voicesub-system-audio` · `voicesub-vrchat` · `voicesub-vr-overlay` · `voicesub-partial-emit` · `voicesub-obs`
 
 `src-tauri/` 为薄 IPC 壳 — 无领域逻辑。
 
 版本来源：`crates/voicesub-types/src/version.rs` 中的 `voicesub-types::PROJECT_VERSION` — 在此 bump，再 `npm run version:sync`（也可由 `npm run build` 触发）。
 
-完整参考：[Technical Architecture](./docs/TECHNICAL_ARCHITECTURE.en.md)。
 
 </details>
 
 ## 许可
 
-Copyright © 2026 Kiriuru. 保留所有权利。使用条款见 **[Kagevi Subtitles License](./LICENSE)**。
+Copyright © 2027 Kiriuru. 保留所有权利。使用条款见 **[Kagevi Subtitles License](./LICENSE)**。
 
 可作为最终用户工具**免费**使用本应用，包括在有广告、订阅、打赏等变现的直播或频道上。**不得出售、再分发或以其他方式将本软件本身商业化**（付费构建、付费功能、SaaS、付费捆绑等）。
 
 **商标：** “Kagevi”、“Kagevi Subtitles” 以及项目徽标/图标为 Kiriuru 的标识。本许可仅覆盖软件著作权 — **不**授予这些名称或品牌的权利。见 [LICENSE](./LICENSE) 中的 Trademarks 一节。
 
-第三方模型权重与运行时（NVIDIA Parakeet 为 **CC-BY-4.0**，以及 ONNX Runtime、Silero VAD、Sonic/libsonic 等）保留各自许可 — 见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+第三方模型权重与运行时（NVIDIA Parakeet — **CC-BY-4.0**、GigaChat GigaAM — **MIT**、Telegram TinyASR ONNX 导出 — **GPL-3.0-or-later**，以及 ONNX Runtime、Silero VAD、Sonic/libsonic 等）保留各自许可 — 见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。

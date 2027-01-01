@@ -2,11 +2,11 @@
 
 **配信者向けリアルタイム翻訳字幕 — ローカル優先・プライバシー優先・OBS対応。**
 
-[![Version](https://img.shields.io/badge/version-0.7.4-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#システム要件)
 [![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey.svg)](./LICENSE)
 [![Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735.svg)](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html)
-[![Support](https://img.shields.io/badge/Support-DonationAlerts-ff4747.svg)](https://www.donationalerts.com/r/kiriuru)
+[![Support](https://img.shields.io/badge/Support-Boosty-ff6b35.svg)](https://boosty.to/kiriuru)
 
 <p align="center">
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/">Website</a> ·
@@ -17,13 +17,12 @@
   <a href="./README.ko.md">한국어</a> ·
   <a href="./README.zh.md">中文</a> ·
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/wiki.html">Wiki</a> ·
-  <a href="./docs/TECHNICAL_ARCHITECTURE.en.md">アーキテクチャ</a> ·
   <a href="https://kiriuru.github.io/Kagevi-Subtitles/changelog.html">Changelog</a>
 </p>
 
-Kagevi Subtitles は、音声をリアルタイム字幕に変換し、任意で翻訳できる Windows デスクトップアプリです。認識は **Google Chrome Web Speech**、またはオフラインの **Local ASR**（Parakeet / ONNX）です。すべて自機上で動作します — 既定バインド `127.0.0.1:8765`、クラウドバックエンドやアカウントはありません。
+Kagevi Subtitles は、音声をリアルタイム字幕に変換し、任意で翻訳できる Windows デスクトップアプリです。認識は **Google Chrome Web Speech**、オフラインの **Local ASR**（Parakeet TDT / GigaAM / TinyASR ONNX）、またはシステム出力・アプリ・入力デバイス向けの **Global Captions** モジュールに対応します。すべて自機上で動作します — 既定バインド `127.0.0.1:8765`、クラウドバックエンドやアカウントはありません。
 
-Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.4`**。
+Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.8.0`**。
 
 <p align="center">
   <img src="./Images/kagevi_live.png" alt="Kagevi Subtitles Live タブ" width="860">
@@ -47,21 +46,22 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.4`**�
 
 | 領域 | 内容 |
 | --- | --- |
-| **音声** | Google Chrome Web Speech ワーカー、またはオフライン Local ASR（Parakeet / ONNX、CPU または CUDA） |
+| **音声** | Google Chrome Web Speech ワーカー、またはオフライン Local ASR（Parakeet / GigaAM / TinyASR ONNX、CPU または CUDA） |
 | **テキスト形式** | このビルドでは非表示 / 無効（パイプラインはオフ） |
 | **翻訳** | 17 プロバイダ（Baidu / Youdao / Tencent / Caiyun 含む）、最大 **4** 翻訳行（ソースは別）。クラシック MT 向け任意の **realtime** 翻訳（既定オフ）。**API キー不要**は 3 つ: Google Web、Free Web Translate、Bing Translator |
 | **OBS** | Browser Source オーバーレイ（**字幕スクロール** + 速度）+ 任意の Closed Captions（OBS WebSocket、主に Twitch 向け） |
 | **スタイル** | アニメ付き字幕プリセット、スロット別スタイル; ホバープレビュー付き UI テーマギャラリー |
-| **TTS** | Native / Sonic 再生; 字幕読み上げ（ウィンドウなしで有効化可; Live Start が必要） |
+| **TTS** | 音程を保つ Sonic 再生; 字幕読み上げ（ウィンドウなしで有効化可; Live Start が必要）; 保存済みの `native` 設定は動作しますが選択肢には表示されません |
 | **Twitch** | IRC（Broadcaster が配信者チャットに自動参加; 追加チャンネルは任意・チャットのみ・最大 5 JOIN）、配信者チャンネルの EventSub アラート（フォロー / サブ / レイド / チア / チャンネルポイント報酬）、フィルタ、字幕 TTS とは独立したチャット・イベント TTS |
-| **Local ASR** | `/local-asr` のセットアップウィザード; 準備完了時 Live モード `local_parakeet` |
+| **Local ASR** | `/local-asr` のセットアップウィザード; モデルファミリー Parakeet TDT、GigaChat GigaAM v4 (RU/EN、CTC + RNN-T) / Multilingual v2 RNN-T (最大 21 言語)、Telegram TinyASR (境界付きローリング partial + 全セグメント Final); Live とモジュールにモデル由来の言語セレクター; 古い DLL 更新警告付き ONNX Runtime 1.32; 準備完了時 Live モード `local_parakeet` |
 | **VRChat** | Chatbox OSC 出力（`/vrchat`）— 最終文を VRChat ソーシャル Chatbox へ（144 文字） |
-| **SteamVR HUD** | OpenVR オーバーレイ（`/vr-overlay`）— PCVR で装着者のみの字幕; OBS / VRChat とは独立 |
-| **運用** | Diagnostics ZIP; 工場出荷リセットとプロファイル（dashboard + TTS / Twitch / Local ASR / VRChat / SteamVR HUD）; UI ロケール en / de / ru / ja / ko / zh |
+| **SteamVR HUD** | OpenVR オーバーレイ（`/vr-overlay`）— PCVR で装着者のみの字幕; Live 認識と Global Captions モジュールの字幕ソース切替; ホバーハロー + グリップドラッグ; OBS / VRChat とは独立 |
+| **Global Captions** | システム出力 / アプリ / 入力デバイスからの音声認識（`/system-audio`）。独自のフローティング HUD とローカルモデルの独立コピー、任意の翻訳（最大 2 行、プロバイダ設定は本体から継承） |
+| **運用** | Diagnostics ZIP; 工場出荷リセットとプロファイル（dashboard + TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD）; UI ロケール en / de / ru / ja / ko / zh |
 
 狭いウィンドウやセカンドモニター向けのコンパクトなスマホ風レイアウトです。固定ステータスバーはフェーズを表示する 1 行の概要になり、**詳細** から ASR / WebSocket / Worker / OBS CC の完全な状態を開けます。
 
-ウィンドウの位置とサイズはウィンドウごとに記憶されます — ダッシュボード、Web Speech worker（フル / コンパクトを別々に）、TTS、Twitch、Local ASR、VRChat、SteamVR HUD。Tauri ウィンドウは最大化状態も記憶します。一度移動すれば、次回起動時に復元されます（元のモニターがなければ中央に配置）。
+ウィンドウの位置とサイズはウィンドウごとに記憶されます — ダッシュボード、Web Speech worker（フル / コンパクトを別々に）、TTS、Twitch、Local ASR、Global Captions（設定と HUD）、VRChat、SteamVR HUD。Tauri ウィンドウは最大化状態も記憶します。一度移動すれば、次回起動時に復元されます（元のモニターがなければ中央に配置）。
 
 ## スクリーンショット
 
@@ -97,7 +97,7 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.4`**�
     <td align="center">
       <img src="./Images/kagevi_modules_main.png" alt="Modules タブ" width="420"><br>
       <strong>モジュール</strong><br>
-      <sub>TTS / Twitch / Local ASR / VRChat / SteamVR HUD のサイドカー窓を開く</sub>
+      <sub>TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD のサイドカー窓を開く</sub>
     </td>
     <td align="center">
       <img src="./Images/kagevi_settings.png" alt="Settings" width="420"><br>
@@ -109,7 +109,7 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.4`**�
     <td align="center">
       <img src="./Images/kagevi_localASR_1.png" alt="Local ASR モジュール" width="420"><br>
       <strong>Local ASR</strong><br>
-      <sub>オフライン Parakeet / ONNX（CPU または CUDA）</sub>
+      <sub>オフライン Parakeet / GigaAM / TinyASR ONNX（CPU または CUDA）</sub>
     </td>
     <td align="center">
       <img src="./Images/kagevi_tts_1.png" alt="TTS モジュール" width="420"><br>
@@ -150,7 +150,7 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.4`**�
     <td align="center">
       <img src="./Images/kagevi_localASR_setup.png" alt="Local ASR セットアップ" width="420"><br>
       <strong>Local ASR セットアップ</strong><br>
-      <sub>ORT / CUDA コンポーネントと Parakeet モデル</sub>
+      <sub>ORT / CUDA コンポーネントと Parakeet / GigaAM / TinyASR モデル</sub>
     </td>
   </tr>
   <tr>
@@ -238,7 +238,7 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.4`**�
 
 ## クイックスタート
 
-1. `Kagevi Subtitles_0.7.4_x64-setup.exe`（またはリリースフォルダの最新ビルド）からインストール。
+1. `Kagevi Subtitles_0.8.0_x64-setup.exe`（またはリリースフォルダの最新ビルド）からインストール。
 2. **Kagevi Subtitles.exe** を起動 — ダッシュボードは `http://127.0.0.1:8765/` で開きます。
 3. OBS で **Browser Source** を追加 → `http://127.0.0.1:8765/overlay`。
 4. 必要なら翻訳と字幕スタイルを設定し、**Start**。
@@ -246,8 +246,9 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.7.4`**�
    - **Web Speech** — Chrome ワーカーを最小化しない（他アプリの裏に置いて可; マイク許可はそこで付与）。任意のコンパクトワーカー: `/google-asr-compact`。
    - **Local ASR** — **モジュール → Local ASR**、ready までセットアップ → Live で Local ASR を選択 → Start。
 6. 任意 **VRChat Chatbox** — **モジュール → VRChat** → VRChat で OSC オン → **接続テスト** / **テスト送信** → **出力を有効化** → Live で **Start** → ウィンドウを閉じる。
-7. 任意 **PCVR HUD** — **モジュール → SteamVR HUD** → **SteamVR を開始**（ヒーローカード）→ 配置と **表示内容** を設定 → **字幕オーバーレイを有効化** および/または **チャットオーバーレイを有効化** → Live で **Start**（字幕用）→ モジュール窓を閉じる。Quest スタンドアロンではこの HUD は表示されません。
+7. 任意 **PCVR HUD** — **モジュール → SteamVR HUD** → **SteamVR を開始**（ヒーローカード）→ 配置、**字幕ソース**（Live 認識または Global Captions モジュール）、**表示内容** を設定 → **字幕オーバーレイを有効化** および/または **チャットオーバーレイを有効化** → Live で **Start**（Live 字幕用; Global Captions ソースは Live 不要）→ モジュール窓を閉じる。VR ではコントローラーを字幕またはチャット窓に向けると柔らかいホバーハローが表示され、**Grip** を押したままドラッグして移動、離すとワールド位置を保存します。Quest スタンドアロンではこの HUD は表示されません。
 8. 任意 **Twitch チャット** — **モジュール → Twitch** → **Broadcaster トークンを取得**（`/tts` 経由リダイレクト）→ **接続**（配信者チャットに自動参加）。追加チャンネルとボットは任意。TTS が必要なら **チャットを読み上げ** / **チャンネルイベントを読み上げ**（字幕 TTS とは独立; IRC に Live **Start** は不要）。古いトークンに `chat:read` が無い場合は再度 **Broadcaster トークンを取得**。
+9. 任意 **Global Captions** — **モジュール → Local ASR** のセットアップを完了し、**モジュール → Global Captions** を開いてソース、モデル/言語（インストール済みモデルまたは Local ASR を継承）、必要なら翻訳（最大 2 行）を設定し、モジュールで **Start**。フローティング HUD はテキストのみ表示し、ウィンドウを閉じても認識は継続します。
 
 ステータスバー（ASR / WebSocket / Worker / OBS CC + Start/Stop）は全タブに固定されます。標準レイアウトでは Live でフル、その他のタブでコンパクト表示、コンパクトレイアウトでは常に 1 行の概要を使い、接続の完全な状態は **詳細** にあります。
 
@@ -264,6 +265,8 @@ UI の手順ガイド: [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.ht
 | `user-data/modules/local-asr/` | Local ASR 設定、モデル、ORT / CUDA ランタイム |
 | `user-data/modules/vrchat/` | VRChat Chatbox OSC 設定 |
 | `user-data/modules/vr-overlay/` | SteamVR HUD オーバーレイ設定 |
+| `user-data/modules/system-audio/` | Global Captions 設定と独自の翻訳キャッシュ |
+| `user-data/window-state.json` | 記憶されたウィンドウ位置/サイズ（ダッシュボード、モジュール窓、Global Captions 設定・HUD） |
 | `user-data/translation-cache/` | 翻訳キャッシュ |
 | `logs/` | `core.log`, `runtime-events.log`, `session-latest.jsonl` |
 | `bin/fonts/` | 字幕フォント |
@@ -283,6 +286,7 @@ UI の手順ガイド: [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.ht
 | Browser ASR の診断カウンターがない | **ツールとデータ → フル診断ログを有効にする** または **詳細なランタイムメトリクスを有効にする** をオンにして保存してください。両方がオフの間は拡張カウンターは収集されません |
 | SteamVR HUD が見えない | PCVR のみ; ヒーローカードで **SteamVR を開始**; **字幕オーバーレイを有効化** および/または **チャットオーバーレイを有効化** + Live で **Start**（字幕）; SteamVR 起動中 |
 | 手動終了後に SteamVR が再起動する | ビルドを更新 — モジュールから再度 SteamVR を開始するまで HUD は `VR_Init` を呼んではいけません |
+| Global Captions にテキストが出ない / HUD が見えない | Local ASR が `ready` でモデル導入済み; ソースを選び **Probe** を実行; モジュールで **Start**; HUD タブで **表示** / **常に最前面** をオン、**クリック透過** をオフ; 最初のフレーズ前は空のプレースホルダーが表示されるのが正常 |
 
 完全ガイド: [Wiki → Troubleshooting](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html)。
 
@@ -290,7 +294,6 @@ UI の手順ガイド: [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.ht
 
 - [Wiki](https://kiriuru.github.io/Kagevi-Subtitles/wiki.html) — ユーザーガイド（サイトは EN/RU）
 - [Changelog](https://kiriuru.github.io/Kagevi-Subtitles/changelog.html) — リリースノート（サイトは EN/RU）
-- [Technical Architecture (EN)](./docs/TECHNICAL_ARCHITECTURE.en.md) / [(RU)](./docs/TECHNICAL_ARCHITECTURE.md)
 - リポジトリ内 Markdown: [`docs/WIKI.*.md`](./docs/WIKI.en.md)、[`docs/CHANGELOG*.md`](./docs/CHANGELOG.en.md)
 
 ## コントリビューション
@@ -323,6 +326,7 @@ npm run test:frontend
 | Twitch | Svelte + `voicesub-twitch`（共有サイドカー経由の任意チャット TTS） |
 | Local ASR | Svelte + `voicesub-asr-local` + ONNX Runtime（遅延ダウンロード） |
 | VRChat / SteamVR HUD | Svelte モジュール UI + Rust 出力クレート（`voicesub-vrchat`, `voicesub-vr-overlay`） |
+| Global Captions | Svelte モジュール UI + `voicesub-system-audio`（WASAPI ループバック、独自 ASR/翻訳エンジン、フローティング HUD） |
 
 Node.js は **ビルド時のみ** — インストーラには含まれません。
 
@@ -330,33 +334,32 @@ Node.js は **ビルド時のみ** — インストーラには含まれませ�
 
 ```powershell
 npm install
-npm run build          # dashboard + worker + TTS + Twitch + Local ASR + VRChat + SteamVR HUD
+npm run build          # dashboard + worker + TTS + Twitch + Local ASR + Global Captions + VRChat + SteamVR HUD
 npm run i18n:export    # scripts/i18n-source → locale JSON
 npm run i18n:bundle    # overlay locales bundle
 cargo test --workspace
 build-release-msi.bat  # → release_root に NSIS setup.exe
 ```
 
-Tauri `beforeBuildCommand`: `npm run build && npm run scrub:shipped-bin`。同梱: `bin/dashboard`, `overlay`, `worker`, `tts`, `twitch`, `local-asr`, `vrchat`, `vr-overlay`、および allowlist コピー `bin/.bundle-fonts/` → `bin/fonts`（トップレベル面 + ライセンス）と `bin/.bundle-modules/` → `bin/modules`（`module.toml` + プラットフォームバイナリ — TTS の Python/ビルドスクリプトや展開済みフォント家族ツリーは含めない）。
+Tauri `beforeBuildCommand`: `npm run build && npm run scrub:shipped-bin`。同梱: `bin/dashboard`, `overlay`, `worker`, `tts`, `twitch`, `local-asr`, `system-audio`, `vrchat`, `vr-overlay`、および allowlist コピー `bin/.bundle-fonts/` → `bin/fonts`（トップレベル面 + ライセンス）と `bin/.bundle-modules/` → `bin/modules`（`module.toml` + プラットフォームバイナリ — TTS の Python/ビルドスクリプトや展開済みフォント家族ツリーは含めない）。
 
 ### 主要クレート
 
-`voicesub-runtime` · `voicesub-subtitle` · `voicesub-translation` · `voicesub-browser` · `voicesub-ws` · `voicesub-tts` · `voicesub-twitch` · `voicesub-asr-local` · `voicesub-vrchat` · `voicesub-vr-overlay` · `voicesub-partial-emit` · `voicesub-obs`
+`voicesub-runtime` · `voicesub-subtitle` · `voicesub-translation` · `voicesub-browser` · `voicesub-ws` · `voicesub-tts` · `voicesub-twitch` · `voicesub-asr-local` · `voicesub-system-audio` · `voicesub-vrchat` · `voicesub-vr-overlay` · `voicesub-partial-emit` · `voicesub-obs`
 
 `src-tauri/` は薄い IPC シェル — ドメインロジックなし。
 
 バージョン元: `crates/voicesub-types/src/version.rs` の `voicesub-types::PROJECT_VERSION` — そこで bump し、`npm run version:sync`（`npm run build` からも実行）。
 
-完全な参照: [Technical Architecture](./docs/TECHNICAL_ARCHITECTURE.en.md)。
 
 </details>
 
 ## ライセンス
 
-Copyright © 2026 Kiriuru. All rights reserved. 利用条件は **[Kagevi Subtitles License](./LICENSE)** を参照してください。
+Copyright © 2027 Kiriuru. All rights reserved. 利用条件は **[Kagevi Subtitles License](./LICENSE)** を参照してください。
 
 エンドユーザーツールとしてアプリを**無料で**利用でき、広告・サブスク・投げ銭などで収益化している配信やチャンネルでも使用できます。**アプリの販売、再配布、またはソフトウェア自体の商業化**（有料ビルド、有料機能、SaaS、有料バンドルなど）は許可されません。
 
 **商標:** 「Kagevi」「Kagevi Subtitles」およびプロジェクトのロゴ/アイコンは Kiriuru の標章です。本ライセンスはソフトウェアの著作権を対象とし、これらの名称やブランディングの権利は**付与しません**。[LICENSE](./LICENSE) の Trademarks 節を参照してください。
 
-サードパーティのモデル重みとランタイム（**CC-BY-4.0** の NVIDIA Parakeet、ONNX Runtime、Silero VAD、Sonic/libsonic など）は各々のライセンスのままです — [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) を参照。
+サードパーティのモデル重みとランタイム（NVIDIA Parakeet — **CC-BY-4.0**、GigaChat GigaAM — **MIT**、Telegram TinyASR の ONNX エクスポート — **GPL-3.0-or-later**、ONNX Runtime、Silero VAD、Sonic/libsonic など）は各々のライセンスのままです — [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) を参照。

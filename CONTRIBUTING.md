@@ -8,4 +8,4 @@ Kagevi Subtitles source is not published. You can still help:
 
 By participating in issues or discussions you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md).
 
-Copyright © 2026 Kiriuru. All rights reserved.
+Copyright © 2027 Kiriuru. All rights reserved.

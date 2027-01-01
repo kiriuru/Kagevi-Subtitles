@@ -1,7 +1,7 @@
 Kagevi Subtitles Proprietary License
-Version 1.0 — 1 September 2026
+Version 1.1 — 1 January 2027
 
-Copyright © 2026 Kiriuru. All rights reserved.
+Copyright © 2027 Kiriuru. All rights reserved.
 
 SPDX-License-Identifier: LicenseRef-Proprietary
 
@@ -21,7 +21,7 @@ Plain-language summary (NOT a substitute for the License):
 
 1. Definitions
 
-  "License" means this Kagevi Subtitles Proprietary License version 1.0.
+  "License" means this Kagevi Subtitles Proprietary License version 1.1.
 
   "Licensor" means Kiriuru.
 
@@ -103,9 +103,10 @@ branding intent and does not itself create a registered trademark.
 6. Third-Party Components
 
 Third-Party Components (including NVIDIA Parakeet ASR models under CC-BY-4.0,
-Microsoft ONNX Runtime, Silero VAD, Sonic/libsonic, and other items listed in
-THIRD_PARTY_NOTICES.md) remain under their own licenses. This License does
-not modify those terms. If a Third-Party Component prohibits a use that this
+GigaChat GigaAM ASR models under MIT, Telegram TinyASR ONNX exports under
+GPL-3.0-or-later, Microsoft ONNX Runtime, Silero VAD, Sonic/libsonic, and
+other items listed in THIRD_PARTY_NOTICES.md) remain under their own licenses.
+This License does not modify those terms. If a Third-Party Component prohibits a use that this
 License would otherwise allow, that component's license controls for that
 component.
 

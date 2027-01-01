@@ -1,11 +1,10 @@
 # Kagevi Subtitles Wiki
 
-User guide for **Kagevi Subtitles `0.7.4`** — how to get live subtitles on stream, what each screen does, and how to fix common problems.
+User guide for **Kagevi Subtitles `0.8.0`** — how to get live subtitles on stream, what each screen does, and how to fix common problems.
 
 <p align="center">
   <a href="../README.md">README</a> ·
   <a href="./WIKI.ru.md">Русский</a> ·
-  <a href="./TECHNICAL_ARCHITECTURE.en.md">Architecture</a> ·
   <a href="./CHANGELOG.en.md">Changelog</a>
 </p>
 
@@ -21,6 +20,7 @@ User guide for **Kagevi Subtitles `0.7.4`** — how to get live subtitles on str
   <a href="#where-things-are"><code>UI map</code></a> ·
   <a href="#browser-speech-web-speech"><code>Web Speech</code></a> ·
   <a href="#local-asr"><code>Local ASR</code></a> ·
+  <a href="#system-audio-module"><code>Global Captions</code></a> ·
   <a href="#translation"><code>Translation</code></a> ·
   <a href="#subtitles"><code>Subtitles</code></a> ·
   <a href="#obs"><code>OBS</code></a> ·
@@ -45,21 +45,22 @@ User guide for **Kagevi Subtitles `0.7.4`** — how to get live subtitles on str
 5. [Where things are](#where-things-are)
 6. [Browser Speech (Web Speech)](#browser-speech-web-speech)
 7. [Local ASR](#local-asr)
-8. [Translation](#translation)
-9. [Subtitles](#subtitles)
-10. [Subtitle style](#subtitle-style)
-11. [UI theme](#ui-theme)
-12. [OBS](#obs)
-13. [Word replacement](#word-replacement)
-14. [TTS module](#tts-module)
-15. [Twitch module](#twitch-module)
-16. [VRChat module](#vrchat-module)
-17. [SteamVR HUD module](#steamvr-hud-module)
-18. [Tools and data](#tools-and-data)
-19. [Settings](#settings)
-20. [Help](#help)
-21. [Privacy and local-first](#privacy-and-local-first)
-22. [Glossary](#glossary)
+8. [Global Captions](#system-audio-module)
+9. [Translation](#translation)
+10. [Subtitles](#subtitles)
+11. [Subtitle style](#subtitle-style)
+12. [UI theme](#ui-theme)
+13. [OBS](#obs)
+14. [Word replacement](#word-replacement)
+15. [TTS module](#tts-module)
+16. [Twitch module](#twitch-module)
+17. [VRChat module](#vrchat-module)
+18. [SteamVR HUD module](#steamvr-hud-module)
+19. [Tools and data](#tools-and-data)
+20. [Settings](#settings)
+21. [Help](#help)
+22. [Privacy and local-first](#privacy-and-local-first)
+23. [Glossary](#glossary)
 
 </details>
 
@@ -74,7 +75,8 @@ Everything runs on **your PC**. There is no account and no Kagevi cloud. The app
 | You want… | Use… |
 | --- | --- |
 | Fast setup, Google recognition in Chrome | **Web Speech** (default) |
-| Offline recognition, no Chrome worker | **Local ASR** (Parakeet / ONNX) |
+| Offline recognition, no Chrome worker | **Local ASR** (Parakeet / GigaAM / TinyASR via ONNX) |
+| Speech from system output / app / input device | **Global Captions** module (`/system-audio`) with floating HUD |
 | Subtitles in OBS | Browser Source → `/overlay` |
 | Optional cloud / free translation | **Translation** tab (up to 4 lines) |
 | Read subtitles aloud | **TTS** module (needs Live **Start**) |
@@ -82,9 +84,9 @@ Everything runs on **your PC**. There is no account and no Kagevi cloud. The app
 | Subtitles in VRChat social chatbox | **VRChat** module (OSC Chatbox) |
 | Subtitles inside your PCVR headset | **SteamVR HUD** module (wearer only) |
 
-Current version line: **`0.7.4`** (first Kagevi release was `0.5.0`). In this line: remembered window geometry for the dashboard, Chrome worker, and module windows, plus **VRChat Chatbox OSC** (long phrases split across packets), **SteamVR HUD**, Twitch **Channel Points** alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Details: [Changelog](./CHANGELOG.en.md).
+Current version line: **`0.8.0`** (first Kagevi release was `0.5.0`). In this line: remembered window geometry for the dashboard, Chrome worker, and module windows, plus **VRChat Chatbox OSC** (long phrases split across packets), **SteamVR HUD**, Twitch **Channel Points** alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Version 0.8.0 adds the **Global Captions** module, **GigaAM / TinyASR** Local ASR models, Local ASR language selection, ONNX Runtime 1.32, and the SteamVR HUD subtitle-source switch with grip dragging and hover halo. Details: [Changelog](./CHANGELOG.en.md).
 
-The app is free to use. Copyright © 2026 Kiriuru. All rights reserved. See the **[Kagevi Subtitles License](../LICENSE)** for terms of use.
+The app is free to use. Copyright © 2027 Kiriuru. All rights reserved. See the **[Kagevi Subtitles License](../LICENSE)** for terms of use.
 
 > [!IMPORTANT]
 > In OBS, use exactly: `http://127.0.0.1:8765/overlay`  
@@ -104,9 +106,9 @@ No Python or Node.js is required to run the installed app.
 
 ### Install and update
 
-1. Run `Kagevi Subtitles_0.7.4_x64-setup.exe` (or the latest setup from the [releases page](https://github.com/kiriuru/Kagevi-Subtitles/releases)).
+1. Run `Kagevi Subtitles_0.8.0_x64-setup.exe` (or the latest setup from the [releases page](https://github.com/kiriuru/Kagevi-Subtitles/releases)).
 2. Open **Kagevi Subtitles.exe**.
-3. Later updates: the dashboard can show an **update banner**. **Install update** downloads the signed NSIS installer (minisign), runs it, and relaunches the app. You can still close the app and install a new setup over the old one from GitHub. Settings in `user-data/` stay put.
+3. Later updates: the dashboard can show an **update banner**. **Install update** stops Live, downloads the signed NSIS installer (minisign) with progress, speed and **Cancel download**, runs it, and relaunches the app. Automatic checks can be toggled in **Settings → Updates**; manual checks and external downloads remain available. You can still close the app and install a new setup over the old one from GitHub. Settings in `user-data/` stay put.
 
 Manual **Download** / release-page links remain available if you prefer not to install from inside the app.
 
@@ -121,6 +123,8 @@ Manual **Download** / release-page links remain available if you prefer not to i
 | `http://127.0.0.1:8765/tts` | TTS module window (subtitle speech) |
 | `http://127.0.0.1:8765/twitch` | Twitch module window (IRC + chat TTS) |
 | `http://127.0.0.1:8765/local-asr` | Local ASR module window |
+| `http://127.0.0.1:8765/system-audio` | Global Captions module settings window |
+| `http://127.0.0.1:8765/system-audio-hud` | Global Captions floating HUD page |
 | `http://127.0.0.1:8765/vrchat` | VRChat Chatbox OSC module window |
 | `http://127.0.0.1:8765/vr-overlay` | SteamVR HUD overlay module window |
 
@@ -150,6 +154,7 @@ Manual **Download** / release-page links remain available if you prefer not to i
 7. Speak — check the Live preview, then check OBS.
 8. Optional **VRChat**: [VRChat module](#vrchat-module) — OSC on → **Enable output** → **Start** on Live.
 9. Optional **PCVR**: [SteamVR HUD](#steamvr-hud-module) — **Start SteamVR** on the module hero card → **Enable subtitle overlay** and/or **Enable chat overlay** → **Start** on Live (captions). Quest standalone cannot show this overlay.
+10. Optional **Global Captions**: [Global Captions](#system-audio-module) — finish Local ASR setup, open **Modules → Global Captions**, pick source/model/language, then **Start** in the module; close the window if you like.
 
 ### Start and Stop (plain English)
 
@@ -166,7 +171,7 @@ Before Start, the preview shows sample text so you can tune style. After Start, 
 
 Use compact layout for a tall, phone-like window on a second monitor (**Settings** → Layout, or `Ctrl+K`). Live stays in focus; other hubs stay one tap away. In compact layout the pinned runtime bar is always a one-line summary: phase dot and label, icon-only **Details**, and **Start** / **Stop** where the Live FAB is absent. The full ASR / WebSocket / Worker / OBS CC statuses are in the **Details** sheet.
 
-Window position and size are remembered for the dashboard, Chrome worker (full and compact separately), TTS, Twitch, Local ASR, VRChat, and SteamVR HUD. Tauri windows also keep their maximized state. Move a window once; the next launch restores it, or centers it if its old monitor is gone.
+Window position and size are remembered for the dashboard, Chrome worker (full and compact separately), TTS, Twitch, Local ASR, Global Captions (settings and HUD), VRChat, and SteamVR HUD. Tauri windows also keep their maximized state. Move a window once; the next launch restores it, or centers it if its old monitor is gone.
 
 <p align="center">
   <img src="../Images/kagevi_compact_UI.png" alt="Compact layout" width="420"><br>
@@ -185,7 +190,7 @@ You only need **one** path at a time.
 
 | | Web Speech (default) | Local ASR |
 | --- | --- | --- |
-| Engine | Google Chrome Web Speech | Parakeet on your PC (ONNX) |
+| Engine | Google Chrome Web Speech | Parakeet / GigaAM / TinyASR on your PC (ONNX) |
 | Chrome window | Yes — keep it open while streaming | No |
 | Internet for recognition | Usually yes (Google) | No (after models are downloaded) |
 | Best when… | You want the familiar Chrome path | You want offline / no worker window |
@@ -216,6 +221,8 @@ You only need **one** path at a time.
 - [ ] At least one translation line is enabled.
 - [ ] Provider needs a key? Add it under provider settings. Or switch to a **keyless** provider (Google Web, Free Web Translate, Bing Translator).
 - [ ] Look at translation results / errors on the same tab — delays can also mean a newer phrase cancelled an older request (normal).
+- [ ] **Global Captions:** check translation is enabled in the module's own **Translation** tab (its engine, cache and switches are separate from the main app).
+- [ ] Need draft translations while a phrase is still growing? Enable **Optional realtime translation** in the main **Translation** tab (for Live/Web Speech) and/or the module's **Realtime translation** toggle for Global Captions — they are independent switches.
 
 ### OBS is empty
 
@@ -232,6 +239,15 @@ Reload the Browser Source after updating. With **Subtitle scrolling** (Subtitles
 ### Local ASR mode missing on Live
 
 Finish **Modules → Local ASR** until the module reports ready (deps + model + warm load). CPU is enough; CUDA is optional.
+
+### Global Captions shows no text / HUD not visible
+
+- [ ] **Local ASR** is **ready** with a model installed (runtime + model). Open the **Local ASR** card in **Modules** if it is not.
+- [ ] In **Modules → Global Captions**, a source is selected and **Probe** returns a level above silence.
+- [ ] Press **Start** in the Global Captions window (it does not need Live **Start**, but it does need its own Start).
+- [ ] Open the HUD from the window header; on the **HUD** tab check **Visible** and **Always on top**, and turn off **Click-through** if you need to drag/use the gear. The HUD shows an empty placeholder until the first phrase — if you see that placeholder, the window is open.
+- [ ] Check the selected model/language and that **Local ASR** can recognize your source language (TinyASR needs an explicit supported language; GigaAM Multilingual can auto-detect).
+- [ ] If the selected app/output disappeared, enable **Fallback to default output** or pick another source; capture retries every 2 seconds and logs **Source lost** until it recovers.
 
 ### VRChat Chatbox empty / not updating
 
@@ -269,7 +285,7 @@ Laptop / two GPUs: leave SteamVR on the GPU that drives the headset. The HUD fol
 
 The HUD draws its own pixels (it is not a browser). Empty boxes used to appear for Japanese `、。`, Polish / Turkish / Vietnamese letters, and digits next to Thai. Current builds use full Noto Sans plus CJK / Arabic / Hindi / Thai faces, and fall back to Segoe UI on Windows.
 
-- Update to the latest `0.7.4` (or newer) build.
+- Update to the latest `0.8.0` (or newer) build.
 - **Send test** with a line that includes those characters.
 - OBS `/overlay` is unrelated — Chrome already falls back to system fonts there.
 
@@ -299,7 +315,7 @@ Primary destinations (left rail / bottom nav):
 | **Translation** | Providers, up to 4 lines, cache, live/realtime options |
 | **Subtitles** | Overlay layout, **Subtitle scrolling** + speed, visibility, order, how long completed lines stay |
 | **OBS** | Copy overlay URL; optional Closed Captions |
-| **Modules** | Compact square cards (icon / status / Open / **?**) for **TTS**, **Twitch**, **Local ASR**, **VRChat**, and **SteamVR HUD** |
+| **Modules** | Compact square cards (icon / status / Open / **?**) for **TTS**, **Twitch**, **Local ASR**, **Global Captions**, **VRChat**, and **SteamVR HUD** |
 | **More** | Theme, Word Replace, Tools & Data, Settings (including factory reset), Help |
 
 **Command palette** (`Ctrl+K` or header search): jump to a panel, Start/Stop, Save, export diagnostics.
@@ -345,7 +361,7 @@ Primary destinations (left rail / bottom nav):
   <tr>
     <td align="center">
       <img src="../Images/kagevi_modules_main.png" alt="Modules" width="280"><br>
-      <sub><a href="#tts-module">TTS</a> · <a href="#twitch-module">Twitch</a> · <a href="#local-asr">Local ASR</a> · <a href="#vrchat-module">VRChat</a> · <a href="#steamvr-hud-module">SteamVR HUD</a></sub>
+      <sub><a href="#tts-module">TTS</a> · <a href="#twitch-module">Twitch</a> · <a href="#local-asr">Local ASR</a> · <a href="#system-audio-module">Global Captions</a> · <a href="#vrchat-module">VRChat</a> · <a href="#steamvr-hud-module">SteamVR HUD</a></sub>
     </td>
     <td align="center">
       <img src="../Images/kagevi_settings.png" alt="Settings" width="280"><br>
@@ -427,7 +443,7 @@ Some older config names (`pause_to_finalize_ms`, `hard_max_phrase_ms`, …) are 
 
 ## Local ASR
 
-Offline speech recognition on your machine (Parakeet + ONNX). No Chrome worker while Live uses this mode.
+Offline speech recognition on your machine (Parakeet, GigaAM and TinyASR on ONNX Runtime). No Chrome worker while Live uses this mode.
 
 <p align="center">
   <img src="../Images/kagevi_modules_main.png" alt="Modules" width="400">
@@ -438,7 +454,7 @@ Offline speech recognition on your machine (Parakeet + ONNX). No Chrome worker w
 
 <p align="center">
   <img src="../Images/kagevi_localASR_setup.png" alt="Local ASR setup" width="720"><br>
-  <em><strong>Setup</strong> — download ORT / optional CUDA pieces and a Parakeet model</em>
+  <em><strong>Setup</strong> — download ORT / optional CUDA pieces and a Parakeet / GigaAM / TinyASR model</em>
 </p>
 
 <p align="center">
@@ -449,11 +465,23 @@ Offline speech recognition on your machine (Parakeet + ONNX). No Chrome worker w
 ### Setup once
 
 1. Open **Modules → Local ASR** (separate window).
-2. Follow the checklist: check/download runtime → download a model → warm-load → pick a mic → run a short test until you see final text.
+2. Follow the checklist: check/download runtime (ONNX Runtime 1.32; outdated DLLs show an update warning) → choose a model family and download an installed model → warm-load → pick a mic → run a short test until you see final text.
 3. When the module is **ready**, close the window if you like — settings stay in `user-data/modules/local-asr/`.
 4. On **Live**, choose **Local ASR**, then **Start**.
 
-CPU is enough for Live. CUDA is optional (faster on supported NVIDIA GPUs after extra downloads). For CUDA pick **fp16** or **fp32** models — **int8** stays on CPU.
+CPU is enough for Live. CUDA is optional (faster on supported NVIDIA GPUs after extra downloads). For CUDA pick **fp16** or **fp32** models — **int4** / **int8** decode stays on CPU.
+
+### Models
+
+| Family | Languages | Notes |
+| --- | --- | --- |
+| **Parakeet TDT** | European languages (auto-detect; no language picker) | Original Local ASR model, int8 / fp16 / fp32 / int8 SmoothQuant |
+| **GigaAM v4 / Multilingual** | Russian + English (v4); Multilingual v2 RNN-T up to 21 languages | Higher accuracy, larger download; E2E heads add punctuation/caps. v4: RNN-T is more accurate/slower, CTC is fastest/single graph; int8 is compact/CPU-friendly, fp16 gets full CUDA acceleration. Multilingual v2 fp16 (~1.49 GB) is the CUDA variant |
+| **TinyASR** | en/ru/uk, en/es/it/pt, fr/de | Compact (from ~47 MB int4), fast; good choice for a second model in Global Captions |
+
+Recognition **language** is chosen from the dropdown built from the selected model (some models auto-detect and hide the picker). The chosen/effective language is passed on to translation and TTS. Changing language, model or realtime/VAD options needs **Stop → Start** on Live / module restart.
+
+GigaAM and TinyASR always decode partials from a bounded rolling window and Final from the full segment; full-context partial rechecks are not used (legacy `recheck_interval_ms` / `left_context_ms` are compatibility fields only). Consecutive short VAD segments are soft-committed into one growing phrase until a quiet gap (~1.8 s) or 450 characters, so subtitles do not reset at every VAD boundary. Two models can run at once: Live Local ASR and Global Captions each have their own engine, model session and translation pipeline.
 
 On a clean install, warm-load can run in the **same session** right after ORT/CUDA finish downloading (no app restart required for the usual first-setup path).
 
@@ -464,6 +492,47 @@ On a clean install, warm-load can run in the **same session** right after ORT/CU
 ### What you get
 
 Same subtitle, translation, style, and OBS path as Web Speech — only the speech engine changes.
+
+<p align="right"><a href="#quick-links">↑ Quick links</a> · <a href="#table-of-contents">↑ Contents</a></p>
+
+---
+
+## Global Captions
+
+<a id="system-audio-module"></a>
+
+Speech recognition from what your PC is playing (WASAPI loopback) or from an input device, with its own floating HUD. Runs independently of Live **Start** and does not feed the OBS overlay, subtitle pipeline, TTS, Twitch, VRChat or OBS Closed Captions.
+
+<p align="center">
+  <em><strong>Modules → Global Captions</strong> — Source, Recognition, Translation, HUD; separate floating HUD window</em>
+</p>
+
+### What it does
+
+- **Sources:** default output device, a specific output device, an application/process tree (e.g. a game or browser), or an input device. Source list shows devices and running apps (executable paths, foreground apps first); **Probe** reports the real mix format and level.
+- **Own Local ASR engine:** runs its own copy of the recognition pipeline, so it can use a second model at the same time as Live Local ASR (for example GigaAM/TinyASR here and Parakeet on Live). Recognition model and language dropdowns list **installed** models/languages plus **Inherit Local ASR**; there is no separate installed-model management list here — manage downloads in **Modules → Local ASR**.
+- **Optional translation:** up to **2** module lines, each with enable/target language/provider; provider API keys, endpoints, rate limits, concurrency and timeouts come from the main **Translation** tab. An empty line list inherits the first two enabled main translation lines. **Realtime** translation for partial phrases is the module's own toggle and uses the same live-partial timings as the main pipeline; its engine, cache and provider pacing are independent, so Global Captions and Live can recognize and translate in parallel.
+- **Floating HUD:** frameless transparent always-on-top window that shows **only text** (source, translation, or both per HUD text mode) — no source/phase/language badges or tags. It stays visible as a small empty placeholder before the first phrase, auto-resizes to content, clears by TTL, highlights failed translation lines, can be dragged, has a gear for quick settings, and supports click-through, always-on-top, width, max lines, font scale, opacity and core subtitle style presets. Position is clamped to the primary monitor on open.
+- **No text formatting:** Global Captions passes recognized text through as-is; consecutive short VAD segments use the same phrase soft-commit glue as Local ASR (one growing phrase until a quiet gap or 450 characters), and there is no punctuation/phrase-splitting option.
+- **No Diagnostics tab:** module settings have four tabs — **Source**, **Recognition**, **Translation**, **HUD**. Diagnostics are in the main app's Tools & Data / diagnostics ZIP (`runtime_status.json` includes `system_audio`).
+
+### Setup
+
+1. Open **Modules → Local ASR** and finish setup until the module is **ready** (runtime + at least one installed model). For Global Captions, a lighter model such as **TinyASR** or **GigaAM** is a good fit; downloads are managed in Local ASR.
+2. Open **Modules → Global Captions → Open**.
+3. **Source** tab: choose output / app / input device, press **Refresh** if the list is stale, then **Probe** to check format and level. Keep **Fallback to default output** on if you want recovery when a selected app/device disappears.
+4. **Recognition** tab: choose an installed model (or **Inherit Local ASR**), recognition language (or inherit), execution provider (inherit / CPU / CUDA), latency preset, VAD strength and max segment. If the module reports that Local ASR is not ready, open **Local ASR** from **Modules**.
+5. **Translation** tab: enable translation, configure up to two lines (or leave empty to inherit the first two enabled main translation lines), optionally enable **Realtime translation**, and choose what the HUD shows (**Translation only**, **Source only**, or **Source and translation**) plus **Finals only** if desired.
+6. **HUD** tab: visibility, always on top, click-through, width, max translation lines, font scale, opacity and style preset. Open/close the HUD from the window header.
+7. Press **Start** in the module window. Recognition starts independently of Live. You can close the settings window — capture, recognition, translation and the HUD keep running while the module is started.
+
+### Notes and fixes
+
+- If an application restarts, its process ID is resolved again on reconnect. If the source is lost or the device disappears, capture retries every 2 seconds; with fallback enabled it switches to the default output.
+- The HUD in browsers/dev tools is just a preview; the real window is the Tauri `system-audio-hud` window.
+- Closing the module window or HUD only closes its WebView2; it does not stop recognition. Use **Stop** in the module (or disable the module) to stop it.
+- The module never auto-starts on app launch, and there is no auto-start setting — even if it was running when you closed the app, press **Start** after launch. Recognition, capture and model loading start only after you press **Start** (same as the main Live Start).
+- If a model or runtime dependency is updated/deleted in Local ASR, the Global Captions engine is unloaded first so old DLLs can be replaced safely.
 
 <p align="right"><a href="#quick-links">↑ Quick links</a> · <a href="#table-of-contents">↑ Contents</a></p>
 
@@ -513,6 +582,8 @@ Memory and optional disk cache (`user-data/translation-cache/`) avoid repeating 
 ### Optional realtime translation
 
 Off by default. When enabled for classic MT providers, growing speech can show draft translations before the phrase finishes. LLM providers still wait for finals. Good for snappy overlays; use finals-only if you prefer stable text.
+
+There are **two independent realtime-translation switches**: the main app's **Translation → Optional realtime translation** (Live / browser / Local ASR path) and **Global Captions → Translation → Realtime translation** (module path). Each has its own translation engine, cache and provider pacing; enabling one does not enable the other, and both can work simultaneously with separate recognition engines.
 
 ### How lines behave on screen
 
@@ -801,8 +872,6 @@ Mute / AFK are polled from OSCQuery about twice a second (UDP change-only packet
 
 Enable-without-window: configure → **Enable output** → close. Sends continue while Live is running. Reopening the window reloads `config.toml` and the dashboard theme. **Disable output** in the module (or factory reset) stops Chatbox updates.
 
-Contracts (OSC, HTTP, config keys): [Technical Architecture §18b](./TECHNICAL_ARCHITECTURE.en.md#18b-vrchat-chatbox-osc-module).
-
 <p align="right"><a href="#quick-links">↑ Quick links</a> · <a href="#table-of-contents">↑ Contents</a></p>
 
 ---
@@ -834,7 +903,7 @@ Contracts (OSC, HTTP, config keys): [Technical Architecture §18b](./TECHNICAL_A
   <em><strong>SteamVR HUD</strong> — wearer-only overlay in PCVR (not captured in OBS)</em>
 </p>
 
-Optional **wearer-only** output: the same subtitle lines OBS uses, drawn on an OpenVR overlay quad inside SteamVR. Only **you** see it in the headset. Stream viewers still use OBS `/overlay`. People in VRChat still use the [VRChat Chatbox](#vrchat-module) module — that is a different, 144-character social path.
+Optional **wearer-only** output: subtitle lines drawn on an OpenVR overlay quad inside SteamVR. Only **you** see it in the headset. Stream viewers still use OBS `/overlay`. People in VRChat still use the [VRChat Chatbox](#vrchat-module) module — that is a different, 144-character social path. The subtitle overlay can show main **Live recognition** or the **Global Captions** module (the latter works without Live Start).
 
 Open from **Modules → SteamVR HUD**. Settings live in `user-data/modules/vr-overlay/` (`config.toml`, plus `openvr-host.pid` / `openvr-host.log` for the overlay host). Theme, locale, and UI font follow the dashboard.
 
@@ -844,7 +913,7 @@ The HUD is **not** captured in OBS. It sits over SteamVR games for the wearer on
 
 - Windows PCVR with **Steam + SteamVR** installed
 - **Not** Quest standalone (no SteamVR compositor there)
-- Core app **Start** on Live for live captions (test frames work without Live)
+- Core app **Start** on Live when **Subtitle source** is **Main recognition (Live)** (test frames work without Live); the **Global Captions module** source runs without Live Start
 - Headset tracking when origin is **Headset**; a tracked controller when origin is left/right
 
 ### Setup once
@@ -852,7 +921,7 @@ The HUD is **not** captured in OBS. It sits over SteamVR games for the wearer on
 1. Open **Modules → SteamVR HUD**
 2. Press **Start SteamVR** on the **hero card** at the top (not the checklist)
 3. Wait for **SteamVR connected** / badge **Enabled** (or **Waiting for SteamVR** until the runtime is up)
-4. Pick [placement](#placement), [what to show](#what-to-show), and a canvas preset
+4. Pick [placement](#placement), [what to show](#what-to-show) (including subtitle source), and a canvas preset
 5. Press **Save settings**, then **Enable subtitle overlay** and/or **Enable chat overlay**
 6. Optional: type a **Test message** → **Send test** and look in the headset
 7. Press **Start** on Live (needed for captions; chat overlay does not require Live)
@@ -872,6 +941,9 @@ Dashboard **Modules** card badges: **Off** / **Waiting for SteamVR** / **Enabled
 
 Pose (offset, rotation, width) is **remembered per origin** and per wrist preset. Switching HMD → wrist → HMD restores the last HMD setup instead of factory defaults.
 
+- **Grip drag in VR** (`drag_enabled`, on by default): aim a controller at the subtitle or chat overlay, hold **Grip** and move the controller to drag it. Releasing Grip saves the world position and switches the origin to **World (absolute)**. Game input is not blocked.
+- **Hover halo**: when a controller points at either overlay, its panel edge gets a soft transparent glow that disappears when the ray leaves.
+
 - **Reset offset** returns the *current* origin to its calibrated base (not every origin).
 - **Nudge** moves in 1 mm / 5 mm / 1 cm steps.
 - OpenVR local space: **+X right, +Y up, −Z forward**. HMD default is about `{0, -0.28, -1.15}` meters.
@@ -881,6 +953,8 @@ Pose (offset, rotation, width) is **remembered per origin** and per wrist preset
 ### What to show
 
 Checkboxes, not a single dropdown — same labels as OBS / VRChat (`Source · ja`, `Translation 1 · en`, …). Only **enabled** translation lines appear. Source shows the recognition language when it is not `auto`.
+
+**Subtitle source** selects **Main recognition (Live)** or **Global Captions module**. With Global Captions selected, the subtitle overlay shows that module's HUD text (source + up to 2 translation lines) and does not require Live Start.
 
 | Option | Meaning |
 | --- | --- |
@@ -942,8 +1016,6 @@ Enable-without-window: configure → **Enable subtitle overlay** and/or **Enable
 | VRChat `/vrchat` | People in VRChat | OSC Chatbox (144 chars / 9 lines) |
 | SteamVR `/vr-overlay` | **Headset wearer** | OpenVR overlay (full lines, wearer only) |
 
-OpenVR / D3D11 / raster contracts: [Technical Architecture §18c](./TECHNICAL_ARCHITECTURE.en.md#18c-steamvr-openvr-hud-overlay-module).
-
 <p align="right"><a href="#quick-links">↑ Quick links</a> · <a href="#table-of-contents">↑ Contents</a></p>
 
 ---
@@ -958,14 +1030,14 @@ OpenVR / D3D11 / raster contracts: [Technical Architecture §18c](./TECHNICAL_AR
 | Feature | Why you care |
 | --- | --- |
 | Runtime status | See if recognition / translation / OBS CC are alive |
-| Profiles | Save and switch named setups (`user-data/profiles/*.json`) — includes TTS, Twitch, Local ASR, VRChat, and SteamVR HUD module configs. Loading a profile applies it immediately (theme and open module windows included). |
+| Profiles | Save and switch named setups (`user-data/profiles/*.json`) — includes TTS, Twitch, Local ASR, Global Captions, VRChat, and SteamVR HUD module configs. Loading a profile applies it immediately (theme and open module windows included). |
 | Export diagnostics | ZIP with redacted config + logs — attach when asking for help |
 | Logs folder | `logs/core.log`, `runtime-events.log`, `session-latest.jsonl` next to the app data |
 
 <details>
 <summary><strong>Deep diagnostics (advanced)</strong></summary>
 
-Turn on full logging in Settings / config (`logging.full_enabled`) or set `VOICESUB_DEEP_DIAGNOSTICS=1`. Extra JSONL traces can be enabled with `VOICESUB_TRACE_*` variables. Detailed Tools metrics / Local ASR decode counters need `logging.runtime_metrics_enabled` (off by default). The extended Browser ASR finalization counters in the worker status payload and `BrowserAsrDiagnostics` are emitted only while **full diagnostic logging** or **detailed runtime metrics** is enabled; with both off they are omitted. Changes apply after Save without restarting the app.
+Turn on full logging in Settings / config (`logging.full_enabled`) or set `VOICESUB_DEEP_DIAGNOSTICS=1`. Extra JSONL traces can be enabled with `VOICESUB_TRACE_*` variables. Detailed Tools metrics / Local ASR decode counters need `logging.runtime_metrics_enabled` (off by default). The extended Browser ASR finalization counters in the worker status payload and `BrowserAsrDiagnostics` are emitted only while **full diagnostic logging** or **detailed runtime metrics** is enabled; with both off they are omitted. ONNX Runtime internal INFO chatter is suppressed to warnings/errors even in deep mode. Changes apply after Save without restarting the app.
 
 </details>
 
@@ -987,7 +1059,11 @@ Turn on full logging in Settings / config (`logging.full_enabled`) or set `VOICE
 
 ### UI language
 
-English, Russian, Japanese, Korean, Chinese. Saved with your config. The Web Speech worker follows the locale when it launches.
+English, German, Russian, Japanese, Korean, Chinese. Saved with your config. The Web Speech worker follows the locale when it launches.
+
+### Updates
+
+**Settings → Updates** controls automatic update checks and shows the current update status. **Check for updates** compares against GitHub Releases; **Install update** downloads the signed installer with progress, speed and **Cancel download** (before installation starts), then installs and restarts the app. When automatic checks are off, manual checks and installation still work.
 
 ### Layout
 
@@ -995,7 +1071,7 @@ English, Russian, Japanese, Korean, Chinese. Saved with your config. The Web Spe
 
 ### Reset to factory defaults
 
-**Settings → Reset to factory defaults** applies the `default` profile plus TTS / Twitch / Local ASR / VRChat / SteamVR HUD module configs, then saves immediately. Open module windows pick up theme and settings without a Save + reopen. Downloaded Local ASR models / ORT are **not** deleted.
+**Settings → Reset to factory defaults** applies the `default` profile plus TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD module configs, then saves immediately. Open module windows pick up theme and settings without a Save + reopen. Downloaded Local ASR models / ORT are **not** deleted.
 
 ### Keyless translation limits
 
@@ -1021,7 +1097,7 @@ Project subtitle fonts come from `bin/fonts/` (the SteamVR HUD uses the same fil
   <em><strong>Help</strong> — in-app guide and quick-start checklist</em>
 </p>
 
-In-app Help summarizes recognition, translation, subtitles, OBS, and tools. VRChat Chatbox: [VRChat module](#vrchat-module). SteamVR HUD: [SteamVR HUD module](#steamvr-hud-module). Deeper contracts (HTTP/WS/IPC, OpenVR): [Technical Architecture](./TECHNICAL_ARCHITECTURE.en.md).
+In-app Help summarizes recognition, translation, subtitles, OBS, and tools. VRChat Chatbox: [VRChat module](#vrchat-module). SteamVR HUD: [SteamVR HUD module](#steamvr-hud-module). Global Captions: [Global Captions](#system-audio-module).
 
 <p align="right"><a href="#quick-links">↑ Quick links</a> · <a href="#table-of-contents">↑ Contents</a></p>
 
@@ -1049,7 +1125,8 @@ In-app Help summarizes recognition, translation, subtitles, OBS, and tools. VRCh
 | **translation line / slot** | One of up to four translated rows (`translation_1`…`translation_4`) |
 | **overlay** | The `/overlay` page you add in OBS |
 | **Web Speech / browser worker** | Chrome window that listens with Google Web Speech |
-| **Local ASR** | Offline Parakeet recognition module |
+| **Local ASR** | Offline Parakeet / GigaAM / TinyASR recognition module |
+| **Global Captions** | Speech recognition from system output / app / input device with its own floating HUD |
 | **completed block** | Finished subtitle that stays until the next phrase finishes |
 | **TTS module** | Separate window for speaking finalized subtitles (`/tts`) |
 | **Twitch module** | IRC chat log + optional chat TTS (`/twitch`), independent of subtitle TTS |
@@ -1064,6 +1141,5 @@ In-app Help summarizes recognition, translation, subtitles, OBS, and tools. VRCh
 <p align="center">
   <a href="#quick-links">↑ Top</a> ·
   <a href="../README.md">README</a> ·
-  <a href="./WIKI.ru.md">Русский</a> ·
-  <a href="./TECHNICAL_ARCHITECTURE.en.md">Architecture</a>
+  <a href="./WIKI.ru.md">Русский</a>
 </p>
