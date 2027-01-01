@@ -84,7 +84,7 @@ Everything runs on **your PC**. There is no account and no Kagevi cloud. The app
 | Subtitles in VRChat social chatbox | **VRChat** module (OSC Chatbox) |
 | Subtitles inside your PCVR headset | **SteamVR HUD** module (wearer only) |
 
-Current version line: **`0.8.0`** (first Kagevi release was `0.5.0`). In this line: remembered window geometry for the dashboard, Chrome worker, and module windows, plus **VRChat Chatbox OSC** (long phrases split across packets), **SteamVR HUD**, Twitch **Channel Points** alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Version 0.8.0 adds the **Global Captions** module, **GigaAM / TinyASR** Local ASR models, Local ASR language selection, ONNX Runtime 1.32, and the SteamVR HUD subtitle-source switch with grip dragging and hover halo. Details: [Changelog](./CHANGELOG.en.md).
+Current version line: **`0.8.0`** (first Kagevi release was `0.5.0`). In this line: remembered window geometry for the dashboard, Chrome worker, and module windows, plus **VRChat Chatbox OSC** (long phrases split across packets), **SteamVR HUD**, Twitch **Channel Points** alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Version 0.8.0 adds the **Global Captions** module, **GigaAM / TinyASR** Local ASR models, Local ASR language selection, and ONNX Runtime 1.32. Details: [Changelog](./CHANGELOG.en.md).
 
 The app is free to use. Copyright © 2027 Kiriuru. All rights reserved. See the **[Kagevi Subtitles License](../LICENSE)** for terms of use.
 
@@ -913,7 +913,7 @@ The HUD is **not** captured in OBS. It sits over SteamVR games for the wearer on
 
 - Windows PCVR with **Steam + SteamVR** installed
 - **Not** Quest standalone (no SteamVR compositor there)
-- Core app **Start** on Live when **Subtitle source** is **Main recognition (Live)** (test frames work without Live); the **Global Captions module** source runs without Live Start
+- Core app **Start** on Live for captions (test frames work without Live)
 - Headset tracking when origin is **Headset**; a tracked controller when origin is left/right
 
 ### Setup once
@@ -921,7 +921,7 @@ The HUD is **not** captured in OBS. It sits over SteamVR games for the wearer on
 1. Open **Modules → SteamVR HUD**
 2. Press **Start SteamVR** on the **hero card** at the top (not the checklist)
 3. Wait for **SteamVR connected** / badge **Enabled** (or **Waiting for SteamVR** until the runtime is up)
-4. Pick [placement](#placement), [what to show](#what-to-show) (including subtitle source), and a canvas preset
+4. Pick [placement](#placement), [what to show](#what-to-show), and a canvas preset
 5. Press **Save settings**, then **Enable subtitle overlay** and/or **Enable chat overlay**
 6. Optional: type a **Test message** → **Send test** and look in the headset
 7. Press **Start** on Live (needed for captions; chat overlay does not require Live)
@@ -941,9 +941,6 @@ Dashboard **Modules** card badges: **Off** / **Waiting for SteamVR** / **Enabled
 
 Pose (offset, rotation, width) is **remembered per origin** and per wrist preset. Switching HMD → wrist → HMD restores the last HMD setup instead of factory defaults.
 
-- **Grip drag in VR** (`drag_enabled`, on by default): aim a controller at the subtitle or chat overlay, hold **Grip** and move the controller to drag it. Releasing Grip saves the world position and switches the origin to **World (absolute)**. Game input is not blocked.
-- **Hover halo**: when a controller points at either overlay, its panel edge gets a soft transparent glow that disappears when the ray leaves.
-
 - **Reset offset** returns the *current* origin to its calibrated base (not every origin).
 - **Nudge** moves in 1 mm / 5 mm / 1 cm steps.
 - OpenVR local space: **+X right, +Y up, −Z forward**. HMD default is about `{0, -0.28, -1.15}` meters.
@@ -953,8 +950,6 @@ Pose (offset, rotation, width) is **remembered per origin** and per wrist preset
 ### What to show
 
 Checkboxes, not a single dropdown — same labels as OBS / VRChat (`Source · ja`, `Translation 1 · en`, …). Only **enabled** translation lines appear. Source shows the recognition language when it is not `auto`.
-
-**Subtitle source** selects **Main recognition (Live)** or **Global Captions module**. With Global Captions selected, the subtitle overlay shows that module's HUD text (source + up to 2 translation lines) and does not require Live Start.
 
 | Option | Meaning |
 | --- | --- |

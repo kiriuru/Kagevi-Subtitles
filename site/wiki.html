@@ -126,7 +126,7 @@
 <td><strong>SteamVR HUD</strong> module (wearer only)</td>
 </tr>
 </tbody></table>
-<p>Current version line: <strong><code>0.8.0</code></strong> (first Kagevi release was <code>0.5.0</code>). In this line: remembered window geometry for the dashboard, Chrome worker, and module windows, plus <strong>VRChat Chatbox OSC</strong> (long phrases split across packets), <strong>SteamVR HUD</strong>, Twitch <strong>Channel Points</strong> alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Version 0.8.0 adds the <strong>Global Captions</strong> module, <strong>GigaAM / TinyASR</strong> Local ASR models, Local ASR language selection, ONNX Runtime 1.32, and the SteamVR HUD subtitle-source switch with grip dragging and hover halo. Details: <a href="changelog.html">Changelog</a>.</p>
+<p>Current version line: <strong><code>0.8.0</code></strong> (first Kagevi release was <code>0.5.0</code>). In this line: remembered window geometry for the dashboard, Chrome worker, and module windows, plus <strong>VRChat Chatbox OSC</strong> (long phrases split across packets), <strong>SteamVR HUD</strong>, Twitch <strong>Channel Points</strong> alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Version 0.8.0 adds the <strong>Global Captions</strong> module, <strong>GigaAM / TinyASR</strong> Local ASR models, Local ASR language selection, and ONNX Runtime 1.32. Details: <a href="changelog.html">Changelog</a>.</p>
 <p>The app is free to use. Copyright © 2027 Kiriuru. All rights reserved. See the <strong><a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/LICENSE">Kagevi Subtitles License</a></strong> for terms of use.</p>
 <blockquote class="doc-callout--important"><p><strong>IMPORTANT</strong>
 In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updating the app, <strong>reload</strong> that Browser Source if the overlay looks stuck or blank.</p>
@@ -1096,7 +1096,7 @@ While you start a new sentence, the previous finished translation can stay until
 <ul>
 <li>Windows PCVR with <strong>Steam + SteamVR</strong> installed</li>
 <li><strong>Not</strong> Quest standalone (no SteamVR compositor there)</li>
-<li>Core app <strong>Start</strong> on Live when <strong>Subtitle source</strong> is <strong>Main recognition (Live)</strong> (test frames work without Live); the <strong>Global Captions module</strong> source runs without Live Start</li>
+<li>Core app <strong>Start</strong> on Live for captions (test frames work without Live)</li>
 <li>Headset tracking when origin is <strong>Headset</strong>; a tracked controller when origin is left/right</li>
 </ul>
 <h3>Setup once</h3>
@@ -1104,7 +1104,7 @@ While you start a new sentence, the previous finished translation can stay until
 <li>Open <strong>Modules → SteamVR HUD</strong></li>
 <li>Press <strong>Start SteamVR</strong> on the <strong>hero card</strong> at the top (not the checklist)</li>
 <li>Wait for <strong>SteamVR connected</strong> / badge <strong>Enabled</strong> (or <strong>Waiting for SteamVR</strong> until the runtime is up)</li>
-<li>Pick <a href="#placement">placement</a>, <a href="#what-to-show">what to show</a> (including subtitle source), and a canvas preset</li>
+<li>Pick <a href="#placement">placement</a>, <a href="#what-to-show">what to show</a>, and a canvas preset</li>
 <li>Press <strong>Save settings</strong>, then <strong>Enable subtitle overlay</strong> and/or <strong>Enable chat overlay</strong></li>
 <li>Optional: type a <strong>Test message</strong> → <strong>Send test</strong> and look in the headset</li>
 <li>Press <strong>Start</strong> on Live (needed for captions; chat overlay does not require Live)</li>
@@ -1135,24 +1135,14 @@ While you start a new sentence, the previous finished translation can stay until
 </tbody></table>
 <p>Pose (offset, rotation, width) is <strong>remembered per origin</strong> and per wrist preset. Switching HMD → wrist → HMD restores the last HMD setup instead of factory defaults.</p>
 <ul>
-<li><p><strong>Grip drag in VR</strong> (<code>drag_enabled</code>, on by default): aim a controller at the subtitle or chat overlay, hold <strong>Grip</strong> and move the controller to drag it. Releasing Grip saves the world position and switches the origin to <strong>World (absolute)</strong>. Game input is not blocked.</p>
-</li>
-<li><p><strong>Hover halo</strong>: when a controller points at either overlay, its panel edge gets a soft transparent glow that disappears when the ray leaves.</p>
-</li>
-<li><p><strong>Reset offset</strong> returns the <em>current</em> origin to its calibrated base (not every origin).</p>
-</li>
-<li><p><strong>Nudge</strong> moves in 1 mm / 5 mm / 1 cm steps.</p>
-</li>
-<li><p>OpenVR local space: <strong>+X right, +Y up, −Z forward</strong>. HMD default is about <code>{0, -0.28, -1.15}</code> meters.</p>
-</li>
-<li><p>Do not yaw the panel 180° — the overlay has no backside, so it disappears.</p>
-</li>
-<li><p>Width default is <strong>0.55 m</strong> on the HMD and <strong>0.14 m</strong> on a controller. Opacity and curvature are optional.</p>
-</li>
+<li><strong>Reset offset</strong> returns the <em>current</em> origin to its calibrated base (not every origin).</li>
+<li><strong>Nudge</strong> moves in 1 mm / 5 mm / 1 cm steps.</li>
+<li>OpenVR local space: <strong>+X right, +Y up, −Z forward</strong>. HMD default is about <code>{0, -0.28, -1.15}</code> meters.</li>
+<li>Do not yaw the panel 180° — the overlay has no backside, so it disappears.</li>
+<li>Width default is <strong>0.55 m</strong> on the HMD and <strong>0.14 m</strong> on a controller. Opacity and curvature are optional.</li>
 </ul>
 <h3>What to show</h3>
 <p>Checkboxes, not a single dropdown — same labels as OBS / VRChat (<code>Source · ja</code>, <code>Translation 1 · en</code>, …). Only <strong>enabled</strong> translation lines appear. Source shows the recognition language when it is not <code>auto</code>.</p>
-<p><strong>Subtitle source</strong> selects <strong>Main recognition (Live)</strong> or <strong>Global Captions module</strong>. With Global Captions selected, the subtitle overlay shows that module&#39;s HUD text (source + up to 2 translation lines) and does not require Live Start.</p>
 <table>
 <thead>
 <tr>
@@ -1488,7 +1478,7 @@ While you start a new sentence, the previous finished translation can stay until
 <td>модуль <strong>SteamVR HUD</strong> (только для носителя)</td>
 </tr>
 </tbody></table>
-<p>Текущая линия: <strong><code>0.8.0</code></strong> (первый релиз Kagevi — <code>0.5.0</code>). В этой линии: запоминание геометрии окон dashboard, Chrome worker и модулей, а также <strong>VRChat Chatbox OSC</strong> (длинные фразы режутся на пакеты), <strong>SteamVR HUD</strong>, алерты Twitch <strong>Channel Points</strong>, скорость прокрутки субтитров, сброс к заводским, полные снимки профилей и статус-бар Эфира на всех вкладках. В версии 0.8.0 добавлены модуль <strong>Global Captions</strong>, модели <strong>GigaAM / TinyASR</strong> для Local ASR, выбор языка Local ASR, ONNX Runtime 1.32 и переключатель источника субтитров SteamVR HUD с перетаскиванием грипом и ореолом наведения. Подробности: <a href="changelog.html">список изменений</a>.</p>
+<p>Текущая линия: <strong><code>0.8.0</code></strong> (первый релиз Kagevi — <code>0.5.0</code>). В этой линии: запоминание геометрии окон dashboard, Chrome worker и модулей, а также <strong>VRChat Chatbox OSC</strong> (длинные фразы режутся на пакеты), <strong>SteamVR HUD</strong>, алерты Twitch <strong>Channel Points</strong>, скорость прокрутки субтитров, сброс к заводским, полные снимки профилей и статус-бар Эфира на всех вкладках. В версии 0.8.0 добавлены модуль <strong>Global Captions</strong>, модели <strong>GigaAM / TinyASR</strong> для Local ASR, выбор языка Local ASR, ONNX Runtime 1.32. Подробности: <a href="changelog.html">список изменений</a>.</p>
 <p>Программой можно пользоваться бесплатно. Copyright © 2027 Kiriuru. Все права защищены. Условия использования — в <strong><a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/LICENSE">лицензии Kagevi Subtitles</a></strong>.</p>
 <blockquote class="doc-callout--important"><p><strong>IMPORTANT</strong>
 В OBS нужен именно: <code>http://127.0.0.1:8765/overlay</code><br>После обновления приложения <strong>перезагрузите</strong> Browser Source, если overlay пустой или «залип».</p>
@@ -2457,7 +2447,7 @@ While you start a new sentence, the previous finished translation can stay until
 <ul>
 <li>PCVR на Windows со <strong>Steam + SteamVR</strong></li>
 <li><strong>Не</strong> Quest standalone (нет compositor SteamVR)</li>
-<li><strong>Start</strong> на Эфире, если <strong>Источник субтитров</strong> — <strong>Основное распознавание (Live)</strong> (тестовый кадр можно без Live); источник <strong>Global Captions</strong> работает без Live Start</li>
+<li><strong>Start</strong> на Эфире для субтитров (тестовый кадр можно без Live)</li>
 <li>Трекинг шлема при креплении <strong>Headset</strong>; трекинг контроллера — для левого/правого</li>
 </ul>
 <h3>Настройка один раз</h3>
@@ -2465,7 +2455,7 @@ While you start a new sentence, the previous finished translation can stay until
 <li><strong>Модули → SteamVR HUD</strong></li>
 <li><strong>Запустить SteamVR</strong> в <strong>верхней карточке</strong> (не в чеклисте)</li>
 <li>Дождитесь <strong>SteamVR connected</strong> / бейджа <strong>Включён</strong> (или <strong>Ожидание SteamVR</strong>, пока runtime не поднимется)</li>
-<li><a href="#%D1%80%D0%B0%D0%B7%D0%BC%D0%B5%D1%89%D0%B5%D0%BD%D0%B8%D0%B5">Размещение</a>, <a href="#%D1%87%D1%82%D0%BE-%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D1%8B%D0%B2%D0%B0%D1%82%D1%8C">что показывать</a> (включая источник субтитров), пресет холста</li>
+<li><a href="#%D1%80%D0%B0%D0%B7%D0%BC%D0%B5%D1%89%D0%B5%D0%BD%D0%B8%D0%B5">Размещение</a>, <a href="#%D1%87%D1%82%D0%BE-%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D1%8B%D0%B2%D0%B0%D1%82%D1%8C">что показывать</a>, пресет холста</li>
 <li><strong>Сохранить настройки</strong>, затем <strong>Включить оверлей субтитров</strong> и/или <strong>Включить чат-оверлей</strong></li>
 <li>По желанию: <strong>Тестовое сообщение</strong> → <strong>Отправить тест</strong> и посмотрите в шлем</li>
 <li><strong>Start</strong> на Эфире (нужен для субтитров; чат-оверлей Live не требует)</li>
@@ -2496,24 +2486,14 @@ While you start a new sentence, the previous finished translation can stay until
 </tbody></table>
 <p>Поза (смещение, поворот, ширина) <strong>запоминается отдельно</strong> для каждого origin и пресета запястья. Переключение HMD → запястье → HMD возвращает последний сетап HMD, а не заводской.</p>
 <ul>
-<li><p><strong>Перетаскивание грипом в VR</strong> (<code>drag_enabled</code>, включено по умолчанию): наведите контроллер на окно субтитров или чата, зажмите <strong>Grip</strong> и перемещайте контроллер. Отпускание Grip сохраняет мировую позицию и переключает origin на <strong>Мир (absolute)</strong>. Ввод в игру не блокируется.</p>
-</li>
-<li><p><strong>Ореол наведения</strong>: когда контроллер направлен на окно, по его краю появляется мягкое прозрачное свечение; при уходе луча оно исчезает.</p>
-</li>
-<li><p><strong>Сбросить смещение</strong> возвращает <em>текущий</em> origin к калиброванной базе (не все сразу).</p>
-</li>
-<li><p><strong>Nudge</strong> двигает шагами 1 мм / 5 мм / 1 см.</p>
-</li>
-<li><p>Локальные оси OpenVR: <strong>+X вправо, +Y вверх, −Z вперёд</strong>. Дефолт HMD около <code>{0, -0.28, -1.15}</code> м.</p>
-</li>
-<li><p>Не крутите панель на 180° по yaw — у overlay нет «обратной стороны», он исчезнет.</p>
-</li>
-<li><p>Ширина по умолчанию <strong>0.55 м</strong> на HMD и <strong>0.14 м</strong> на контроллере. Непрозрачность и кривизна — по желанию.</p>
-</li>
+<li><strong>Сбросить смещение</strong> возвращает <em>текущий</em> origin к калиброванной базе (не все сразу).</li>
+<li><strong>Nudge</strong> двигает шагами 1 мм / 5 мм / 1 см.</li>
+<li>Локальные оси OpenVR: <strong>+X вправо, +Y вверх, −Z вперёд</strong>. Дефолт HMD около <code>{0, -0.28, -1.15}</code> м.</li>
+<li>Не крутите панель на 180° по yaw — у overlay нет «обратной стороны», он исчезнет.</li>
+<li>Ширина по умолчанию <strong>0.55 м</strong> на HMD и <strong>0.14 м</strong> на контроллере. Непрозрачность и кривизна — по желанию.</li>
 </ul>
 <h3>Что показывать</h3>
 <p>Галочки, не один выпадающий список — те же подписи, что в OBS / VRChat (<code>Source · ja</code>, <code>Translation 1 · en</code>, …). Видны только <strong>включённые</strong> линии перевода. У исходника показывается язык распознавания, если это не <code>auto</code>.</p>
-<p><strong>Источник субтитров</strong> выбирает <strong>Основное распознавание (Live)</strong> или <strong>Global Captions</strong>. Для Global Captions оверлей субтитров показывает текст HUD этого модуля (исходник + до 2 линий перевода) и не требует Live Start.</p>
 <table>
 <thead>
 <tr>

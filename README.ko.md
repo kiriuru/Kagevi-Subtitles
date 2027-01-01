@@ -55,7 +55,7 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.8.0`**.
 | **Twitch** | IRC (Broadcaster가 스트리머 채팅에 자동 참여; 추가 채널 선택, 채팅만, 최대 5 JOIN), 스트리머 채널 EventSub 알림 (팔로우 / 구독 / 레이드 / 치어 / 채널 포인트 보상), 필터, 자막 TTS와 독립적인 채팅·이벤트 TTS |
 | **Local ASR** | `/local-asr` 설정 마법사; 모델 패밀리 Parakeet TDT, GigaChat GigaAM v4 (RU/EN, CTC + RNN-T) / Multilingual v2 RNN-T (최대 21개 언어), Telegram TinyASR (제한된 롤링 partial + 전체 세그먼트 Final); Live와 모듈의 모델 기반 언어 선택기; 구형 DLL 업데이트 경고가 있는 ONNX Runtime 1.32; 준비되면 Live 모드 `local_parakeet` |
 | **VRChat** | Chatbox OSC 출력 (`/vrchat`) — 최종문을 VRChat 소셜 Chatbox로 (144자) |
-| **SteamVR HUD** | OpenVR 오버레이 (`/vr-overlay`) — PCVR에서 착용자만 자막; Live 인식과 Global Captions 모듈 간 자막 소스 전환; 호버 후광 + 그립 드래그; OBS·VRChat과 분리 |
+| **SteamVR HUD** | OpenVR 오버레이 (/vr-overlay) — PCVR에서 착용자만 자막; OBS·VRChat과 분리 |
 | **Global Captions** | 시스템 출력 / 앱 / 입력 장치의 음성 인식 (`/system-audio`), 자체 플로팅 HUD와 독립적인 로컬 모델 사본, 선택적 번역(최대 2줄, 제공자 설정은 본체에서 상속) |
 | **운영** | Diagnostics ZIP; 공장 초기화 및 프로필 (dashboard + TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD); UI 로케일 en / de / ru / ja / ko / zh |
 
@@ -246,7 +246,7 @@ Kagevi Subtitles 첫 릴리스: **`0.5.0`**. 현재 라인: **`0.8.0`**.
    - **Web Speech** — Chrome 워커를 최소화하지 마세요 (다른 앱 뒤에 둬도 됨; 마이크 권한은 거기에서). 선택적 컴팩트 워커: `/google-asr-compact`.
    - **Local ASR** — **모듈 → Local ASR**, ready까지 설정 완료 → Live에서 Local ASR 선택 → Start.
 6. 선택 **VRChat Chatbox** — **모듈 → VRChat** → VRChat에서 OSC 켜기 → **연결 테스트** / **테스트 전송** → **출력 사용** → Live에서 **Start** → 창 닫기.
-7. 선택 **PCVR HUD** — **모듈 → SteamVR HUD** → **SteamVR 시작**(히어로 카드) → 배치, **자막 소스**(Live 인식 또는 Global Captions 모듈), **표시 내용** 설정 → **자막 오버레이 사용** 및/또는 **채팅 오버레이 사용** → Live에서 **Start**(Live 자막용; Global Captions 소스는 Live 불필요) → 모듈 창 닫기. VR에서 컨트롤러를 자막 또는 채팅 창으로 향하면 부드러운 호버 후광이 나타나며, **Grip**을 누른 채 드래그하고 놓으면 월드 위치가 저장됩니다. Quest 스탠드얼론에서는 이 HUD를 표시할 수 없습니다.
+7. 선택 **PCVR HUD** — **모듈 → SteamVR HUD** → **SteamVR 시작**(히어로 카드) → 배치와 **표시 내용** 설정 → **자막 오버레이 사용** 및/또는 **채팅 오버레이 사용** → Live에서 **Start**(자막 전용) → 모듈 창 닫기. Quest 단독은 이 HUD를 표시할 수 없습니다.
 8. 선택 **Twitch 채팅** — **모듈 → Twitch** → **Broadcaster 토큰 받기**(`/tts` 리다이렉트) → **연결**(스트리머 채팅에 자동 참여). 추가 채널·봇은 선택. TTS가 필요하면 **채팅 말하기** / **채널 이벤트 말하기**(자막 TTS와 독립; IRC에 Live **Start** 불필요). 예전 토큰에 `chat:read`가 없으면 다시 **Broadcaster 토큰 받기**.
 9. 선택 **Global Captions** — **모듈 → Local ASR** 설정을 완료하고 **모듈 → Global Captions**를 열어 소스, 모델/언어(설치된 모델 또는 Local ASR 상속), 선택적 번역(최대 2줄)을 고른 뒤 모듈에서 **Start**. 플로팅 HUD는 텍스트만 표시하며 창을 닫아도 인식은 계속됩니다.
 

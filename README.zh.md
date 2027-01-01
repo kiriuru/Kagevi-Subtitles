@@ -55,7 +55,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.8.0`**。
 | **Twitch** | IRC（Broadcaster 自动加入主播聊天；额外频道可选、仅聊天、最多 5 JOIN）、主播频道 EventSub 提醒（关注 / 订阅 / raid / cheer / 频道积分奖励）、过滤、与字幕 TTS 独立的聊天与事件 TTS |
 | **Local ASR** | `/local-asr` 安装向导；模型家族 Parakeet TDT、GigaChat GigaAM v4（RU/EN，CTC + RNN-T）/ Multilingual v2 RNN-T（最多 21 种语言）、Telegram TinyASR（有界滚动 partial + 整段 Final）；Live 和模块中基于模型的语言选择器；ONNX Runtime 1.32 及旧 DLL 更新提示；就绪后 Live 模式 `local_parakeet` |
 | **VRChat** | Chatbox OSC 输出（`/vrchat`）— 定稿送入 VRChat 社交 Chatbox（144 字符） |
-| **SteamVR HUD** | OpenVR 叠加层（`/vr-overlay`）— PCVR 中仅佩戴者可见字幕；Live 识别与 Global Captions 模块字幕源切换；悬停光晕 + 握持拖动；与 OBS、VRChat 分离 |
+| **SteamVR HUD** | OpenVR 叠加层（/vr-overlay）— PCVR 中仅佩戴者可见字幕；与 OBS、VRChat 分离 |
 | **Global Captions** | 识别系统输出 / 应用 / 输入设备的声音（`/system-audio`），自带悬浮 HUD 和独立的本地模型副本，可选翻译（最多 2 行，提供商设置继承自主应用） |
 | **运维** | Diagnostics ZIP；恢复出厂与配置档（dashboard + TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD）；UI 语言 en / de / ru / ja / ko / zh |
 
@@ -246,7 +246,7 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.8.0`**。
    - **Web Speech** — 不要最小化 Chrome 工作进程（可置于其他应用后方；麦克风权限在该窗口授予）。可选紧凑工作进程：`/google-asr-compact`。
    - **Local ASR** — **模块 → Local ASR**，完成安装至 ready，在 Live 选择 Local ASR，再 Start。
 6. 可选 **VRChat Chatbox** — **模块 → VRChat** → 在 VRChat 打开 OSC → **测试连接** / **发送测试** → **启用输出** → Live 上 **Start** → 关闭窗口。
-7. 可选 **PCVR HUD** — **模块 → SteamVR HUD** → **启动 SteamVR**（主卡片）→ 配置摆放、**字幕来源**（Live 识别或 Global Captions 模块）与 **显示内容** → **启用字幕叠加层** 和/或 **启用聊天叠加层** → Live 上 **Start**（Live 字幕；Global Captions 来源无需 Live）→ 关闭模块窗口。在 VR 中用控制器指向字幕或聊天窗口（会出现柔和悬停光晕），按住 **Grip** 拖动，松开即保存世界位置。Quest 独立模式无法显示此 HUD。
+7. 可选 **PCVR HUD** — **模块 → SteamVR HUD** → **启动 SteamVR**（主卡片）→ 配置摆放与 **显示内容** → **启用字幕叠加层** 和/或 **启用聊天叠加层** → Live 上 **Start**（仅字幕）→ 关闭模块窗口。Quest 独立机无法显示此 HUD。
 8. 可选 **Twitch 聊天** — **模块 → Twitch** → **获取主播令牌**（经 `/tts` 重定向）→ **连接**（自动加入主播聊天）。额外频道与机器人账号可选。需要 TTS 时启用 **朗读聊天** / **朗读频道事件**（独立于字幕 TTS；IRC 不需要 Live **Start**）。若旧令牌缺少 `chat:read`，再次 **获取主播令牌**。
 9. 可选 **Global Captions** — 完成 **模块 → Local ASR** 设置，打开 **模块 → Global Captions**，选择来源、模型/语言（仅已安装模型或继承 Local ASR）及可选翻译（最多 2 行），然后在模块中按 **Start**。悬浮 HUD 只显示文本；关闭窗口后识别仍继续。
 

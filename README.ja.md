@@ -55,7 +55,7 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.8.0`**�
 | **Twitch** | IRC（Broadcaster が配信者チャットに自動参加; 追加チャンネルは任意・チャットのみ・最大 5 JOIN）、配信者チャンネルの EventSub アラート（フォロー / サブ / レイド / チア / チャンネルポイント報酬）、フィルタ、字幕 TTS とは独立したチャット・イベント TTS |
 | **Local ASR** | `/local-asr` のセットアップウィザード; モデルファミリー Parakeet TDT、GigaChat GigaAM v4 (RU/EN、CTC + RNN-T) / Multilingual v2 RNN-T (最大 21 言語)、Telegram TinyASR (境界付きローリング partial + 全セグメント Final); Live とモジュールにモデル由来の言語セレクター; 古い DLL 更新警告付き ONNX Runtime 1.32; 準備完了時 Live モード `local_parakeet` |
 | **VRChat** | Chatbox OSC 出力（`/vrchat`）— 最終文を VRChat ソーシャル Chatbox へ（144 文字） |
-| **SteamVR HUD** | OpenVR オーバーレイ（`/vr-overlay`）— PCVR で装着者のみの字幕; Live 認識と Global Captions モジュールの字幕ソース切替; ホバーハロー + グリップドラッグ; OBS / VRChat とは独立 |
+| **SteamVR HUD** | OpenVR オーバーレイ（/vr-overlay）— PCVR で装着者のみの字幕; OBS / VRChat とは独立 |
 | **Global Captions** | システム出力 / アプリ / 入力デバイスからの音声認識（`/system-audio`）。独自のフローティング HUD とローカルモデルの独立コピー、任意の翻訳（最大 2 行、プロバイダ設定は本体から継承） |
 | **運用** | Diagnostics ZIP; 工場出荷リセットとプロファイル（dashboard + TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD）; UI ロケール en / de / ru / ja / ko / zh |
 
@@ -246,7 +246,7 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.8.0`**�
    - **Web Speech** — Chrome ワーカーを最小化しない（他アプリの裏に置いて可; マイク許可はそこで付与）。任意のコンパクトワーカー: `/google-asr-compact`。
    - **Local ASR** — **モジュール → Local ASR**、ready までセットアップ → Live で Local ASR を選択 → Start。
 6. 任意 **VRChat Chatbox** — **モジュール → VRChat** → VRChat で OSC オン → **接続テスト** / **テスト送信** → **出力を有効化** → Live で **Start** → ウィンドウを閉じる。
-7. 任意 **PCVR HUD** — **モジュール → SteamVR HUD** → **SteamVR を開始**（ヒーローカード）→ 配置、**字幕ソース**（Live 認識または Global Captions モジュール）、**表示内容** を設定 → **字幕オーバーレイを有効化** および/または **チャットオーバーレイを有効化** → Live で **Start**（Live 字幕用; Global Captions ソースは Live 不要）→ モジュール窓を閉じる。VR ではコントローラーを字幕またはチャット窓に向けると柔らかいホバーハローが表示され、**Grip** を押したままドラッグして移動、離すとワールド位置を保存します。Quest スタンドアロンではこの HUD は表示されません。
+7. 任意 **PCVR HUD** — **モジュール → SteamVR HUD** → **SteamVR を開始**（ヒーローカード）→ 配置と **表示内容** を設定 → **字幕オーバーレイを有効化** および/または **チャットオーバーレイを有効化** → Live で **Start**（字幕のみ）→ モジュール窓を閉じる。Quest 単体では表示できません。
 8. 任意 **Twitch チャット** — **モジュール → Twitch** → **Broadcaster トークンを取得**（`/tts` 経由リダイレクト）→ **接続**（配信者チャットに自動参加）。追加チャンネルとボットは任意。TTS が必要なら **チャットを読み上げ** / **チャンネルイベントを読み上げ**（字幕 TTS とは独立; IRC に Live **Start** は不要）。古いトークンに `chat:read` が無い場合は再度 **Broadcaster トークンを取得**。
 9. 任意 **Global Captions** — **モジュール → Local ASR** のセットアップを完了し、**モジュール → Global Captions** を開いてソース、モデル/言語（インストール済みモデルまたは Local ASR を継承）、必要なら翻訳（最大 2 行）を設定し、モジュールで **Start**。フローティング HUD はテキストのみ表示し、ウィンドウを閉じても認識は継続します。
 
