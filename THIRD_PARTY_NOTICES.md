@@ -2,13 +2,13 @@
 
 Kagevi Subtitles (the application). Copyright © 2027 Kiriuru. All rights reserved. See [LICENSE](./LICENSE).
 
-This document lists redistributed or lazy-downloaded third-party components that require attribution or have their own license terms. Optional downloads (Local ASR models, ONNX Runtime, CUDA redist, Silero VAD) are fetched into `user-data/modules/local-asr/` when the user installs them in the Local ASR module; the System Audio module reuses the same installed model folders with its own inference engine.
+This document lists redistributed or lazy-downloaded third-party components that require attribution or have their own license terms. Optional downloads (Local ASR models, ONNX Runtime, CUDA redist, Silero VAD) are fetched into `user-data/modules/local-asr/` when the user installs them in the Local ASR module; the Global Captions module reuses the same installed model folders with its own inference engine.
 
 ---
 
 ## NVIDIA Parakeet ASR models (CC-BY-4.0)
 
-Local ASR and System Audio use ONNX exports of **Parakeet TDT 0.6B v3**, derived from NVIDIA NeMo Parakeet ASR models (developed with Suno.ai).
+Local ASR and Global Captions use ONNX exports of **Parakeet TDT 0.6B v3**, derived from NVIDIA NeMo Parakeet ASR models (developed with Suno.ai).
 
 - Upstream model family: [NVIDIA Parakeet](https://huggingface.co/nvidia) / [NeMo](https://github.com/NVIDIA/NeMo)
 - Typical Hugging Face ONNX sources used by the module:
@@ -29,7 +29,7 @@ By downloading or using these model weights through Kagevi Subtitles, you accept
 
 ## GigaChat GigaAM ASR models (MIT)
 
-Local ASR and System Audio support ONNX exports of **GigaChat GigaAM v4** (Russian / English, CTC + RNN-T) and **GigaAM Multilingual v2** RNN-T (up to 21 languages).
+Local ASR and Global Captions support ONNX exports of **GigaChat GigaAM v4** (Russian / English, CTC + RNN-T) and **GigaAM Multilingual v2** RNN-T (up to 21 languages).
 
 - Upstream model family: [salute-developers/GigaAM](https://github.com/salute-developers/GigaAM)
 - Hugging Face ONNX sources:
@@ -41,7 +41,7 @@ Local ASR and System Audio support ONNX exports of **GigaChat GigaAM v4** (Russi
 
 ## Telegram TinyASR ASR models (GPL-3.0-or-later)
 
-Local ASR and System Audio support ONNX exports of **Telegram TinyASR** (compact multilingual Zipformer variants).
+Local ASR and Global Captions support ONNX exports of **Telegram TinyASR** (compact multilingual Zipformer variants).
 
 - Upstream model family: Telegram TinyASR
 - Hugging Face ONNX source: [`istupakov/tinyasr-onnx`](https://huggingface.co/istupakov/tinyasr-onnx)
@@ -132,7 +132,7 @@ These are linked or bundled as part of the desktop app; full crate/npm notices a
 | Component | Role | Typical license |
 | --- | --- | --- |
 | [Tauri](https://tauri.app/) | Desktop shell / WebView2 host | Apache-2.0 OR MIT |
-| [Svelte](https://svelte.dev/) | Dashboard, worker, TTS, Twitch, Local ASR, System Audio, VRChat, SteamVR HUD UI | MIT |
+| [Svelte](https://svelte.dev/) | Dashboard, worker, TTS, Twitch, Local ASR, Global Captions, VRChat, SteamVR HUD UI | MIT |
 | [cpal](https://github.com/RustAudio/cpal) / [rodio](https://github.com/RustAudio/rodio) | Audio capture & playback | Apache-2.0 / MIT OR Apache-2.0 |
 | Google Chrome | System dependency for Web Speech worker only (not redistributed) | Google Chrome Terms of Service |
 | Microsoft Edge WebView2 | Runtime for the Tauri UI | Microsoft software license terms |
