@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="Kagevi Subtitles 0.8 — live translated subtitles for streamers. OBS, VRChat Chatbox, SteamVR HUD, Local ASR, Global Captions. Local-first, privacy-first."
+      content="Kagevi Subtitles 0.8 — live translated subtitles for streamers. OBS, VRChat Chatbox, SteamVR HUD, Local ASR, Global Captions. Local-hosted (local-first), privacy-first."
     />
     <meta name="theme-color" content="#101319" />
     <meta property="og:title" content="Kagevi Subtitles 0.8" />
     <meta
       property="og:description"
-      content="Live translated subtitles for streamers — OBS, VRChat, SteamVR HUD, Local ASR, Global Captions. Local-first, privacy-first."
+      content="Live translated subtitles for streamers — OBS, VRChat, SteamVR HUD, Local ASR, Global Captions. Local-hosted (local-first), privacy-first."
     />
     <meta property="og:image" content="images/kagevi_live.png" />
     <meta property="og:type" content="website" />
@@ -99,7 +99,7 @@
           </h1>
           <p class="hero__lede" data-i18n="heroLede">
             Speech to captions with optional translation — OBS, VRChat Chatbox,
-            SteamVR HUD, Local ASR, and Global Captions. Local-first, privacy-first, no cloud accounts.
+            SteamVR HUD, Local ASR, and Global Captions. Local-hosted (local-first), privacy-first, no cloud accounts.
           </p>
 
           <div class="hero__cta">
@@ -115,7 +115,7 @@
           <p class="hero__meta">
             <span data-i18n="heroMeta">Windows 10/11 · Free to use · v0.8.0</span>
           </p>
-          <p class="hero__note" data-i18n="heroNew">New in 0.8.0: Global Captions module · GigaAM / TinyASR Local ASR</p>
+          <p class="hero__note" data-i18n="heroNew">New in 0.8.0: Global Captions module · native TinyASR Local ASR</p>
         </div>
         <a class="hero__scroll" href="#guide" aria-label="Scroll to guide">
           <span class="hero__scroll-line" aria-hidden="true"></span>
@@ -168,7 +168,7 @@
                 </p>
                 <ul>
                   <li data-i18n="gLive1">Press Start — recognition uses your latest settings, even if you have not saved yet.</li>
-                  <li data-i18n="gLive2">Choose Web Speech or Local ASR when the module is ready.</li>
+                  <li data-i18n="gLive2">Choose Web Speech or Local ASR when a native pack is installed.</li>
                   <li data-i18n="gLive3">Status bar stays pinned on all tabs — full KPI on Live, compact strip elsewhere.</li>
                   <li data-i18n="gLive4">Compact layout fits a secondary monitor; optional compact Chrome worker from Live.</li>
                 </ul>
@@ -206,23 +206,23 @@
               <figure class="guide-panel__media guide-carousel" data-carousel data-multi>
                 <div class="guide-carousel__frame">
                   <img class="is-active" data-slide src="images/kagevi_localASR_1.png" alt="" loading="lazy" width="860" height="540" data-caption-en="Local ASR — module" data-caption-ru="Local ASR — модуль" />
-                  <img data-slide src="images/kagevi_localASR_2.png" alt="" loading="lazy" width="860" height="540" data-caption-en="Local ASR — realtime, inference, test bench" data-caption-ru="Local ASR — realtime, inference, test bench" />
-                  <img data-slide src="images/kagevi_localASR_setup.png" alt="" loading="lazy" width="860" height="540" data-caption-en="Local ASR — setup" data-caption-ru="Local ASR — setup" />
+                  <img data-slide src="images/kagevi_localASR_2.png" alt="" loading="lazy" width="860" height="540" data-caption-en="Local ASR — language packs and active pack" data-caption-ru="Local ASR — языковые паки и активный пак" />
+                  <img data-slide src="images/kagevi_localASR_setup.png" alt="" loading="lazy" width="860" height="540" data-caption-en="Local ASR — language picker" data-caption-ru="Local ASR — выбор языка" />
                 </div>
                 <button type="button" class="guide-carousel__nav guide-carousel__nav--prev" data-carousel-prev data-i18n-aria="carouselPrev" aria-label="Previous">‹</button>
                 <button type="button" class="guide-carousel__nav guide-carousel__nav--next" data-carousel-next data-i18n-aria="carouselNext" aria-label="Next">›</button>
                 <div class="guide-carousel__dots" data-carousel-dots></div>
               </figure>
               <div class="guide-panel__body">
-                <h3 data-i18n="gLocalTitle">Local ASR — Parakeet, GigaAM, TinyASR</h3>
+                <h3 data-i18n="gLocalTitle">Local ASR — native TinyASR language packs</h3>
                 <p data-i18n="gLocalIntro">
-                  Optional module: offline Parakeet TDT, GigaAM v4 / Multilingual v2, and TinyASR via ONNX Runtime 1.32 (CPU or CUDA).
+                  Optional module: offline native TinyASR recognition with 38 language packs (94 language tags), pure Rust — no ONNX Runtime or CUDA.
                   No Chrome worker when Live mode is Local ASR.
                 </p>
                 <ul>
-                  <li data-i18n="gLocal1">Open Modules → Local ASR, pick a model family, and finish setup until ready.</li>
-                  <li data-i18n="gLocal2">Lazy-download ORT, model weights, optional Silero VAD and CUDA redist; old ORT DLLs get an update warning.</li>
-                  <li data-i18n="gLocal3">Model-derived language picker (TinyASR / GigaAM Multilingual v2); bounded rolling partials with phrase soft-commit.</li>
+                  <li data-i18n="gLocal1">Open Modules → Local ASR, pick your language, and download its pack once (~31-40 MB); it loads on demand when Live starts.</li>
+                  <li data-i18n="gLocal2">Installed packs are marked; missing packs download on first use and can be deleted anytime.</li>
+                  <li data-i18n="gLocal3">Quick language picker switches packs automatically; the native streaming engine handles VAD, end-of-turn and word stability.</li>
                   <li data-i18n="gLocal4">Same subtitle / translation / overlay path as Web Speech; Global Captions can run a second model with its own floating HUD.</li>
                 </ul>
               </div>
@@ -312,7 +312,7 @@
                   it keeps running with Live Start (Global Captions starts only on its own Start).
                 </p>
                 <ul>
-                  <li data-i18n="gModules1">Local ASR — offline Parakeet TDT, GigaAM v4 / Multilingual v2, TinyASR (CPU or CUDA); language picker; ONNX Runtime 1.32.</li>
+                  <li data-i18n="gModules1">Local ASR — offline native TinyASR language packs (38 packs / 94 language tags); language-first picker; loads on demand.</li>
                   <li data-i18n="gModules2">TTS — speak finalized subtitle lines (gTTS or WinRT; Sonic playback; saved native configs still work).</li>
                   <li data-i18n="gModules3">Twitch — IRC chat, EventSub alerts (follow / sub / raid / cheer / Channel Points), optional chat TTS.</li>
                   <li data-i18n="gModules4">VRChat Chatbox OSC, SteamVR HUD, and Global Captions with floating HUD.</li>
@@ -328,9 +328,9 @@
                 </p>
                 <ul>
                   <li data-i18n="gSysaudio1">Open Modules → Global Captions; pick an output, application/process tree, or input device, then Probe format and level.</li>
-                  <li data-i18n="gSysaudio2">Reuse Local ASR's installed models or run a second model (e.g. GigaAM / TinyASR) beside Live; model, language and provider can inherit.</li>
+                  <li data-i18n="gSysaudio2">Reuse Local ASR's installed packs or run a second native pack beside Live; pack and language can inherit.</li>
                   <li data-i18n="gSysaudio3">Optional translation: up to 2 module lines inheriting provider settings, keys, limits and cache policy from the main Translation tab.</li>
-                  <li data-i18n="gSysaudio4">Floating HUD: source / translation / both, TTL, style presets, click-through, always-on-top; closing the window keeps it running.</li>
+                  <li data-i18n="gSysaudio4">Floating HUD: source / translation / both, display-only subtitle trim (default 450 chars), TTL, style presets, click-through, always-on-top; closing the window keeps it running.</li>
                   <li data-i18n="gSysaudio5">Profiles and factory reset include Global Captions.</li>
                 </ul>
               </div>
@@ -520,6 +520,23 @@
         </ol>
       </section>
 
+      <section class="section" id="positioning">
+        <div class="section__head">
+          <h2 data-i18n="posTitle">Local-hosted vs offline-capable</h2>
+        </div>
+        <p data-i18n="posHosted">
+          Local-hosted (local-first): the app runtime, embedded HTTP server, data storage and control stay on
+          your PC — default bind 127.0.0.1:8765, no Kagevi cloud backend, accounts, or telemetry service.
+        </p>
+        <p data-i18n="posOffline">
+          Offline-capable: only optional Local ASR (native TinyASR language packs, after the one-time pack
+          download) and WinRT system TTS voices (tts_provider = winrt). Default Browser ASR (Chrome Web
+          Speech), most translation providers, and gTTS call external APIs; local OpenAI-compatible endpoints
+          (Ollama / LM Studio) are fully local only if you run them. Kagevi is local-hosted out of the box,
+          but not offline-capable by default for every core function.
+        </p>
+      </section>
+
       <section class="section start" id="start">
         <div class="section__head">
           <h2 data-i18n="startTitle">Quick start</h2>
@@ -600,7 +617,7 @@
         <div class="section__head">
           <h2 data-i18n="licTitle">Licenses &amp; attribution</h2>
           <p data-i18n="licLede">
-            Copyright © 2027 Kiriuru. All rights reserved. Local ASR models and
+            Copyright © 2027 Kiriuru. All rights reserved. Local ASR language packs and
             several runtimes keep their own licenses — key attributions below.
           </p>
         </div>
@@ -610,24 +627,12 @@
             <span data-i18n="licAppBody">Copyright © 2027 Kiriuru. All rights reserved.</span>
           </li>
           <li>
-            <strong data-i18n="licParaName">NVIDIA Parakeet ASR</strong>
-            <span data-i18n="licParaBody">CC-BY-4.0 — NeMo / Suno.ai models via ONNX exports</span>
-          </li>
-          <li>
-            <strong data-i18n="licGigaName">GigaChat GigaAM ASR</strong>
-            <span data-i18n="licGigaBody">MIT — GigaAM v4 / Multilingual v2 ONNX exports</span>
-          </li>
-          <li>
-            <strong data-i18n="licTinyName">Telegram TinyASR ASR</strong>
-            <span data-i18n="licTinyBody">GPL-3.0-or-later — istupakov/tinyasr-onnx exports</span>
-          </li>
-          <li>
-            <strong data-i18n="licOrtName">ONNX Runtime</strong>
-            <span data-i18n="licOrtBody">MIT © Microsoft</span>
+            <strong data-i18n="licTinyName">TinyASR</strong>
+            <span data-i18n="licTinyBody">Apache-2.0 — native language packs (pure Rust)</span>
           </li>
           <li>
             <strong data-i18n="licSilName">Silero VAD</strong>
-            <span data-i18n="licSilBody">MIT © Silero Team (optional)</span>
+            <span data-i18n="licSilBody">MIT © Silero Team (bundled in language packs)</span>
           </li>
           <li>
             <strong data-i18n="licSonicName">Sonic / libsonic</strong>
@@ -653,7 +658,7 @@
         <img src="assets/kagevi-icon.png" alt="" width="36" height="36" />
         <div>
           <strong>Kagevi Subtitles</strong>
-          <p data-i18n="footerTag">Local-first live subtitles — OBS, VRChat, SteamVR.</p>
+          <p data-i18n="footerTag">Local-hosted (local-first) live subtitles — OBS, VRChat, SteamVR.</p>
         </div>
       </div>
       <div class="footer__links">

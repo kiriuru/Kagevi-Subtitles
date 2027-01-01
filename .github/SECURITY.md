@@ -8,7 +8,7 @@ in place - please upgrade to the newest release when a fix ships.
 
 | Version | Supported |
 | ------- | ------------------ |
-| Latest release (`0.6.x` and newer on `main`) | :white_check_mark: |
+| Latest release (`0.8.x` and newer on `main`) | :white_check_mark: |
 | Older releases | :x: |
 
 ## Reporting a Vulnerability
@@ -33,11 +33,27 @@ severity, fix timeline, and disclosure with you before publishing details.
 
 ## Scope
 
-Kagevi Subtitles is a local-first Windows desktop app. Default bind is
-`127.0.0.1`. High-priority reports include:
+Kagevi Subtitles is a local-hosted (local-first) Windows desktop app: the
+runtime, HTTP server, data storage and control stay on the user's PC, with
+default bind `127.0.0.1` and no Kagevi cloud backend, account or telemetry
+service. It is not offline-only by default: optional Local ASR (after the
+one-time native TinyASR pack download) and WinRT system TTS voices
+(`tts_provider = winrt`) run without internet; default Browser ASR (Chrome Web
+Speech), most translation providers and gTTS call external HTTP APIs.
+
+High-priority reports include:
 
 - Auth / token handling for the loopback HTTP API
+- Twitch OAuth bridge (`POST /api/twitch/oauth-complete` and alias
+  `/api/tts/twitch/oauth-complete`): public loopback bridge that requires the
+  single-use CSRF `state` from protected `oauth-open` (10-minute TTL,
+  constant-time compare, one in-flight login)
+- Secret storage at rest: config/profile files store opaque
+  `secret-ref:v1:<id>` references; actual API keys, OBS password and Twitch
+  tokens are encrypted with Windows DPAPI (current-user scope) in sibling
+  `secrets.vault` files, and legacy plaintext files migrate on load
 - Path traversal or unsafe file handling under `user-data/` / export paths
+  (diagnostics export excludes vault files and redacts config payloads)
 - Privilege issues in the installer or update pipeline
 - Supply-chain issues in release artifacts
 

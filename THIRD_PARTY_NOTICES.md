@@ -2,115 +2,36 @@
 
 Kagevi Subtitles (the application). Copyright © 2027 Kiriuru. All rights reserved. See [LICENSE](./LICENSE).
 
-This document lists redistributed or lazy-downloaded third-party components that require attribution or have their own license terms. Optional downloads (Local ASR models, ONNX Runtime, CUDA redist, Silero VAD) are fetched into `user-data/modules/local-asr/` when the user installs them in the Local ASR module; the Global Captions module reuses the same installed model folders with its own inference engine.
+This document lists redistributed or lazy-downloaded third-party components that require attribution or have their own license terms. Optional TinyASR language packs are downloaded into `user-data/modules/local-asr/` when the user installs them in the Local ASR module; the Global Captions module reuses the same installed language-pack folders with its own on-demand native inference session.
 
 ---
 
-## NVIDIA Parakeet ASR models (CC-BY-4.0)
+## Telegram TinyASR native language packs (Apache-2.0)
 
-Local ASR and Global Captions use ONNX exports of **Parakeet TDT 0.6B v3**, derived from NVIDIA NeMo Parakeet ASR models (developed with Suno.ai).
+Local ASR and Global Captions use **Telegram TinyASR** native TZF language packs via the vendored pure-Rust `tinyasr` engine (no ONNX Runtime, no CUDA).
 
-- Upstream model family: [NVIDIA Parakeet](https://huggingface.co/nvidia) / [NeMo](https://github.com/NVIDIA/NeMo)
-- Typical Hugging Face ONNX sources used by the module:
-  - [`istupakov/parakeet-tdt-0.6b-v3-onnx`](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx) — int8 / fp32 exports
-  - [`grikdotnet/parakeet-tdt-0.6b-fp16`](https://huggingface.co/grikdotnet/parakeet-tdt-0.6b-fp16) — fp16 export for CUDA
-  - [`Olicorne/parakeet-tdt-0.6b-v3-smoothquant-onnx`](https://huggingface.co/Olicorne/parakeet-tdt-0.6b-v3-smoothquant-onnx) — int8 SmoothQuant export
+- Upstream native runtime: [`dkaraush/tinyasr`](https://github.com/dkaraush/tinyasr), pure-Rust crate **Apache-2.0**, vendored under `third_party/tinyasr` at commit `82df8aaa266baacd80f54f80459028dd24e55b31`
+- Native language packs and helper graphs: [`TelegramMessenger/TinyASR`](https://huggingface.co/TelegramMessenger/TinyASR) - **Apache-2.0** (`models/*.tzf.gz`, `silero_vad.onnx.gz` and optional helper files)
+- **License:** Apache-2.0
 
-**License:** [Creative Commons Attribution 4.0 International (CC-BY-4.0)](https://creativecommons.org/licenses/by/4.0/)
-
-**Required attribution (CC-BY-4.0):**
-
-> Parakeet ASR models © NVIDIA Corporation and contributors (NeMo / Suno.ai).  
-> Licensed under CC-BY-4.0. Model cards: https://huggingface.co/nvidia
-
-By downloading or using these model weights through Kagevi Subtitles, you accept the terms of CC-BY-4.0 for those model artifacts.
-
----
-
-## GigaChat GigaAM ASR models (MIT)
-
-Local ASR and Global Captions support ONNX exports of **GigaChat GigaAM v4** (Russian / English, CTC + RNN-T) and **GigaAM Multilingual v2** RNN-T (up to 21 languages).
-
-- Upstream model family: [salute-developers/GigaAM](https://github.com/salute-developers/GigaAM)
-- Hugging Face ONNX sources:
-  - [`istupakov/gigaam-v4-onnx`](https://huggingface.co/istupakov/gigaam-v4-onnx)
-  - [`istupakov/gigaam-multilingual-v2-onnx`](https://huggingface.co/istupakov/gigaam-multilingual-v2-onnx)
-- **License:** MIT (model weights and ONNX exports)
-
----
-
-## Telegram TinyASR ASR models (GPL-3.0-or-later)
-
-Local ASR and Global Captions support ONNX exports of **Telegram TinyASR** (compact multilingual Zipformer variants).
-
-- Upstream model family: Telegram TinyASR
-- Hugging Face ONNX source: [`istupakov/tinyasr-onnx`](https://huggingface.co/istupakov/tinyasr-onnx)
-- **License:** GPL-3.0-or-later for the `istupakov/tinyasr-onnx` exports used by this module (upstream TelegramMessenger/TinyASR native library and model files are Apache-2.0).
-
-The TinyASR weights are not bundled with Kagevi Subtitles; they are downloaded on demand by the user in the Local ASR module. Review the GPL-3.0-or-later terms for the ONNX exports before redistributing the weights.
-
----
-
-## Microsoft ONNX Runtime (MIT)
-
-Local ASR inference runs on **ONNX Runtime** DLLs (CPU and optional CUDA Execution Provider), downloaded from official Microsoft releases (currently v1.32.0 win-x64 / win-x64-gpu_cuda13).
-
-- Project: https://github.com/microsoft/onnxruntime  
-- **License:** MIT © Microsoft Corporation
-
----
-
-## NVIDIA CUDA redistributable libraries (optional)
-
-When the user installs the Local ASR GPU path, CUDA redistributable libraries may be downloaded for the ONNX Runtime CUDA Execution Provider.
-
-- Governed by NVIDIA CUDA Toolkit / redistributable license terms:  
-  https://docs.nvidia.com/cuda/eula/index.html
+The TinyASR weights are not bundled with Kagevi Subtitles; they are downloaded on demand by the user in the Local ASR module. Review the applicable license (Apache-2.0) before redistributing the weights.
 
 ---
 
 ## Silero VAD (MIT)
 
-Optional voice-activity detection model (`silero_vad.onnx`, silero-vad v6) for Local ASR.
+Voice-activity detection graph (`silero_vad.onnx.gz`) shipped inside each TinyASR native language pack and parsed by the vendored `tinyasr` crate.
 
-- Project: https://github.com/snakers4/silero-vad  
-- **License:** MIT © 2020–present Silero Team
-
----
-
-## parakeet-rs (MIT OR Apache-2.0)
-
-Rust bindings / inference helper used by the Local ASR module.
-
-- Crate: https://crates.io/crates/parakeet-rs  
-- Repository: https://github.com/altunenes/parakeet-rs  
-- **License:** MIT OR Apache-2.0
-
----
-
-## ort (MIT OR Apache-2.0)
-
-Rust ONNX Runtime bindings (`ort` crate) used with `parakeet-rs`.
-
-- Repository: https://github.com/pykeio/ort  
-- **License:** MIT OR Apache-2.0
-
----
-
-## WebRTC VAD (`webrtc-vad`) (MIT)
-
-Energy-based VAD used as the default Local ASR VAD backend (when Silero is not selected).
-
-- Crate: https://crates.io/crates/webrtc-vad  
-- **License:** MIT
+- Project: https://github.com/snakers4/silero-vad
+- **License:** MIT © 2020-present Silero Team
 
 ---
 
 ## Sonic / libsonic (Apache-2.0)
 
-Pitch-preserving tempo for TTS playback (`crates/voicesub-audio/sonic/`, based on Bill Cox’s Sonic library).
+Pitch-preserving tempo for TTS playback (`crates/voicesub-audio/sonic/`, based on Bill Cox's Sonic library).
 
-- Upstream: https://github.com/waywardgeek/sonic  
+- Upstream: https://github.com/waywardgeek/sonic
 - **License:** Apache License 2.0
 
 ---
@@ -119,8 +40,8 @@ Pitch-preserving tempo for TTS playback (`crates/voicesub-audio/sonic/`, based o
 
 OSC encode/decode for the VRChat Chatbox module (`voicesub-vrchat`).
 
-- Crate: https://crates.io/crates/rosc  
-- Repository: https://github.com/klingt/rosc  
+- Crate: https://crates.io/crates/rosc
+- Repository: https://github.com/klingt/rosc
 - **License:** MIT
 
 ---
@@ -137,7 +58,7 @@ These are linked or bundled as part of the desktop app; full crate/npm notices a
 | Google Chrome | System dependency for Web Speech worker only (not redistributed) | Google Chrome Terms of Service |
 | Microsoft Edge WebView2 | Runtime for the Tauri UI | Microsoft software license terms |
 
-Translation providers (DeepL, Google, Azure, Baidu, Youdao, Tencent, Caiyun, LibreTranslate, OpenAI-compatible endpoints, experimental web translators, etc.) are remote services. Their use is subject to each provider’s terms and any API keys you configure locally; Kagevi Subtitles does not redistribute those services.
+Translation providers (DeepL, Google, Azure, Baidu, Youdao, Tencent, Caiyun, LibreTranslate, OpenAI-compatible endpoints, experimental web translators, etc.) are remote services. Their use is subject to each provider's terms and any API keys you configure locally; Kagevi Subtitles does not redistribute those services.
 
 ---
 
@@ -145,6 +66,6 @@ Translation providers (DeepL, Google, Azure, Baidu, Youdao, Tencent, Caiyun, Lib
 
 - This file in the GitHub repository (and release sources)
 - About / Credits dialog → third-party summary + link
-- Presentation site → Licenses section
+- Presentation site -> Licenses section
 
 For the Kagevi Subtitles license, see [LICENSE](./LICENSE).

@@ -81,7 +81,7 @@
 
 <h2>About</h2>
 <p>Kagevi Subtitles turns your microphone speech into <strong>live subtitles</strong> for OBS — with optional translation, styling, TTS, and Twitch chat reading.</p>
-<p>Everything runs on <strong>your PC</strong>. There is no account and no Kagevi cloud. The app listens on <code>http://127.0.0.1:8765</code> by default (this machine only).</p>
+<p>Everything runs on <strong>your PC</strong>. There is no account and no Kagevi cloud. The app listens on <code>http://127.0.0.1:8765</code> by default (this machine only). Kagevi is <strong>local-hosted (local-first)</strong> — runtime, HTTP server, storage and control stay on your machine — but not offline-only by default: only <strong>Local ASR</strong> (after its language pack is downloaded) and WinRT system TTS (<code>tts_provider = winrt</code>) are truly offline-capable; see <a href="#privacy-and-local-first">Privacy and local-first</a>.</p>
 <table>
 <thead>
 <tr>
@@ -95,7 +95,7 @@
 </tr>
 <tr>
 <td>Offline recognition, no Chrome worker</td>
-<td><strong>Local ASR</strong> (Parakeet / GigaAM / TinyASR via ONNX)</td>
+<td><strong>Local ASR</strong> (native TinyASR language packs)</td>
 </tr>
 <tr>
 <td>Speech from system output / app / input device</td>
@@ -126,7 +126,7 @@
 <td><strong>SteamVR HUD</strong> module (wearer only)</td>
 </tr>
 </tbody></table>
-<p>Current version line: <strong><code>0.8.0</code></strong> (first Kagevi release was <code>0.5.0</code>). In this line: remembered window geometry for the dashboard, Chrome worker, and module windows, plus <strong>VRChat Chatbox OSC</strong> (long phrases split across packets), <strong>SteamVR HUD</strong>, Twitch <strong>Channel Points</strong> alerts, subtitle scroll speed, factory reset, full-snapshot profiles, and a Live status bar on every tab. Version 0.8.0 adds the <strong>Global Captions</strong> module, <strong>GigaAM / TinyASR</strong> Local ASR models, Local ASR language selection, and ONNX Runtime 1.32. Details: <a href="changelog.html">Changelog</a>.</p>
+<p>Current version: <strong><code>0.8.0</code></strong>. Highlights: remembered window geometry for the dashboard, Chrome worker, and module windows; <strong>VRChat Chatbox OSC</strong> (long phrases split across packets); <strong>SteamVR HUD</strong>; Twitch <strong>Channel Points</strong> alerts; subtitle scroll speed; factory reset; full-snapshot profiles; a Live status bar on every tab; the <strong>Global Captions</strong> module; the memory-optimization lifecycle (idle working-set reclamation, shared WebView2 profile for module windows); and Local ASR with <strong>native TinyASR</strong> language packs (pure Rust), a language-first pack picker, and on-demand model loading. Details: <a href="changelog.html">Changelog</a>.</p>
 <p>The app is free to use. Copyright © 2027 Kiriuru. All rights reserved. See the <strong><a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/LICENSE">Kagevi Subtitles License</a></strong> for terms of use.</p>
 <blockquote class="doc-callout--important"><p><strong>IMPORTANT</strong>
 In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updating the app, <strong>reload</strong> that Browser Source if the overlay looks stuck or blank.</p>
@@ -157,7 +157,7 @@ In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updatin
 </tr>
 <tr>
 <td>Internet</td>
-<td>Optional for cloud translation; also needed the first time Local ASR downloads models / runtimes</td>
+<td>Optional for cloud translation; also needed the first time Local ASR downloads a TinyASR language pack</td>
 </tr>
 </tbody></table>
 <p>No Python or Node.js is required to run the installed app.</p>
@@ -240,7 +240,7 @@ In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updatin
 </li>
 <li>On the <strong>Live</strong> tab, pick recognition:<ul>
 <li><strong>Web Speech</strong> (default) — Chrome will open when you Start.</li>
-<li><strong>Local ASR</strong> — only appears after setup is finished (see <a href="#local-asr">Local ASR</a>).</li>
+<li><strong>Local ASR</strong> - appears once the selected TinyASR language pack is installed (see <a href="#local-asr">Local ASR</a>).</li>
 </ul>
 </li>
 <li>Optional: open <strong>Translation</strong>, turn translation on, enable at least one line, pick a provider (three work with <strong>no API key</strong> — see below).</li>
@@ -249,7 +249,7 @@ In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updatin
 <li>Speak — check the Live preview, then check OBS.</li>
 <li>Optional <strong>VRChat</strong>: <a href="#vrchat-module">VRChat module</a> — OSC on → <strong>Enable output</strong> → <strong>Start</strong> on Live.</li>
 <li>Optional <strong>PCVR</strong>: <a href="#steamvr-hud-module">SteamVR HUD</a> — <strong>Start SteamVR</strong> on the module hero card → <strong>Enable subtitle overlay</strong> and/or <strong>Enable chat overlay</strong> → <strong>Start</strong> on Live (captions). Quest standalone cannot show this overlay.</li>
-<li>Optional <strong>Global Captions</strong>: <a href="#system-audio-module">Global Captions</a> — finish Local ASR setup, open <strong>Modules → Global Captions</strong>, pick source/model/language, then <strong>Start</strong> in the module; close the window if you like.</li>
+<li>Optional <strong>Global Captions</strong>: <a href="#system-audio-module">Global Captions</a> — install/select a TinyASR pack in Local ASR, open <strong>Modules → Global Captions</strong>, pick source/pack/language, then <strong>Start</strong> in the module; close the window if you like.</li>
 </ol>
 <h3>Start and Stop (plain English)</h3>
 <table>
@@ -295,7 +295,7 @@ In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updatin
 <tbody><tr>
 <td>Engine</td>
 <td>Google Chrome Web Speech</td>
-<td>Parakeet / GigaAM / TinyASR on your PC (ONNX)</td>
+<td>Native TinyASR language packs on your PC (pure Rust)</td>
 </tr>
 <tr>
 <td>Chrome window</td>
@@ -315,7 +315,7 @@ In OBS, use exactly: <code>http://127.0.0.1:8765/overlay</code><br>After updatin
 <tr>
 <td>Setup</td>
 <td>Mic permission in Chrome</td>
-<td>Modules → Local ASR wizard until <strong>ready</strong></td>
+<td>Modules → Local ASR: pick/download a language pack</td>
 </tr>
 </tbody></table>
 <blockquote class="doc-callout--tip"><p><strong>TIP</strong>
@@ -332,7 +332,7 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <ul>
 <li><input disabled="" type="checkbox"> Pressed <strong>Start</strong> on Live?</li>
 <li><input disabled="" type="checkbox"> <strong>Web Speech:</strong> Is the Chrome <code>/google-asr</code> window open? Mic allowed <strong>in Chrome</strong>? Prefer not minimizing it for long periods (it can sit behind other apps).</li>
-<li><input disabled="" type="checkbox"> <strong>Local ASR:</strong> Is Local ASR selected on Live? Did Modules → Local ASR show <strong>ready</strong>? Mic selected there?</li>
+<li><input disabled="" type="checkbox"> <strong>Local ASR:</strong> Is Local ASR selected on Live? Did Modules → Local ASR show <strong>ready</strong> (language pack installed)? Mic selected there?</li>
 <li><input disabled="" type="checkbox"> Open <strong>More → Tools &amp; Data</strong> and check runtime / recognition status.</li>
 </ul>
 <h3>I see source text, but no translation</h3>
@@ -355,14 +355,14 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <h3>Text is cut off at the edge of the OBS source</h3>
 <p>Reload the Browser Source after updating. With <strong>Subtitle scrolling</strong> (Subtitles tab, on by default) the overlay keeps the designed font size; each line (source and translations) slowly scrolls inside its own slot. <strong>Scroll speed</strong> (default 48 px/s, range 12–120) is on the same tab. Uncheck scrolling to clip at the edges.</p>
 <h3>Local ASR mode missing on Live</h3>
-<p>Finish <strong>Modules → Local ASR</strong> until the module reports ready (deps + model + warm load). CPU is enough; CUDA is optional.</p>
+<p>Install/select a TinyASR language pack in <strong>Modules → Local ASR</strong> until the module reports ready (selected pack downloaded). The selected pack loads on demand when you press <strong>Start</strong>.</p>
 <h3>Global Captions shows no text / HUD not visible</h3>
 <ul>
-<li><input disabled="" type="checkbox"> <strong>Local ASR</strong> is <strong>ready</strong> with a model installed (runtime + model). Open the <strong>Local ASR</strong> card in <strong>Modules</strong> if it is not.</li>
+<li><input disabled="" type="checkbox"> <strong>Local ASR</strong> is <strong>ready</strong> with a TinyASR language pack installed. Open the <strong>Local ASR</strong> card in <strong>Modules</strong> if it is not.</li>
 <li><input disabled="" type="checkbox"> In <strong>Modules → Global Captions</strong>, a source is selected and <strong>Probe</strong> returns a level above silence.</li>
 <li><input disabled="" type="checkbox"> Press <strong>Start</strong> in the Global Captions window (it does not need Live <strong>Start</strong>, but it does need its own Start).</li>
 <li><input disabled="" type="checkbox"> Open the HUD from the window header; on the <strong>HUD</strong> tab check <strong>Visible</strong> and <strong>Always on top</strong>, and turn off <strong>Click-through</strong> if you need to drag/use the gear. The HUD shows an empty placeholder until the first phrase — if you see that placeholder, the window is open.</li>
-<li><input disabled="" type="checkbox"> Check the selected model/language and that <strong>Local ASR</strong> can recognize your source language (TinyASR needs an explicit supported language; GigaAM Multilingual can auto-detect).</li>
+<li><input disabled="" type="checkbox"> Check the selected pack/language and that the TinyASR pack supports your source language (the module quick picker selects a matching pack automatically).</li>
 <li><input disabled="" type="checkbox"> If the selected app/output disappeared, enable <strong>Fallback to default output</strong> or pick another source; capture retries every 2 seconds and logs <strong>Source lost</strong> until it recovers.</li>
 </ul>
 <h3>VRChat Chatbox empty / not updating</h3>
@@ -391,7 +391,7 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <p>If you quit SteamVR yourself (desktop or headset), start it again from the module. The HUD <strong>never</strong> auto-launches SteamVR.</p>
 <p>Laptop / two GPUs: leave SteamVR on the GPU that drives the headset. The HUD follows SteamVR’s adapter.</p>
 <h3>Squares instead of commas / letters in the SteamVR HUD</h3>
-<p>The HUD draws its own pixels (it is not a browser). Empty boxes used to appear for Japanese <code>、。</code>, Polish / Turkish / Vietnamese letters, and digits next to Thai. Current builds use full Noto Sans plus CJK / Arabic / Hindi / Thai faces, and fall back to Segoe UI on Windows.</p>
+<p>The HUD draws its own pixels (it is not a browser) and uses full Noto Sans plus CJK / Arabic / Hindi / Thai faces, falling back to Segoe UI on Windows.</p>
 <ul>
 <li>Update to the latest <code>0.8.0</code> (or newer) build.</li>
 <li><strong>Send test</strong> with a line that includes those characters.</li>
@@ -404,7 +404,7 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <li>Advanced: <code>VOICESUB_TRACE_BROWSER=1</code> writes <code>logs/browser-trace.jsonl</code> (for bug reports).</li>
 </ul>
 <h3>Text stuck on screen after Stop / expiry</h3>
-<p>Update to the latest build and <strong>refresh</strong> the OBS Browser Source. The overlay must clear empty frames; an old build can leave a ghost line.</p>
+<p>If a ghost line remains after Stop or TTL expiry, <strong>refresh</strong> the OBS Browser Source.</p>
 <p align="right"><a href="#doc-main">↑ Top</a></p>
 
 <hr>
@@ -563,7 +563,6 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <p><strong>Settings → Advanced Web Speech settings</strong> — forced finals, reconnect delays, session length, and related knobs. Each field has an <strong><code>!</code> help</strong> tip.</p>
 <p>After big changes: <strong>Save → Stop → Start</strong>, and reopen the worker if it was already open.</p>
 <p>Idle “force final” timing is edited in the <strong>worker window</strong> itself (<code>force_finalization_timeout_ms</code>), not only in Advanced settings.</p>
-<p>Some older config names (<code>pause_to_finalize_ms</code>, <code>hard_max_phrase_ms</code>, …) are ignored at runtime — leave them alone.</p>
 </details>
 
 <details>
@@ -580,62 +579,27 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 
 <hr>
 <h2>Local ASR</h2>
-<p>Offline speech recognition on your machine (Parakeet, GigaAM and TinyASR on ONNX Runtime). No Chrome worker while Live uses this mode.</p>
-<p align="center">
-  <img loading="lazy" src="images/kagevi_modules_main.png" alt="Modules" width="400">
-  &nbsp;
-  <img loading="lazy" src="images/kagevi_localASR_1.png" alt="Local ASR module" width="400"><br>
-  <em><strong>Modules</strong> / <strong>Local ASR</strong> — open the module and finish setup</em>
-</p>
-
-<p align="center">
-  <img loading="lazy" src="images/kagevi_localASR_setup.png" alt="Local ASR setup" width="720"><br>
-  <em><strong>Setup</strong> — download ORT / optional CUDA pieces and a Parakeet / GigaAM / TinyASR model</em>
-</p>
-
-<p align="center">
-  <img loading="lazy" src="images/kagevi_localASR_2.png" alt="Local ASR test bench" width="720"><br>
-  <em><strong>Local ASR</strong> — realtime options, inference, and mic test bench</em>
-</p>
-
-<h3>Setup once</h3>
+<p>Offline speech recognition on your machine with <strong>native TinyASR language packs</strong> (pure Rust). No Chrome worker while Live uses this mode. The persisted ASR mode id is <code>native_tinyasr</code>; legacy <code>local_parakeet</code> configs, profiles, and imports migrate automatically on load.</p>
+<h3>Choose a language and pack</h3>
 <ol>
 <li>Open <strong>Modules → Local ASR</strong> (separate window).</li>
-<li>Follow the checklist: check/download runtime (ONNX Runtime 1.32; outdated DLLs show an update warning) → choose a model family and download an installed model → warm-load → pick a mic → run a short test until you see final text.</li>
-<li>When the module is <strong>ready</strong>, close the window if you like — settings stay in <code>user-data/modules/local-asr/</code>.</li>
+<li>Use the <strong>Quick language picker</strong>: pick the language you speak. If its TinyASR pack is installed it starts instantly; if not, the module shows the pack size and downloads it on click, then applies the exact language.</li>
+<li>The active-pack card shows the selected pack and its languages; use the <strong>installed packs</strong> list for quick switching, and the collapsible <strong>all language packs</strong> list for direct download/select/delete of any of the 38 packs. Search filters both languages and packs.</li>
 <li>On <strong>Live</strong>, choose <strong>Local ASR</strong>, then <strong>Start</strong>.</li>
 </ol>
-<p>CPU is enough for Live. CUDA is optional (faster on supported NVIDIA GPUs after extra downloads). For CUDA pick <strong>fp16</strong> or <strong>fp32</strong> models — <strong>int4</strong> / <strong>int8</strong> decode stays on CPU.</p>
-<h3>Models</h3>
-<table>
-<thead>
-<tr>
-<th>Family</th>
-<th>Languages</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>Parakeet TDT</strong></td>
-<td>European languages (auto-detect; no language picker)</td>
-<td>Original Local ASR model, int8 / fp16 / fp32 / int8 SmoothQuant</td>
-</tr>
-<tr>
-<td><strong>GigaAM v4 / Multilingual</strong></td>
-<td>Russian + English (v4); Multilingual v2 RNN-T up to 21 languages</td>
-<td>Higher accuracy, larger download; E2E heads add punctuation/caps. v4: RNN-T is more accurate/slower, CTC is fastest/single graph; int8 is compact/CPU-friendly, fp16 gets full CUDA acceleration. Multilingual v2 fp16 (~1.49 GB) is the CUDA variant</td>
-</tr>
-<tr>
-<td><strong>TinyASR</strong></td>
-<td>en/ru/uk, en/es/it/pt, fr/de</td>
-<td>Compact (from ~47 MB int4), fast; good choice for a second model in Global Captions</td>
-</tr>
-</tbody></table>
-<p>Recognition <strong>language</strong> is chosen from the dropdown built from the selected model (some models auto-detect and hide the picker). The chosen/effective language is passed on to translation and TTS. Changing language, model or realtime/VAD options needs <strong>Stop → Start</strong> on Live / module restart.</p>
-<p>GigaAM and TinyASR always decode partials from a bounded rolling window and Final from the full segment; full-context partial rechecks are not used (legacy <code>recheck_interval_ms</code> / <code>left_context_ms</code> are compatibility fields only). Consecutive short VAD segments are soft-committed into one growing phrase until a quiet gap (~1.8 s) or 450 characters, so subtitles do not reset at every VAD boundary. Two models can run at once: Live Local ASR and Global Captions each have their own engine, model session and translation pipeline.</p>
-<p>On a clean install, warm-load can run in the <strong>same session</strong> right after ORT/CUDA finish downloading (no app restart required for the usual first-setup path).</p>
-<h3>After changing VAD / realtime options</h3>
-<p><strong>Stop → Start</strong> on Live so the new mic/pipeline settings apply.</p>
+<p>The selected pack is downloaded once and loaded on demand when you press <strong>Start</strong>, then released when capture stops. The pack is stored under <code>user-data/modules/local-asr/models/tinyasr/&lt;variant&gt;/</code>.</p>
+<h3>Languages and packs</h3>
+<ul>
+<li>All <strong>38 native packs</strong> cover <strong>94 language/script tags</strong> (en/ru/uk, en/es/it/pt, fr/de, zh, ja, ko, ar, …, en/fa); each pack contains <code>model.tzf.gz</code> and <code>silero_vad.onnx.gz</code>.</li>
+<li>Packs keep script/dialect tags such as <code>zh-Hans</code> / <code>zh-Hant</code>, <code>sr-Latn</code>, <code>uz-Cyrl</code>, <code>ja-Hira</code>, <code>no-Bokmal</code>, <code>ar-EG</code>; when a language belongs to several packs, an installed pack is preferred.</li>
+<li>Recognition language is chosen from the selected pack language list or automatically by the quick picker; the selected/effective language is passed on to translation and TTS. Changing language or pack while Live is running needs <strong>Stop → Start</strong>.</li>
+</ul>
+<h3>Native streaming and presets</h3>
+<ul>
+<li>Live recognition runs upstream <code>tinyasr::Session</code>: streaming pass + full-context re-decodes, built-in Silero VAD, end-of-turn detection and word-stability filtering (early guesses suppressed). Consecutive phrases are soft-committed into one growing subtitle block until a quiet gap (~1.8 s); there is no forced character cap (the optional 450-character cap remains on the Web Speech browser worker path only, behind word alignment).</li>
+<li>Presets: <strong>Low latency</strong> = beam 1 + low-CPU mode; <strong>Balanced</strong> = beam 2 full-context (recommended); <strong>Quality</strong> = beam 4 full-context with 80 ms partial coalescing. Input gain and the leading-noise-word filter (<code>Yeah</code> / <code>Yes</code> / <code>Oh</code>…) are also configurable; the model handles VAD/EOU/preprocessing itself.</li>
+<li>Two modules can run at once: Live Local ASR and Global Captions each have their own on-demand session, pack selection/language and translation pipeline.</li>
+</ul>
 <h3>What you get</h3>
 <p>Same subtitle, translation, style, and OBS path as Web Speech — only the speech engine changes.</p>
 <p align="right"><a href="#doc-main">↑ Top</a></p>
@@ -651,20 +615,20 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <h3>What it does</h3>
 <ul>
 <li><strong>Sources:</strong> default output device, a specific output device, an application/process tree (e.g. a game or browser), or an input device. Source list shows devices and running apps (executable paths, foreground apps first); <strong>Probe</strong> reports the real mix format and level.</li>
-<li><strong>Own Local ASR engine:</strong> runs its own copy of the recognition pipeline, so it can use a second model at the same time as Live Local ASR (for example GigaAM/TinyASR here and Parakeet on Live). Recognition model and language dropdowns list <strong>installed</strong> models/languages plus <strong>Inherit Local ASR</strong>; there is no separate installed-model management list here — manage downloads in <strong>Modules → Local ASR</strong>.</li>
+<li><strong>Own Local ASR engine:</strong> runs its own on-demand native TinyASR session, so it can use a second pack at the same time as Live Local ASR. Recognition pack and language dropdowns list <strong>installed</strong> packs/languages plus <strong>Inherit Local ASR</strong>; downloads/deletes are managed in <strong>Modules → Local ASR</strong>.</li>
 <li><strong>Optional translation:</strong> up to <strong>2</strong> module lines, each with enable/target language/provider; provider API keys, endpoints, rate limits, concurrency and timeouts come from the main <strong>Translation</strong> tab. An empty line list inherits the first two enabled main translation lines. <strong>Realtime</strong> translation for partial phrases is the module&#39;s own toggle and uses the same live-partial timings as the main pipeline; its engine, cache and provider pacing are independent, so Global Captions and Live can recognize and translate in parallel.</li>
-<li><strong>Floating HUD:</strong> frameless transparent always-on-top window that shows <strong>only text</strong> (source, translation, or both per HUD text mode) — no source/phase/language badges or tags. It stays visible as a small empty placeholder before the first phrase, auto-resizes to content, clears by TTL, highlights failed translation lines, can be dragged, has a gear for quick settings, and supports click-through, always-on-top, width, max lines, font scale, opacity and core subtitle style presets. Position is clamped to the primary monitor on open.</li>
-<li><strong>No text formatting:</strong> Global Captions passes recognized text through as-is; consecutive short VAD segments use the same phrase soft-commit glue as Local ASR (one growing phrase until a quiet gap or 450 characters), and there is no punctuation/phrase-splitting option.</li>
-<li><strong>No Diagnostics tab:</strong> module settings have four tabs — <strong>Source</strong>, <strong>Recognition</strong>, <strong>Translation</strong>, <strong>HUD</strong>. Diagnostics are in the main app&#39;s Tools &amp; Data / diagnostics ZIP (<code>runtime_status.json</code> includes <code>system_audio</code>).</li>
+<li><strong>Floating HUD:</strong> frameless transparent always-on-top window that shows <strong>only text</strong> (source, translation, or both per HUD text mode) - no source/phase/language badges or tags. It stays visible as a small empty placeholder before the first phrase, auto-resizes to content, clears by TTL, highlights failed translation lines, can be dragged, has a gear for quick settings, and supports click-through, always-on-top, width, max lines, subtitle trim (display-only character limit, default 450; keeps trailing whole words, preferring sentence/clause boundaries; <code>0</code> = unlimited; recognition and translation use the full text), font scale, opacity and core subtitle style presets. Position is clamped to the primary monitor on open.</li>
+<li><strong>Text handling:</strong> Global Captions passes recognized text through as-is; consecutive short segments use the same phrase soft-commit glue as Local ASR (one growing phrase until a quiet gap, with no forced character cap and no sentence-punctuation early split). <code>hud.max_chars</code> only trims the HUD display tail (default 450 characters) and does not affect recognition or translation input.</li>
+<li><strong>Settings tabs:</strong> module settings have four tabs — <strong>Source</strong>, <strong>Recognition</strong>, <strong>Translation</strong>, <strong>HUD</strong>. Diagnostics are in the main app&#39;s Tools &amp; Data / diagnostics ZIP (<code>runtime_status.json</code> includes <code>system_audio</code>).</li>
 </ul>
 <h3>Setup</h3>
 <ol>
-<li>Open <strong>Modules → Local ASR</strong> and finish setup until the module is <strong>ready</strong> (runtime + at least one installed model). For Global Captions, a lighter model such as <strong>TinyASR</strong> or <strong>GigaAM</strong> is a good fit; downloads are managed in Local ASR.</li>
+<li>Open <strong>Modules → Local ASR</strong> and install/select a <strong>TinyASR language pack</strong> (38 packs, 94 language tags). The selected pack is downloaded on click if missing; downloads are managed in Local ASR.</li>
 <li>Open <strong>Modules → Global Captions → Open</strong>.</li>
 <li><strong>Source</strong> tab: choose output / app / input device, press <strong>Refresh</strong> if the list is stale, then <strong>Probe</strong> to check format and level. Keep <strong>Fallback to default output</strong> on if you want recovery when a selected app/device disappears.</li>
-<li><strong>Recognition</strong> tab: choose an installed model (or <strong>Inherit Local ASR</strong>), recognition language (or inherit), execution provider (inherit / CPU / CUDA), latency preset, VAD strength and max segment. If the module reports that Local ASR is not ready, open <strong>Local ASR</strong> from <strong>Modules</strong>.</li>
-<li><strong>Translation</strong> tab: enable translation, configure up to two lines (or leave empty to inherit the first two enabled main translation lines), optionally enable <strong>Realtime translation</strong>, and choose what the HUD shows (<strong>Translation only</strong>, <strong>Source only</strong>, or <strong>Source and translation</strong>) plus <strong>Finals only</strong> if desired.</li>
-<li><strong>HUD</strong> tab: visibility, always on top, click-through, width, max translation lines, font scale, opacity and style preset. Open/close the HUD from the window header.</li>
+<li><strong>Recognition</strong> tab: choose an installed native pack (or <strong>Inherit Local ASR</strong>), recognition language (or inherit), latency preset and idle timeout. If the module reports that Local ASR is not ready, open <strong>Local ASR</strong> from <strong>Modules</strong> and install a pack.</li>
+<li><strong>Translation</strong> tab: translation enable and realtime translation on the left, <strong>HUD text</strong> and <strong>Finals only</strong> at the top right (aligned with the second translation-line column); configure up to two lines below (or leave empty to inherit the first two enabled main translation lines). <strong>Save settings</strong> lives at the right of the tab row.</li>
+<li><strong>HUD</strong> tab: visibility, always on top, click-through, width, max translation lines, <strong>subtitle trim</strong> (characters, default 450, display-only), font scale, opacity and style preset. Open/close the HUD from the window header.</li>
 <li>Press <strong>Start</strong> in the module window. Recognition starts independently of Live. You can close the settings window — capture, recognition, translation and the HUD keep running while the module is started.</li>
 </ol>
 <h3>Notes and fixes</h3>
@@ -672,8 +636,8 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <li>If an application restarts, its process ID is resolved again on reconnect. If the source is lost or the device disappears, capture retries every 2 seconds; with fallback enabled it switches to the default output.</li>
 <li>The HUD in browsers/dev tools is just a preview; the real window is the Tauri <code>system-audio-hud</code> window.</li>
 <li>Closing the module window or HUD only closes its WebView2; it does not stop recognition. Use <strong>Stop</strong> in the module (or disable the module) to stop it.</li>
-<li>The module never auto-starts on app launch, and there is no auto-start setting — even if it was running when you closed the app, press <strong>Start</strong> after launch. Recognition, capture and model loading start only after you press <strong>Start</strong> (same as the main Live Start).</li>
-<li>If a model or runtime dependency is updated/deleted in Local ASR, the Global Captions engine is unloaded first so old DLLs can be replaced safely.</li>
+<li>The module starts only when you press <strong>Start</strong> in its window (it never auto-starts on app launch). Recognition, capture and model loading begin after you press <strong>Start</strong> (same as the main Live Start).</li>
+<li>If a TinyASR pack or language selection is changed/deleted in Local ASR, the Global Captions session is released and reloads the new selection on the next Start.</li>
 </ul>
 <p align="right"><a href="#doc-main">↑ Top</a></p>
 
@@ -721,7 +685,7 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <td>Keyless Bing web session (<code>ttranslatev3</code>)</td>
 </tr>
 </tbody></table>
-<p>There are <strong>17</strong> providers total (Google API, DeepL, Azure, LibreTranslate, OpenAI-compatible, China providers, and more). Keys stay only in your local <code>config.toml</code>. Older configs that still name <code>microsoft_edge</code> or <code>public_libretranslate_mirror</code> migrate to <strong>Bing Translator</strong> on load/save.</p>
+<p>There are <strong>17</strong> providers total (Google API, DeepL, Azure, LibreTranslate, OpenAI-compatible, China providers, and more). Keys stay on your PC: <code>config.toml</code> stores only opaque <code>secret-ref:v1:&lt;id&gt;</code> references, while the actual values are encrypted with Windows DPAPI in the sibling <code>user-data/secrets.vault</code> (legacy plaintext configs migrate on load).</p>
 <h3>Cache</h3>
 <p>Memory and optional disk cache (<code>user-data/translation-cache/</code>) avoid repeating the same request. If you change LLM prompts a lot, clear or expect old cached answers until the text changes.</p>
 <h3>Optional realtime translation</h3>
@@ -936,7 +900,7 @@ While you start a new sentence, the previous finished translation can stay until
   <em><strong>VRChat</strong> — content template, mute/AFK pause, and Chatbox limits</em>
 </p>
 
-<p>Optional <strong>social</strong> output: pipeline text goes to the VRChat <strong>Chatbox</strong> over OSC. Other players in the instance see it. This is <strong>not</strong> a headset HUD and <strong>not</strong> KAT — for wearer-only captions in SteamVR use the <a href="#steamvr-hud-module">SteamVR HUD</a>.</p>
+<p>Optional <strong>social</strong> output: pipeline text goes to the VRChat <strong>Chatbox</strong> over OSC. Other players in the instance see it. For wearer-only captions in SteamVR use the <a href="#steamvr-hud-module">SteamVR HUD</a>.</p>
 <p>Open from <strong>Modules → VRChat</strong>. Theme, locale, and UI font follow the dashboard. Settings live in <code>user-data/modules/vrchat/config.toml</code> (created on first open). Profiles and <strong>Reset to factory defaults</strong> include this file.</p>
 <h3>VRChat requirements</h3>
 <ul>
@@ -1196,8 +1160,7 @@ While you start a new sentence, the previous finished translation can stay until
 </tbody></table>
 <p><strong>Font size 0</strong> = auto-fit to canvas height and line count. Try <strong>36–48</strong> if text looks small in VR; a taller preset helps more lines.</p>
 <h3>Languages and text</h3>
-<p>The HUD rasters itself (fontdue + shaping). It is not a web page, so missing glyphs used to show as empty squares.</p>
-<p>Current builds cover the translation / ASR languages:</p>
+<p>The HUD rasters itself (fontdue + shaping). It is not a web page; its shipped font stack covers the translation / ASR languages:</p>
 <ul>
 <li>Japanese / Chinese punctuation (<code>、。「」</code> and fullwidth <code>，！？</code>)</li>
 <li>Korean Hangul</li>
@@ -1289,7 +1252,7 @@ While you start a new sentence, the previous finished translation can stay until
 <details>
 <summary><strong>Deep diagnostics (advanced)</strong></summary>
 
-<p>Turn on full logging in Settings / config (<code>logging.full_enabled</code>) or set <code>VOICESUB_DEEP_DIAGNOSTICS=1</code>. Extra JSONL traces can be enabled with <code>VOICESUB_TRACE_*</code> variables. Detailed Tools metrics / Local ASR decode counters need <code>logging.runtime_metrics_enabled</code> (off by default). The extended Browser ASR finalization counters in the worker status payload and <code>BrowserAsrDiagnostics</code> are emitted only while <strong>full diagnostic logging</strong> or <strong>detailed runtime metrics</strong> is enabled; with both off they are omitted. ONNX Runtime internal INFO chatter is suppressed to warnings/errors even in deep mode. Changes apply after Save without restarting the app.</p>
+<p>Turn on full logging in Settings / config (<code>logging.full_enabled</code>) or set <code>VOICESUB_DEEP_DIAGNOSTICS=1</code>. Extra JSONL traces can be enabled with <code>VOICESUB_TRACE_*</code> variables. Detailed Tools metrics / Local ASR decode counters need <code>logging.runtime_metrics_enabled</code> (off by default). The extended Browser ASR finalization counters in the worker status payload and <code>BrowserAsrDiagnostics</code> are emitted only while <strong>full diagnostic logging</strong> or <strong>detailed runtime metrics</strong> is enabled; with both off they are omitted. Changes apply after Save without restarting the app.</p>
 </details>
 
 <p align="right"><a href="#doc-main">↑ Top</a></p>
@@ -1313,7 +1276,7 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Layout</h3>
 <p><strong>Standard</strong> desktop window vs <strong>compact</strong> second-monitor layout.</p>
 <h3>Reset to factory defaults</h3>
-<p><strong>Settings → Reset to factory defaults</strong> applies the <code>default</code> profile plus TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD module configs, then saves immediately. Open module windows pick up theme and settings without a Save + reopen. Downloaded Local ASR models / ORT are <strong>not</strong> deleted.</p>
+<p><strong>Settings → Reset to factory defaults</strong> applies the <code>default</code> profile plus TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD module configs, then saves immediately. Open module windows pick up theme and settings without a Save + reopen. Downloaded TinyASR language packs are <strong>not</strong> deleted.</p>
 <h3>Keyless translation limits</h3>
 <p>Settings shows both layers in one dispatcher block: shared <strong>Maximum parallel jobs</strong> (all providers) plus extra fields for Google Web / Free Web / Bing (optional per-name cap + 750/750/500 ms interval). The interval reduces HTTP 429 at Start; empty concurrent does not add a cap beyond the global job limit.</p>
 <h3>Fonts / other</h3>
@@ -1337,12 +1300,22 @@ While you start a new sentence, the previous finished translation can stay until
 
 <hr>
 <h2>Privacy and local-first</h2>
+<p>Kagevi is <strong>local-hosted (local-first)</strong>: the app runtime, HTTP server, data storage and control stay on your PC, with default bind <code>127.0.0.1:8765</code> and no Kagevi cloud backend, account, or telemetry service. Being local-hosted is <strong>not</strong> the same as being offline-capable for every core function:</p>
 <ul>
-<li>By default the app listens only on <strong>localhost</strong> (<code>127.0.0.1</code>). Other devices on your LAN cannot reach it.</li>
-<li>LAN bind (<code>VOICESUB_ALLOW_LAN=1</code>) is for advanced setups — WebSockets then have <strong>no login</strong>, so use only on trusted networks.</li>
-<li>Translation API keys and Twitch tokens stay on your disk.</li>
-<li>Diagnostics ZIP <strong>redacts</strong> secrets before export.</li>
-<li>The Chrome worker uses an isolated profile (not your everyday Chrome sync).</li>
+<li><p><strong>Offline-capable:</strong> optional <strong>Local ASR</strong> (native TinyASR language packs, after the one-time pack download) and WinRT system TTS voices (<code>tts_provider = winrt</code>).</p>
+</li>
+<li><p><strong>Uses external HTTP APIs when enabled:</strong> default <strong>Browser ASR</strong> uses Chrome Web Speech (typically network-backed), most translation providers, and gTTS. Local OpenAI-compatible endpoints (Ollama / LM Studio) are fully local only if you run them yourself.</p>
+</li>
+<li><p>By default the app listens only on <strong>localhost</strong> (<code>127.0.0.1</code>). Other devices on your LAN cannot reach it.</p>
+</li>
+<li><p>LAN bind (<code>VOICESUB_ALLOW_LAN=1</code>) is for advanced setups - WebSockets then have <strong>no login</strong>, so use only on trusted networks.</p>
+</li>
+<li><p>Translation API keys, OBS password, and Twitch OAuth tokens stay on your disk: config/profile files store only <code>secret-ref:v1:&lt;id&gt;</code> references; actual values are encrypted with Windows DPAPI (current-user scope) in sibling <code>secrets.vault</code> files (<code>user-data/secrets.vault</code>, <code>user-data/profiles/secrets.vault</code>, <code>user-data/modules/twitch/secrets.vault</code>). Legacy plaintext secrets migrate on load.</p>
+</li>
+<li><p>Diagnostics ZIP <strong>redacts</strong> secrets before export and excludes the <code>secrets.vault</code> files.</p>
+</li>
+<li><p>The Chrome worker uses an isolated profile (not your everyday Chrome sync).</p>
+</li>
 </ul>
 <p align="right"><a href="#doc-main">↑ Top</a></p>
 
@@ -1381,7 +1354,15 @@ While you start a new sentence, the previous finished translation can stay until
 </tr>
 <tr>
 <td><strong>Local ASR</strong></td>
-<td>Offline Parakeet / GigaAM / TinyASR recognition module</td>
+<td>Offline-capable native TinyASR language-pack recognition module (mode id <code>native_tinyasr</code>)</td>
+</tr>
+<tr>
+<td><strong>Local-hosted (local-first)</strong></td>
+<td>Runtime, HTTP server, storage and control stay on your PC; default bind <code>127.0.0.1</code>; no Kagevi cloud backend, account, or telemetry</td>
+</tr>
+<tr>
+<td><strong>Offline-capable</strong></td>
+<td>Runs without internet: Local ASR (after pack download) and WinRT system TTS; default Browser ASR and most translation providers use network APIs</td>
 </tr>
 <tr>
 <td><strong>Global Captions</strong></td>
@@ -1433,7 +1414,7 @@ While you start a new sentence, the previous finished translation can stay until
 
 <h2>О продукте</h2>
 <p>Kagevi Subtitles превращает речь с микрофона в <strong>живые субтитры</strong> для OBS — с опциональным переводом, стилем, озвучкой и чтением Twitch-чата.</p>
-<p>Всё работает <strong>на вашем ПК</strong>. Аккаунта Kagevi и облачного бэкенда нет. По умолчанию приложение слушает только <code>http://127.0.0.1:8765</code> (этот компьютер).</p>
+<p>Всё работает <strong>на вашем ПК</strong>. Аккаунта Kagevi и облачного бэкенда нет. По умолчанию приложение слушает только <code>http://127.0.0.1:8765</code> (этот компьютер). Kagevi — <strong>local-hosted (local-first)</strong>: рантайм, HTTP-сервер, хранение данных и управление остаются на вашей машине; но это не «только офлайн» по умолчанию: по-настоящему offline-capable являются только <strong>Local ASR</strong> (после загрузки языкового пака) и системный WinRT TTS (<code>tts_provider = winrt</code>); см. <a href="#%D0%BF%D1%80%D0%B8%D0%B2%D0%B0%D1%82%D0%BD%D0%BE%D1%81%D1%82%D1%8C-%D0%B8-local-first">Приватность и local-first</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1447,7 +1428,7 @@ While you start a new sentence, the previous finished translation can stay until
 </tr>
 <tr>
 <td>Офлайн без окна Chrome</td>
-<td><strong>Local ASR</strong> (Parakeet / GigaAM / TinyASR через ONNX)</td>
+<td><strong>Local ASR</strong> (нативные языковые паки TinyASR)</td>
 </tr>
 <tr>
 <td>Речь из системного вывода / приложения / входа</td>
@@ -1478,7 +1459,7 @@ While you start a new sentence, the previous finished translation can stay until
 <td>модуль <strong>SteamVR HUD</strong> (только для носителя)</td>
 </tr>
 </tbody></table>
-<p>Текущая линия: <strong><code>0.8.0</code></strong> (первый релиз Kagevi — <code>0.5.0</code>). В этой линии: запоминание геометрии окон dashboard, Chrome worker и модулей, а также <strong>VRChat Chatbox OSC</strong> (длинные фразы режутся на пакеты), <strong>SteamVR HUD</strong>, алерты Twitch <strong>Channel Points</strong>, скорость прокрутки субтитров, сброс к заводским, полные снимки профилей и статус-бар Эфира на всех вкладках. В версии 0.8.0 добавлены модуль <strong>Global Captions</strong>, модели <strong>GigaAM / TinyASR</strong> для Local ASR, выбор языка Local ASR, ONNX Runtime 1.32. Подробности: <a href="changelog.html">список изменений</a>.</p>
+<p>Текущая версия: <strong><code>0.8.0</code></strong>. Ключевые возможности: запоминание геометрии окон dashboard, Chrome worker и модулей; <strong>VRChat Chatbox OSC</strong> (длинные фразы режутся на пакеты); <strong>SteamVR HUD</strong>; алерты Twitch <strong>Channel Points</strong>; скорость прокрутки субтитров; сброс к заводским; полные снимки профилей; статус-бар Эфира на всех вкладках; модуль <strong>Global Captions</strong>; жизненный цикл оптимизации памяти (освобождение working set в простое, общий WebView2-профиль для окон модулей); Local ASR на <strong>нативных паках TinyASR</strong> (pure Rust) с выбором языка по пакам и загрузкой модели по требованию. Подробности: <a href="changelog.html">список изменений</a>.</p>
 <p>Программой можно пользоваться бесплатно. Copyright © 2027 Kiriuru. Все права защищены. Условия использования — в <strong><a href="https://github.com/kiriuru/Kagevi-Subtitles/blob/main/LICENSE">лицензии Kagevi Subtitles</a></strong>.</p>
 <blockquote class="doc-callout--important"><p><strong>IMPORTANT</strong>
 В OBS нужен именно: <code>http://127.0.0.1:8765/overlay</code><br>После обновления приложения <strong>перезагрузите</strong> Browser Source, если overlay пустой или «залип».</p>
@@ -1509,7 +1490,7 @@ While you start a new sentence, the previous finished translation can stay until
 </tr>
 <tr>
 <td>Интернет</td>
-<td>Опционально для облачного перевода; также для первой загрузки моделей / runtime Local ASR</td>
+<td>Опционально для облачного перевода; также для первой загрузки языкового пака TinyASR в Local ASR</td>
 </tr>
 </tbody></table>
 <p>Для запуска установленного приложения Python и Node.js не нужны.</p>
@@ -1601,7 +1582,7 @@ While you start a new sentence, the previous finished translation can stay until
 <li>Говорите — смотрите превью на Live, затем OBS.</li>
 <li>По желанию <strong>VRChat</strong>: <a href="#vrchat-%D0%BC%D0%BE%D0%B4%D1%83%D0%BB%D1%8C">VRChat-модуль</a> — OSC вкл. → <strong>Включить вывод</strong> → <strong>Start</strong> на Эфире.</li>
 <li>По желанию <strong>PCVR</strong>: <a href="#steamvr-hud-%D0%BC%D0%BE%D0%B4%D1%83%D0%BB%D1%8C">SteamVR HUD</a> — <strong>Запустить SteamVR</strong> в верхней карточке модуля → <strong>Включить оверлей субтитров</strong> и/или <strong>Включить чат-оверлей</strong> → <strong>Start</strong> на Эфире (субтитры). Quest standalone этот overlay не показывает.</li>
-<li>По желанию <strong>Global Captions</strong>: <a href="#system-audio-module">Global Captions</a> — завершите setup Local ASR, откройте <strong>Модули → Global Captions</strong>, выберите источник/модель/язык и нажмите <strong>Start</strong> в модуле; окно потом можно закрыть.</li>
+<li>По желанию <strong>Global Captions</strong>: <a href="#system-audio-module">Global Captions</a> — установите/выберите пак TinyASR в Local ASR, откройте <strong>Модули → Global Captions</strong>, выберите источник/пак/язык и нажмите <strong>Start</strong> в модуле; окно потом можно закрыть.</li>
 </ol>
 <h3>Start и Stop простым языком</h3>
 <table>
@@ -1647,7 +1628,7 @@ While you start a new sentence, the previous finished translation can stay until
 <tbody><tr>
 <td>Движок</td>
 <td>Google Chrome Web Speech</td>
-<td>Parakeet / GigaAM / TinyASR на вашем ПК (ONNX)</td>
+<td>Нативные языковые паки TinyASR на вашем ПК (pure Rust)</td>
 </tr>
 <tr>
 <td>Окно Chrome</td>
@@ -1667,7 +1648,7 @@ While you start a new sentence, the previous finished translation can stay until
 <tr>
 <td>Настройка</td>
 <td>Разрешение mic в Chrome</td>
-<td>Modules → Local ASR до статуса <strong>ready</strong></td>
+<td>Модули → Local ASR: выбрать/скачать языковой пак</td>
 </tr>
 </tbody></table>
 <blockquote class="doc-callout--tip"><p><strong>TIP</strong>
@@ -1684,7 +1665,7 @@ While you start a new sentence, the previous finished translation can stay until
 <ul>
 <li><input disabled="" type="checkbox"> На Live нажат <strong>Start</strong>?</li>
 <li><input disabled="" type="checkbox"> <strong>Web Speech:</strong> окно Chrome <code>/google-asr</code> открыто? Микрофон разрешён <strong>в Chrome</strong>? Лучше не сворачивать его надолго (может лежать под OBS/игрой).</li>
-<li><input disabled="" type="checkbox"> <strong>Local ASR:</strong> на Live выбран Local ASR? В Modules → Local ASR статус <strong>ready</strong>? Mic выбран там?</li>
+<li><input disabled="" type="checkbox"> <strong>Local ASR:</strong> на Live выбран Local ASR? В Modules → Local ASR статус <strong>ready</strong> (языковой пак установлен)? Mic выбран там?</li>
 <li><input disabled="" type="checkbox"> Откройте <strong>Ещё → Инструменты и данные</strong> и посмотрите статус runtime / распознавания.</li>
 </ul>
 <h3>Исходный текст есть, перевода нет</h3>
@@ -1707,14 +1688,14 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Текст обрезается по краю источника OBS</h3>
 <p>После обновления перезагрузите Browser Source. Галочка <strong>«Прокручивание субтитров»</strong> (вкладка Субтитры, по умолчанию вкл.) оставляет крупный шрифт; каждая линия (исходник и переводы) медленно прокручивается в своём слоте. <strong>Скорость прокрутки</strong> (по умолчанию 48 px/с, диапазон 12–120) — на той же вкладке. Снимите галочку, чтобы обрезать по краям.</p>
 <h3>На Live нет режима Local ASR</h3>
-<p>Доведите <strong>Modules → Local ASR</strong> до ready (зависимости + модель + warm load). CPU достаточно; CUDA опционален.</p>
+<p>Установите/выберите языковой пак TinyASR в <strong>Модули → Local ASR</strong>, пока модуль не станет ready (выбранный пак скачан). Выбранный пак загружается по требованию при нажатии <strong>Start</strong>.</p>
 <h3>Global Captions не показывает текст / HUD не виден</h3>
 <ul>
-<li><input disabled="" type="checkbox"> <strong>Local ASR</strong> в статусе <strong>ready</strong> и установлена модель (runtime + модель). Если нет — откройте карточку <strong>Local ASR</strong> в разделе «Модули».</li>
+<li><input disabled="" type="checkbox"> <strong>Local ASR</strong> в статусе <strong>ready</strong> и установлен языковой пак TinyASR. Если нет — откройте карточку <strong>Local ASR</strong> в разделе «Модули».</li>
 <li><input disabled="" type="checkbox"> В <strong>Модули → Global Captions</strong> выбран источник и <strong>Probe</strong> показывает уровень выше тишины.</li>
 <li><input disabled="" type="checkbox"> Нажмите <strong>Start</strong> в окне Global Captions (Live <strong>Start</strong> не нужен, но собственный Start модуля обязателен).</li>
 <li><input disabled="" type="checkbox"> Откройте HUD из шапки окна; на вкладке <strong>HUD</strong> проверьте <strong>Видимость</strong> и <strong>Поверх окон</strong>, выключите <strong>Click-through</strong>, если нужно перетаскивать окно/нажать шестерёнку. До первой фразы HUD показывает пустую заглушку — если она видна, окно открыто.</li>
-<li><input disabled="" type="checkbox"> Проверьте выбранную модель/язык и что <strong>Local ASR</strong> умеет язык источника (TinyASR требует явный поддерживаемый язык; GigaAM Multilingual умеет auto).</li>
+<li><input disabled="" type="checkbox"> Проверьте выбранный пак/язык и что пак TinyASR поддерживает язык источника (быстрый выбор языка подбирает подходящий пак автоматически).</li>
 <li><input disabled="" type="checkbox"> Если выбранное приложение/устройство исчезло — включите <strong>Откат на устройство по умолчанию</strong> или выберите другой источник; захват повторяет попытку каждые 2 секунды и пишет <strong>Source lost</strong>, пока не восстановится.</li>
 </ul>
 <h3>В Chatbox VRChat пусто / не обновляется</h3>
@@ -1743,7 +1724,7 @@ While you start a new sentence, the previous finished translation can stay until
 <p>Если вы сами вышли из SteamVR (рабочий стол или шлем), запустите его снова из модуля. HUD <strong>никогда</strong> не поднимает SteamVR сам.</p>
 <p>Ноутбук / две видеокарты: оставьте SteamVR на GPU, которая кормит шлем. HUD берёт тот же адаптер.</p>
 <h3>Квадраты вместо запятых / букв в SteamVR HUD</h3>
-<p>HUD рисует свои пиксели (это не браузер). Пустые рамки раньше были у японских <code>、。</code>, польских / турецких / вьетнамских букв и цифр рядом с тайским. В текущих сборках — полный Noto Sans, CJK / арабица / хинди / тайский и фолбэк на Segoe UI в Windows.</p>
+<p>HUD рисует свои пиксели (это не браузер) и использует полный Noto Sans, CJK / арабица / хинди / тайский и фолбэк на Segoe UI в Windows.</p>
 <ul>
 <li>Обновитесь до актуального <code>0.8.0</code> (или новее).</li>
 <li><strong>Отправить тест</strong> со строкой, где есть эти символы.</li>
@@ -1756,7 +1737,7 @@ While you start a new sentence, the previous finished translation can stay until
 <li>Для бага: <code>VOICESUB_TRACE_BROWSER=1</code> → <code>logs/browser-trace.jsonl</code>.</li>
 </ul>
 <h3>Текст «залип» после Stop / истечения TTL</h3>
-<p>Обновите сборку и <strong>обновите</strong> Browser Source в OBS. Старый билд иногда не чистит пустой кадр.</p>
+<p>Если после Stop или истечения TTL осталась «застрявшая» строка, <strong>обновите</strong> Browser Source в OBS.</p>
 <p align="right"><a href="#doc-main">↑ Top</a></p>
 
 <hr>
@@ -1915,7 +1896,6 @@ While you start a new sentence, the previous finished translation can stay until
 <p><strong>Настройки → Advanced Web Speech</strong> — forced final, паузы перезапуска, длина сессии и соседние параметры. У каждого поля есть подсказка <strong><code>!</code></strong>.</p>
 <p>После крупных правок: <strong>Save → Stop → Start</strong>, при необходимости заново откройте worker.</p>
 <p>Idle-таймаут forced final правится в самом <strong>окне worker</strong> (<code>force_finalization_timeout_ms</code>), не только в Advanced.</p>
-<p>Старые имена вроде <code>pause_to_finalize_ms</code> / <code>hard_max_phrase_ms</code> в рантайме не работают — не трогайте их вручную.</p>
 </details>
 
 <details>
@@ -1932,62 +1912,27 @@ While you start a new sentence, the previous finished translation can stay until
 
 <hr>
 <h2>Local ASR</h2>
-<p>Офлайн-распознавание на вашем ПК (Parakeet, GigaAM и TinyASR на ONNX Runtime). Без окна Chrome, пока на Live выбран этот режим.</p>
-<p align="center">
-  <img loading="lazy" src="images/kagevi_modules_main.png" alt="Модули" width="400">
-  &nbsp;
-  <img loading="lazy" src="images/kagevi_localASR_1.png" alt="Модуль Local ASR" width="400"><br>
-  <em><strong>Модули</strong> / <strong>Local ASR</strong> — откройте модуль и доведите setup</em>
-</p>
-
-<p align="center">
-  <img loading="lazy" src="images/kagevi_localASR_setup.png" alt="Настройка Local ASR" width="720"><br>
-  <em><strong>Setup</strong> — скачать ORT / опционально CUDA и модель Parakeet / GigaAM / TinyASR</em>
-</p>
-
-<p align="center">
-  <img loading="lazy" src="images/kagevi_localASR_2.png" alt="Test bench Local ASR" width="720"><br>
-  <em><strong>Local ASR</strong> — realtime-опции, inference и mic test bench</em>
-</p>
-
-<h3>Один раз настроить</h3>
+<p>Офлайн-распознавание речи на вашем ПК с <strong>нативными языковыми паками TinyASR</strong> (pure Rust). Без окна Chrome, пока на Live выбран этот режим. Сохранённый id режима ASR — <code>native_tinyasr</code>; legacy-конфиги, профили и импорт с <code>local_parakeet</code> автоматически мигрируют при загрузке.</p>
+<h3>Выбор языка и пака</h3>
 <ol>
 <li>Откройте <strong>Модули → Local ASR</strong> (отдельное окно).</li>
-<li>Пройдите чеклист: проверить/скачать runtime (ONNX Runtime 1.32; устаревшие DLL показывают предупреждение об обновлении) → выбрать семейство и скачать установленную модель → warm-load → выбрать mic → короткий тест до появления final-текста.</li>
-<li>Когда модуль <strong>ready</strong>, окно можно закрыть — настройки в <code>user-data/modules/local-asr/</code>.</li>
+<li>Используйте <strong>быстрый выбор языка</strong>: укажите язык, на котором говорите. Если его пак TinyASR установлен — он запустится сразу; если нет, модуль покажет размер пака и скачает его по клику, затем применит точный язык.</li>
+<li>Карточка активного пака показывает выбранный пак и его языки; список <strong>установленных паков</strong> удобен для быстрого переключения, а раскрывающийся список <strong>всех языковых паков</strong> — для прямого скачивания/выбора/удаления любого из 38 паков. Поиск фильтрует и языки, и паки.</li>
 <li>На <strong>Live</strong> выберите <strong>Local ASR</strong> и нажмите <strong>Start</strong>.</li>
 </ol>
-<p>Для Live хватает CPU. CUDA опционален (быстрее на подходящих NVIDIA после доп. загрузок). Для CUDA берите модели <strong>fp16</strong> или <strong>fp32</strong> — декод <strong>int4</strong> / <strong>int8</strong> остаётся на CPU.</p>
-<h3>Модели</h3>
-<table>
-<thead>
-<tr>
-<th>Семейство</th>
-<th>Языки</th>
-<th>Заметки</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>Parakeet TDT</strong></td>
-<td>Европейские языки (автоопределение; без выбора языка)</td>
-<td>Исходная модель Local ASR, int8 / fp16 / fp32 / int8 SmoothQuant</td>
-</tr>
-<tr>
-<td><strong>GigaAM v4 / Multilingual</strong></td>
-<td>Русский + английский (v4); Multilingual v2 RNN-T до 21 языка</td>
-<td>Точнее, но больше по размеру; E2E-головы дают пунктуацию/регистр. v4: RNN-T точнее и медленнее, CTC — самая быстрая и одна модель; int8 компактна и удобна для CPU, fp16 даёт полное ускорение CUDA. Для CUDA у Multilingual v2 есть вариант fp16 (~1.49 ГБ)</td>
-</tr>
-<tr>
-<td><strong>TinyASR</strong></td>
-<td>en/ru/uk, en/es/it/pt, fr/de</td>
-<td>Компактная (от ~47 МБ int4), быстрая; хороший выбор второй модели для Global Captions</td>
-</tr>
-</tbody></table>
-<p><strong>Язык распознавания</strong> выбирается из выпадающего списка, построенного по выбранной модели (у некоторых моделей автоопределение, и выбор скрыт). Выбранный/эффективный язык передаётся в перевод и TTS. После смены языка, модели или realtime/VAD-настроек нужно <strong>Stop → Start</strong> на Live / перезапуск модуля.</p>
-<p>GigaAM и TinyASR всегда декодируют partial в ограниченном скользящем окне, а Final — по полному сегменту; периодическая перепроверка partial полным контекстом не используется (устаревшие <code>recheck_interval_ms</code> / <code>left_context_ms</code> оставлены только для совместимости). Последовательные короткие VAD-сегменты мягко склеиваются в одну растущую фразу до паузы (~1.8 с) или 450 символов, поэтому субтитры не сбрасываются на каждой границе VAD. Две модели могут работать одновременно: у Live Local ASR и Global Captions свои движки, сессии моделей и пайплайны перевода.</p>
-<p>На чистой установке warm-load можно запускать <strong>в той же сессии</strong> сразу после скачивания ORT/CUDA (для обычного первого setup перезапуск приложения не нужен).</p>
-<h3>После смены VAD / realtime</h3>
-<p>На Live сделайте <strong>Stop → Start</strong>, чтобы новые настройки микрофона/пайплайна применились.</p>
+<p>Выбранный пак скачивается один раз и загружается по требованию при нажатии <strong>Start</strong>, затем освобождается после остановки захвата. Пак хранится в <code>user-data/modules/local-asr/models/tinyasr/&lt;variant&gt;/</code>.</p>
+<h3>Языки и паки</h3>
+<ul>
+<li>Все <strong>38 нативных паков</strong> покрывают <strong>94 языковых тега/скрипта</strong> (en/ru/uk, en/es/it/pt, fr/de, zh, ja, ko, ar, …, en/fa); каждый пак содержит <code>model.tzf.gz</code> и <code>silero_vad.onnx.gz</code>.</li>
+<li>Паки сохраняют скрипты/диалекты вроде <code>zh-Hans</code> / <code>zh-Hant</code>, <code>sr-Latn</code>, <code>uz-Cyrl</code>, <code>ja-Hira</code>, <code>no-Bokmal</code>, <code>ar-EG</code>; если язык есть в нескольких паках, предпочитается установленный.</li>
+<li>Язык распознавания выбирается из списка языков пака или автоматически быстрым выбором; выбранный/эффективный язык передаётся в перевод и TTS. Смена языка или пака при запущенном Live требует <strong>Stop → Start</strong>.</li>
+</ul>
+<h3>Нативный стриминг и пресеты</h3>
+<ul>
+<li>Live-распознавание идёт через upstream <code>tinyasr::Session</code>: потоковый проход + full-context передекоды, встроенный Silero VAD, определение конца реплики и фильтр стабильности слов (ранние догадки подавляются). Последовательные фразы мягко склеиваются в один растущий блок субтитров до паузы (~1.8 с); принудительного лимита символов нет (опциональный кап 450 символов остаётся только на пути браузерного Web Speech worker при включённом пословном выравнивании).</li>
+<li>Пресеты: <strong>Низкая задержка</strong> = beam 1 + low-CPU; <strong>Сбалансированный</strong> = beam 2 full-context (рекомендуется); <strong>Качество</strong> = beam 4 full-context с coalescing partial 80 мс. Также настраиваются усиление входа и фильтр ведущих шумовых слов (<code>Yeah</code> / <code>Yes</code> / <code>Oh</code>…); VAD/EOU/предобработку модель выполняет сама.</li>
+<li>Два модуля могут работать одновременно: у Live Local ASR и Global Captions свои сессии по требованию, выбор пака/языка и пайплайн перевода.</li>
+</ul>
 <h3>Что получаете</h3>
 <p>Тот же путь субтитров, перевода, стиля и OBS, что у Web Speech — меняется только движок речи.</p>
 <p align="right"><a href="#doc-main">↑ Top</a></p>
@@ -2003,28 +1948,28 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Что умеет</h3>
 <ul>
 <li><strong>Источники:</strong> устройство вывода по умолчанию, конкретное устройство вывода, приложение/дерево процессов (например, игра или браузер) или устройство ввода. Список источников показывает устройства и запущенные приложения (пути exe, активные окна выше); <strong>Probe</strong> показывает реальный mix-формат и уровень.</li>
-<li><strong>Свой движок Local ASR:</strong> у модуля своя копия пайплайна распознавания, поэтому он может использовать вторую модель одновременно с Live Local ASR (например, GigaAM/TinyASR здесь и Parakeet на Эфире). В выпадающих списках модели и языка — только <strong>установленные</strong> модели/языки плюс <strong>Наследовать Local ASR</strong>; отдельного списка управления установленными моделями здесь нет — скачивание моделей в <strong>Модули → Local ASR</strong>.</li>
+<li><strong>Свой движок Local ASR:</strong> у модуля своя нативная сессия TinyASR по требованию, поэтому он может использовать второй пак одновременно с Live Local ASR. В выпадающих списках пака и языка — только <strong>установленные</strong> паки/языки плюс <strong>Наследовать Local ASR</strong>; скачивание/удаление — в <strong>Модули → Local ASR</strong>.</li>
 <li><strong>Опциональный перевод:</strong> до <strong>2</strong> линий модуля, у каждой — вкл/выкл, целевой язык, провайдер; API-ключи, endpoints, лимиты, конкурентность и таймауты провайдеров берутся из основной вкладки <strong>Перевод</strong>. Пустой список линий наследует первые две включённые линии основного перевода. <strong>Realtime</strong>-перевод partial — собственный переключатель модуля с теми же таймингами, что и в основном пайплайне; его движок, кэш и пейсинг провайдеров независимы, поэтому Global Captions и Эфир могут распознавать и переводить параллельно.</li>
-<li><strong>Плавающий HUD:</strong> прозрачное окно без рамки поверх всех окон, показывает <strong>только текст</strong> (источник, перевод или оба режима) — без бейджей и тегов источника/фазы/языка. До первой фразы остаётся видимой небольшой пустой заглушкой, сам подстраивает высоту, очищается по TTL, подсвечивает ошибки перевода, перетаскивается мышью, имеет шестерёнку быстрых настроек, поддерживает click-through, always-on-top, ширину, макс. строк, масштаб шрифта, прозрачность и пресеты стиля субтитров core. Позиция при открытии ограничивается основным монитором.</li>
-<li><strong>Без форматирования текста:</strong> Global Captions передаёт распознанный текст как есть; последовательные короткие VAD-сегменты склеиваются той же phrase glue, что и в Local ASR (одна растущая фраза до паузы или 450 символов), опции пунктуации/разбиения фраз нет.</li>
-<li><strong>Без вкладки «Диагностика»:</strong> в настройках модуля четыре вкладки — <strong>Источник</strong>, <strong>Распознавание</strong>, <strong>Перевод</strong>, <strong>HUD</strong>. Диагностика — в основной вкладке «Инструменты и данные» / diagnostics ZIP (<code>runtime_status.json</code> содержит <code>system_audio</code>).</li>
+<li><strong>Плавающий HUD:</strong> прозрачное окно без рамки поверх всех окон, показывает <strong>только текст</strong> (источник, перевод или оба режима) — без бейджей и тегов источника/фазы/языка. До первой фразы остаётся видимой небольшой пустой заглушкой, сам подстраивает высоту, очищается по TTL, подсвечивает ошибки перевода, перетаскивается мышью, имеет шестерёнку быстрых настроек, поддерживает click-through, always-on-top, ширину, макс. строк, обрезку субтитров (лимит только для отображения, по умолчанию 450; остаётся хвост из целых слов с приоритетом границы предложения/придаточной части; <code>0</code> = без ограничения; распознавание и перевод используют полный текст), масштаб шрифта, прозрачность и пресеты стиля субтитров core. Позиция при открытии ограничивается основным монитором.</li>
+<li><strong>Обработка текста:</strong> Global Captions передаёт распознанный текст как есть; последовательные короткие VAD-сегменты склеиваются той же phrase glue, что и в Local ASR (одна растущая фраза до паузы, без принудительного лимита символов и без раннего разрыва по знаку конца предложения). <code>hud.max_chars</code> лишь обрезает видимый хвост в HUD (по умолчанию 450 символов) и не влияет на распознавание или вход перевода.</li>
+<li><strong>Вкладки настроек:</strong> в настройках модуля четыре вкладки — <strong>Источник</strong>, <strong>Распознавание</strong>, <strong>Перевод</strong>, <strong>HUD</strong>. Диагностика — в основной вкладке «Инструменты и данные» / diagnostics ZIP (<code>runtime_status.json</code> содержит <code>system_audio</code>).</li>
 </ul>
 <h3>Настройка</h3>
 <ol>
-<li>Откройте <strong>Модули → Local ASR</strong> и доведите setup до <strong>ready</strong> (runtime + хотя бы одна установленная модель). Для Global Captions удобно взять лёгкую модель вроде <strong>TinyASR</strong> или <strong>GigaAM</strong>; скачивание моделей — в Local ASR.</li>
+<li>Откройте <strong>Модули → Local ASR</strong> и установите/выберите <strong>языковой пак TinyASR</strong> (38 паков, 94 языковых тега). Выбранный пак скачивается по клику, если отсутствует; скачивание — в Local ASR.</li>
 <li>Откройте <strong>Модули → Global Captions → Открыть</strong>.</li>
 <li>Вкладка <strong>Источник</strong>: выберите вывод / приложение / устройство ввода, при необходимости нажмите <strong>Обновить</strong>, затем <strong>Probe</strong> для проверки формата и уровня. Оставьте <strong>Откат на устройство по умолчанию</strong> включённым, если нужно восстановление при исчезновении выбранного приложения/устройства.</li>
-<li>Вкладка <strong>Распознавание</strong>: выберите установленную модель (или <strong>Наследовать Local ASR</strong>), язык распознавания (или наследовать), провайдер (inherit / CPU / CUDA), пресет задержки, силу VAD и максимальный сегмент. Если модуль пишет, что Local ASR не готов, откройте <strong>Local ASR</strong> в разделе «Модули».</li>
-<li>Вкладка <strong>Перевод</strong>: включите перевод, настройте до двух линий (или оставьте пусто, чтобы наследовать первые две включённые линии основного перевода), при желании включите <strong>Realtime-перевод</strong>, выберите текст HUD (<strong>Только перевод</strong>, <strong>Только источник</strong> или <strong>Источник и перевод</strong>) и <strong>Только финалы</strong>.</li>
-<li>Вкладка <strong>HUD</strong>: видимость, поверх окон, click-through, ширина, макс. строк перевода, масштаб шрифта, прозрачность и пресет стиля. Открыть/закрыть HUD можно из шапки окна.</li>
+<li>Вкладка <strong>Распознавание</strong>: выберите установленный нативный пак (или <strong>Наследовать Local ASR</strong>), язык распознавания (или наследовать), пресет задержки и idle-таймаут. Если модуль пишет, что Local ASR не готов, откройте <strong>Local ASR</strong> в разделе «Модули» и установите пак.</li>
+<li>Вкладка <strong>Перевод</strong>: включение перевода и <strong>Realtime-перевод</strong> слева, <strong>Текст HUD</strong> и <strong>Только финалы</strong> наверху справа (по колонке «Линия перевода 2»); ниже — до двух линий (или оставьте пусто, чтобы наследовать первые две включённые линии основного перевода). Кнопка <strong>Сохранить настройки</strong> — справа в ряду вкладок.</li>
+<li>Вкладка <strong>HUD</strong>: видимость, поверх окон, click-through, ширина, макс. строк перевода, <strong>обрезка субтитров</strong> (символы, по умолчанию 450, только для отображения), масштаб шрифта, прозрачность и пресет стиля. Открыть/закрыть HUD можно из шапки окна.</li>
 <li>Нажмите <strong>Start</strong> в окне модуля. Распознавание запускается независимо от Эфира. Окно настроек можно закрыть — захват, распознавание, перевод и HUD продолжат работать, пока модуль запущен.</li>
 </ol>
 <h3>Заметки и исправления</h3>
 <ul>
 <li>Если приложение перезапустилось, PID определяется заново при переподключении. При потере источника/устройства захват повторяет попытку каждые 2 секунды; с включённым откатом переключается на устройство по умолчанию.</li>
 <li>Закрытие окна настроек или HUD закрывает только его WebView2 и не останавливает распознавание. Чтобы остановить — нажмите <strong>Stop</strong> в модуле (или отключите модуль).</li>
-<li>Модуль <strong>никогда</strong> не запускается сам при старте приложения, и настройки автозапуска нет — даже если он работал при закрытии программы, после запуска нажмите <strong>Start</strong>. Распознавание, захват и загрузка модели начинаются только после нажатия <strong>Start</strong> (как и основной Start на Эфире).</li>
-<li>При обновлении/удалении модели или runtime-зависимости в Local ASR движок Global Captions сначала выгружается, чтобы старые DLL можно было безопасно заменить.</li>
+<li>Модуль запускается только по нажатию <strong>Start</strong> в его окне (сам при старте приложения он не запускается). Распознавание, захват и загрузка модели начинаются после нажатия <strong>Start</strong> (как и основной Start на Эфире).</li>
+<li>При изменении/удалении пака TinyASR или выбора языка в Local ASR сессия Global Captions освобождается и загружает новый выбор при следующем Start.</li>
 </ul>
 <p align="right"><a href="#doc-main">↑ Top</a></p>
 
@@ -2072,7 +2017,7 @@ While you start a new sentence, the previous finished translation can stay until
 <td>Keyless Bing web session (<code>ttranslatev3</code>)</td>
 </tr>
 </tbody></table>
-<p>Всего <strong>17</strong> провайдеров (Google API, DeepL, Azure, LibreTranslate, OpenAI-compatible, китайские и др.). Ключи хранятся только в локальном <code>config.toml</code>. Старые конфиги с <code>microsoft_edge</code> или <code>public_libretranslate_mirror</code> при load/save мигрируют на <strong>Bing Translator</strong>.</p>
+<p>Всего <strong>17</strong> провайдеров (Google API, DeepL, Azure, LibreTranslate, OpenAI-compatible, китайские и др.). Ключи остаются на вашем ПК: <code>config.toml</code> хранит только непрозрачные ссылки <code>secret-ref:v1:&lt;id&gt;</code>, а реальные значения зашифрованы Windows DPAPI в соседнем <code>user-data/secrets.vault</code> (legacy-конфиги с plaintext мигрируют при загрузке).</p>
 <h3>Кэш</h3>
 <p>Память и опциональный диск (<code>user-data/translation-cache/</code>) не дергают провайдера повторно на тот же текст. Если часто меняете промпты LLM — учитывайте старый кэш, пока текст не изменится.</p>
 <h3>Опциональный realtime-перевод</h3>
@@ -2287,7 +2232,7 @@ While you start a new sentence, the previous finished translation can stay until
   <em><strong>VRChat</strong> — шаблон контента, пауза Mute/AFK и лимиты Chatbox</em>
 </p>
 
-<p>Опциональный <strong>социальный</strong> вывод: текст пайплайна в <strong>Chatbox</strong> VRChat по OSC. Его видят другие игроки в инстансе. Это <strong>не</strong> HUD в шлеме и <strong>не</strong> KAT — субтитры только для себя в SteamVR даёт <a href="#steamvr-hud-%D0%BC%D0%BE%D0%B4%D1%83%D0%BB%D1%8C">SteamVR HUD</a>.</p>
+<p>Опциональный <strong>социальный</strong> вывод: текст пайплайна в <strong>Chatbox</strong> VRChat по OSC. Его видят другие игроки в инстансе. Субтитры только для себя в SteamVR даёт <a href="#steamvr-hud-%D0%BC%D0%BE%D0%B4%D1%83%D0%BB%D1%8C">SteamVR HUD</a>.</p>
 <p>Открывается из <strong>Модули → VRChat</strong>. Тема, язык интерфейса и шрифт UI совпадают с дашбордом. Настройки: <code>user-data/modules/vrchat/config.toml</code> (создаётся при первом открытии). Профили и <strong>Сброс к заводским</strong> включают этот файл.</p>
 <h3>Требования VRChat</h3>
 <ul>
@@ -2547,8 +2492,7 @@ While you start a new sentence, the previous finished translation can stay until
 </tbody></table>
 <p><strong>Размер шрифта 0</strong> = автоподгон под высоту холста и число строк. Попробуйте <strong>36–48</strong>, если в VR мелко; более высокий пресет лучше держит несколько линий.</p>
 <h3>Языки и текст</h3>
-<p>HUD растеризует сам (fontdue + шейпинг). Это не веб-страница, поэтому отсутствующие глифы раньше были пустыми квадратами.</p>
-<p>Текущие сборки покрывают языки перевода / ASR:</p>
+<p>HUD растеризует сам (fontdue + шейпинг). Это не веб-страница; поставляемый набор шрифтов покрывает языки перевода / ASR:</p>
 <ul>
 <li>японская / китайская пунктуация (<code>、。「」</code> и полноширинные <code>，！？</code>)</li>
 <li>корейский хангыль</li>
@@ -2640,7 +2584,7 @@ While you start a new sentence, the previous finished translation can stay until
 <details>
 <summary><strong>Глубокая диагностика (advanced)</strong></summary>
 
-<p>Включите полное логирование в настройках / config (<code>logging.full_enabled</code>) или <code>VOICESUB_DEEP_DIAGNOSTICS=1</code>. Доп. JSONL — через <code>VOICESUB_TRACE_*</code>. Подробные метрики Tools / счётчики Local ASR — <code>logging.runtime_metrics_enabled</code> (по умолчанию выкл.). Расширенные счётчики финализации Browser ASR в payload статуса worker и в <code>BrowserAsrDiagnostics</code> передаются только при включённом <strong>полном диагностическом логировании</strong> или <strong>подробных runtime-метриках</strong>; если оба выключены, они отсутствуют. Внутренний INFO-шум ONNX Runtime подавляется до предупреждений/ошибок даже в deep-режиме. Изменения применяются после Save без перезапуска приложения.</p>
+<p>Включите полное логирование в настройках / config (<code>logging.full_enabled</code>) или <code>VOICESUB_DEEP_DIAGNOSTICS=1</code>. Доп. JSONL — через <code>VOICESUB_TRACE_*</code>. Подробные метрики Tools / счётчики Local ASR — <code>logging.runtime_metrics_enabled</code> (по умолчанию выкл.). Расширенные счётчики финализации Browser ASR в payload статуса worker и в <code>BrowserAsrDiagnostics</code> передаются только при включённом <strong>полном диагностическом логировании</strong> или <strong>подробных runtime-метриках</strong>; если оба выключены, они отсутствуют. Изменения применяются после Save без перезапуска приложения.</p>
 </details>
 
 <p align="right"><a href="#doc-main">↑ Top</a></p>
@@ -2664,7 +2608,7 @@ While you start a new sentence, the previous finished translation can stay until
 <h3>Layout</h3>
 <p><strong>Standard</strong> — обычное окно; <strong>compact</strong> — под второй монитор.</p>
 <h3>Сброс к заводским</h3>
-<p><strong>Настройки → Сбросить к заводским</strong> применяет профиль <code>default</code> и конфиги модулей TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD, затем сразу сохраняет. Открытые окна модулей подхватывают тему и настройки без Save + переоткрытия. Скачанные модели / ORT Local ASR <strong>не</strong> удаляются.</p>
+<p><strong>Настройки → Сбросить к заводским</strong> применяет профиль <code>default</code> и конфиги модулей TTS / Twitch / Local ASR / Global Captions / VRChat / SteamVR HUD, затем сразу сохраняет. Открытые окна модулей подхватывают тему и настройки без Save + переоткрытия. Скачанные языковые паки TinyASR <strong>не</strong> удаляются.</p>
 <h3>Лимиты keyless-перевода</h3>
 <p>В Настройках в одном блоке диспетчера: общий <strong>Максимум параллельных задач</strong> (на всех провайдеров) и доп. поля для Google Web / Free Web / Bing (опциональный потолок по имени + интервал 750/750/500 мс). Интервал снижает HTTP 429 при старте; пустой concurrent не ограничивает сверх общего лимита задач.</p>
 <h3>Шрифты / прочее</h3>
@@ -2688,12 +2632,22 @@ While you start a new sentence, the previous finished translation can stay until
 
 <hr>
 <h2>Приватность и local-first</h2>
+<p>Kagevi — <strong>local-hosted (local-first)</strong>: рантайм приложения, HTTP-сервер, хранение данных и управление остаются на вашем ПК, bind по умолчанию <code>127.0.0.1:8765</code>, без облачного backend Kagevi, аккаунтов и сервиса телеметрии. Local-hosted <strong>не</strong> означает, что все ключевые функции offline-capable:</p>
 <ul>
-<li>По умолчанию приложение слушает только <strong>localhost</strong> (<code>127.0.0.1</code>). Другие устройства в LAN не достучатся.</li>
-<li>LAN bind (<code>VOICESUB_ALLOW_LAN=1</code>) — для advanced-сетапов: WebSocket тогда <strong>без логина</strong>, включайте только в доверенной сети.</li>
-<li>API-ключи перевода и токены Twitch остаются на диске.</li>
-<li>Diagnostics ZIP <strong>редактирует</strong> секреты перед экспортом.</li>
-<li>Chrome worker — изолированный профиль (не ваш обычный Chrome sync).</li>
+<li><p><strong>Offline-capable:</strong> опциональный <strong>Local ASR</strong> (нативные языковые паки TinyASR после однократного скачивания пака) и системные голоса WinRT (<code>tts_provider = winrt</code>).</p>
+</li>
+<li><p><strong>Используют внешние HTTP API при включении:</strong> <strong>Browser ASR</strong> по умолчанию (Chrome Web Speech, обычно с сетью), большинство провайдеров перевода и gTTS. Локальные OpenAI-совместимые endpoint&#39;ы (Ollama / LM Studio) полностью локальны, только если вы запускаете их сами.</p>
+</li>
+<li><p>По умолчанию приложение слушает только <strong>localhost</strong> (<code>127.0.0.1</code>). Другие устройства в LAN не достучатся.</p>
+</li>
+<li><p>LAN bind (<code>VOICESUB_ALLOW_LAN=1</code>) — для advanced-сетапов: WebSocket тогда <strong>без логина</strong>, включайте только в доверенной сети.</p>
+</li>
+<li><p>API-ключи перевода, пароль OBS и OAuth-токены Twitch остаются на вашем диске: файлы конфига/профилей хранят только ссылки <code>secret-ref:v1:&lt;id&gt;</code>, реальные значения зашифрованы Windows DPAPI (scope текущего пользователя) в соседних <code>secrets.vault</code> (<code>user-data/secrets.vault</code>, <code>user-data/profiles/secrets.vault</code>, <code>user-data/modules/twitch/secrets.vault</code>). Legacy plaintext-секреты мигрируют при загрузке.</p>
+</li>
+<li><p>Diagnostics ZIP <strong>редактирует</strong> секреты перед экспортом и исключает файлы <code>secrets.vault</code>.</p>
+</li>
+<li><p>Chrome worker — изолированный профиль (не ваш обычный Chrome sync).</p>
+</li>
 </ul>
 <p align="right"><a href="#doc-main">↑ Top</a></p>
 
@@ -2732,7 +2686,15 @@ While you start a new sentence, the previous finished translation can stay until
 </tr>
 <tr>
 <td><strong>Local ASR</strong></td>
-<td>Офлайн-модуль Parakeet / GigaAM / TinyASR</td>
+<td>Offline-capable модуль нативных языковых паков TinyASR (id режима <code>native_tinyasr</code>)</td>
+</tr>
+<tr>
+<td><strong>Local-hosted (local-first)</strong></td>
+<td>Рантайм, HTTP-сервер, хранение и управление остаются на вашем ПК; bind по умолчанию <code>127.0.0.1</code>; без облачного backend Kagevi, аккаунтов и телеметрии</td>
+</tr>
+<tr>
+<td><strong>Offline-capable</strong></td>
+<td>Работает без интернета: Local ASR (после скачивания пака) и системный WinRT TTS; браузерный ASR по умолчанию и большинство провайдеров перевода используют сетевые API</td>
 </tr>
 <tr>
 <td><strong>Global Captions</strong></td>
@@ -2781,7 +2743,7 @@ While you start a new sentence, the previous finished translation can stay until
         <img src="assets/kagevi-icon.png" alt="" width="36" height="36" />
         <div>
           <strong>Kagevi Subtitles</strong>
-          <p data-i18n="footerTag">Local-first live subtitles for streamers.</p>
+          <p data-i18n="footerTag">Local-hosted (local-first) live subtitles for streamers.</p>
         </div>
       </div>
       <div class="footer__links">

@@ -12,41 +12,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This file covers the desktop line: **Kagevi Subtitles** (formerly VoiceSub, from `0.5.0`).
 
-## [0.8.0] - 2027-01-01
+## [0.8.0](https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.4...v0.8.0) - 2027-01-01
 
 ### Added
 
-- **Global Captions module** (`/system-audio`, `/system-audio-hud`, crate `voicesub-system-audio`): speech recognition from WASAPI loopback (default or specific render device, application process tree, or input device) with its own floating HUD. Independent of Live Start and never writes core `config.toml` (reads core translation, subtitle-style and UI settings read-only); does not feed OBS, subtitle, TTS, Twitch or VRChat pipelines.
-  - Own Local ASR engine copy: can run a second installed model (e.g. GigaAM/TinyASR) alongside Live Local ASR; model, language and provider can inherit from Local ASR; idle unload releases only its own session; uses clean recognition preprocessing defaults (does not inherit mic input gain/preemphasis/noise gate from Local ASR config), so quiet loopback audio is not gated away.
-  - Optional translation: up to 2 module-owned lines (empty = inherit the first two enabled core lines); provider credentials/settings, limits, concurrency, timeouts and cache policy inherited from core `[translation]`; own translation cache; realtime partial translation with the same gate/timings as the main pipeline.
-  - Floating HUD: frameless transparent always-on-top text-only window (no source/phase/language badges or tags), visible empty placeholder before the first phrase, auto-height, TTL clear, error highlighting, drag region and quick settings, width/visibility/click-through/always-on-top sync, core subtitle style presets; position/size are remembered through the shared window-geometry store (`user-data/window-state.json`) together with the settings window.
-  - Settings UI on the shared module layout: single-line header with **Open HUD / Close HUD**, status row (phase, source, model, ready, input level, **Start** / **Stop**), four tabs (Source, Recognition, Translation, HUD). Source list with device/app names and paths, probe and fallback; Recognition installed-model dropdown + inherit, always-visible language dropdown (model-supported languages, or disabled Auto for auto-detect models), provider inherit/CPU/CUDA, threads, idle unload, latency preset, VAD and max segment; Translation enable, live partial, line cards, provider select, HUD text mode and finals-only; HUD visibility, sizing and core style preset select.
-  - Capture pipeline: actual WASAPI mix format support (f32/i16/i24/i32, N channels), mono downmix, 16 kHz resampling, RMS, silence watchdog, fallback to default output and 2 s retry on source loss, worker panic guards. Starts only on explicit **Start** (no auto-start path; persisted `enabled` is informational). Changing the recognition model or language while running restarts the session immediately; when stopped it drops the warm session so the next Start loads the new selection. A stalled WASAPI loopback stream (no packets for 2 s) is reopened quietly instead of staying deaf.
-  - Integrations: token-protected `/api/system-audio/*` and NDJSON HUD stream; diagnostics export includes `runtime_status.system_audio`; profiles and **Reset to factory defaults** include Global Captions config; Modules tab card shows status with **Open** / **Floating HUD**; Tauri windows/ACL `system-audio` and `system-audio-hud`; shared window-geometry persistence for both windows; enable-without-window.
-- **SteamVR HUD module UI refresh**: status-hero badges, two-column panel grid and inline help popovers.
-- **Local ASR: GigaAM and TinyASR model families**: GigaAM v4 (RU/EN; E2E CTC and RNN-T, int8/fp16), GigaAM Multilingual v2 (RNN-T, int8/fp16, up to 21 languages) and Telegram TinyASR (en/ru/uk int4/int8/fp16, en/es/it/pt int4, fr/de int4) in the same catalog, download, readiness and pipeline as Parakeet. Pure-Rust feature extraction and decoders; model-aware latency presets and max segment; bounded rolling-window partials with stable prefix merging, monotonic GigaAM partials, trailing punctuation hidden until Final, short noise-blip rejection, and soft-commit phrase glue that merges consecutive VAD segments into one growing subtitle block until ~1.8 s quiet or 450 chars; model-family switching reconciles the saved language. Legacy `recheck_interval_ms` / `left_context_ms` config fields remain compatibility-only.
-- **Local ASR language selection**: `supported_languages` / `language_selectable` / `active_language` / `effective_language` status fields, model-derived language dropdown in Local ASR and Live (TinyASR subfolders and GigaAM Multilingual v2), `POST /api/asr/local/language` (canonicalizes codes such as `en-US` → `en`, `kz` → `kk`, rejects unsupported languages), and forwarding the selected/effective language as segment `source_lang`; switching to a model with a different language list resets an incompatible saved language to Auto, changing language unloads the warm Local ASR session, and the idle subtitle preview uses the effective Local ASR language.
-- **Local ASR module UI refresh**: model-family selector with per-variant help; active model/family/provider/load-time/VAD badges; ONNX Runtime update banner; **Keep model loaded** / **CUDA fallback** flags with help; **Partial window** selector (`Auto` / `Fast` / `Balanced` / `Wide` rolling window for GigaAM/TinyASR; Parakeet stays full-segment); **Prefer model-provided VAD** toggle + built-in VAD badge; inline `?` help popovers; two-column panel layout; setup modal with family selector, variant help and ORT version/outdated badge + **Update now**. Local ASR status changes (model/language/ORT readiness) update Live and Modules immediately.
-- **ONNX Runtime 1.32.0** for Local ASR deps: `ort-version.txt` marker; existing ORT DLLs without the marker (e.g. 1.24.2) are reported as **Outdated** and can be re-downloaded from Setup, the Local ASR hero banner or the Modules card; ORT extraction stages and swaps safely; downloading/deleting ORT or CUDA deps unloads the Global Captions engine first. Global ORT log level is set to `Warning` after init and deep diagnostics adds `ort=warn`, so graph/arena INFO chatter no longer floods `core.log`.
+- **Global Captions module** (`/system-audio`, `/system-audio-hud`): speech recognition from system output, a specific app or an input device with its own floating HUD, independent of Live and core config. Optional translation (up to 2 lines inherited from core), own cache and realtime partials.
+- **Global Captions HUD and settings**: frameless always-on-top text-only HUD with auto-height, TTL, click-through, core subtitle style and drag/quick settings. `hud.max_chars` is display-only (default **450**, `0` = unlimited) and never trims recognition or translation input. Settings cover source, native TinyASR pack/language, translation and HUD.
+- **Local ASR rebuilt around native TinyASR**: vendored pure-Rust `tinyasr` with 38 native language packs (94 language tags); no ONNX Runtime, CUDA or Parakeet. On-demand model loading, streaming/full-context `Session`, built-in Silero VAD/EOU, word-stability filtering and native latency presets.
+- **Language-first Local ASR UI and API**: searchable language picker with installed status and on-click download, pack download/delete, transfer progress/cancel, input gain, noise filter and microphone selection. Removed the setup modal, dependency table, engine selector, warm load/unload, probe, test bench and status checklist. Added `languageCatalog`, `/api/asr/local/language` (+ `/plan`) and legacy config migration.
+- **Memory optimization and lifecycle module**: process working-set trimming when all enabled modules and Live are idle; idle module models/sessions are released on window close, stop or disable; per-window WebView2 power policy; all module windows share one WebView2 profile under `user-data/webview2`.
+- **SteamVR HUD module UI refresh**: status-hero badges, two-column panel layout and inline help.
+
 ### Changed
 
-- **Updates:** update checks can be toggled in **Settings → Updates** with manual check/status; in-app installer downloads show progress/speed and **Cancel download**; background checks refresh metadata and the prerelease channel pins its release manifest; runtime-owned update metadata survives settings save, Start and profile apply.
-- **Support link** now points to Boosty (`https://boosty.to/kiriuru`, replacing DonationAlerts) in dashboard Credits/About, README, support docs and site; external URL allowlist updated accordingly.
-- **Full diagnostic logging** now applies live without restart (reloadable `core.log` filter) and includes Local ASR debug targets; deep filter adds `ort=warn`.
-- **Modules dashboard**: the new Global Captions card shows status (Off / Ready / Starting / Recognizing / Source lost / Error) with **Open** / **Floating HUD**; the Local ASR card shows an ONNX Runtime outdated warning.
-- **Application license and third-party notices** updated for 2027 (license v1.1); GigaChat GigaAM (MIT) and Telegram TinyASR ONNX exports (GPL-3.0-or-later; weights downloaded on demand) are documented alongside NVIDIA Parakeet (CC-BY-4.0).
+- **ASR mode id rename (`native_tinyasr`)**: the persisted Local ASR mode identifier is now `native_tinyasr` (diagnostics `mode`/`provider` also report `native_tinyasr`). Legacy `local_parakeet` in existing `config.toml`, SST JSON imports, and profile snapshots migrates automatically on load; `config_version` is bumped to **9**.
+- **Phrase glue**: removed the forced 450-character phrase cap and sentence-punctuation early finalization from Local ASR and Global Captions; both now accumulate until a quiet gap (~1.8 s) or stop. The optional 450-character cap remains only on the Web Speech worker path.
+- **Updates, support and diagnostics**: update checks toggle in Settings, in-app downloads show progress/speed and cancel; the support link moved to Boosty; full diagnostic logging applies without restart.
+- **License and notices**: updated for 2027 (license v1.1) with native TinyASR and Silero VAD notices; ONNX/CUDA/Parakeet notices removed.
 
 ### Fixed
 
-- Local ASR: short repeated words (`да да`, `very very`) are no longer deduplicated into one word; runs of 3+ identical consecutive words collapse to one; leading English fillers (`Yeah.` / `Yes.` / `Oh.`) are stripped when real speech follows; `yes` / `oh` were added to the standalone short-hallucination list.
-- Local ASR: idle subtitle preview uses the module's selected/effective recognition language instead of always falling back to the English/auto sample (leftover browser language still ignored).
-- Update check/dashboard: startup check no longer returns a stale cached `last_checked_utc` or lets a stale dashboard snapshot overwrite fresh update metadata; non-success GitHub API responses now surface HTTP detail instead of a generic failure.
+- Local ASR repeated-word deduplication, leading filler stripping, short-hallucination list and idle preview using the module's effective language.
+- Update check no longer returns stale cached state or lets stale snapshots overwrite fresh metadata.
+
+### Removed
+
+- ONNX Runtime, CUDA/CPU execution providers, Parakeet TDT and ONNX TinyASR exports, along with their routes, runtime dependencies and the external VAD/rolling-window decode pipeline. The native TinyASR pack catalog is the only model family.
 
 ### Security
 
-- Update downloads accept only the product repo's GitHub Releases `latest.json` endpoint over HTTPS (no credentials, query or fragment; optional version-pinned prerelease manifest); cancel/failure restores environment variables and removes partial staging.
-- Module windows: bootstrap nonce is no longer written to logs; WebView2 data directories are consistently created under `user-data/modules/<label>/webview2`.
-- Global Captions uses minimal Tauri capabilities (`system-audio`, `system-audio-hud`) with no updater permission and frontend event-emit denied; its config and translation cache stay isolated under `user-data/modules/system-audio/`.
+- **Secrets at rest:** config, module, and profile files no longer store plaintext provider API keys, OBS password, or Twitch OAuth tokens. They store opaque `secret-ref:v1:<id>` references whose values are encrypted with Windows DPAPI (current-user scope, app-specific entropy) in sibling `secrets.vault` files (`user-data/secrets.vault`, `user-data/modules/twitch/secrets.vault`, `user-data/profiles/secrets.vault`); legacy plaintext files migrate on load. Diagnostics export excludes vault files and keeps config redaction.
+- **Twitch OAuth bridge:** public `oauth-complete` (and alias) now requires the single-use CSRF `state` issued by protected `oauth-open` (128-bit random UUID, 10-minute TTL, constant-time compare, one in-flight login); state is discarded if the browser fails to open and logs redact the `state` query value. Pending token/error is single-use with a 10-minute TTL and only returned through protected `oauth-pending`.
+- Update downloads accept only the product repo's GitHub Releases `latest.json` over HTTPS; cancel/failure cleans up staging.
+- Module windows no longer log bootstrap nonces; shared WebView2 profile isolation relies on Tauri labels/ACL. Global Captions uses minimal Tauri capabilities and isolated config/cache.
 
 ## [0.7.4] - 2026-12-19
 
@@ -305,7 +303,7 @@ This file covers the desktop line: **Kagevi Subtitles** (formerly VoiceSub, from
 - About VoiceSub credits dialog from the nav-rail avatar.
 - Built-in **Help**: quick-start checklist and topic cards (recognition, translation, subtitles, style, OBS, tools) instead of a single prose block.
 - **Local ASR** module (`/local-asr`) вЂ” offline Parakeet TDT via ONNX Runtime (CPU / optional CUDA), setup wizard, Modules card with ready / CPU / CUDA badges.
-- Live ASR mode `local_parakeet` when the module is `ready` (in-process mic + VAD + decode; no Chrome Web Speech worker).
+- Live ASR mode `local_parakeet` when the module is `ready` (in-process mic + VAD + decode; no Chrome Web Speech worker) — legacy mode id, renamed to `native_tinyasr` in 0.8.0.
 - Protected HTTP API `/api/asr/local/*` for status, config, deps, model download/load, EP probe, mic list, and test bench.
 - Module settings under `user-data/modules/local-asr/`; project `asr.mode` stays in `user-data/config.toml`.
 - `voicesub-partial-emit` crate (`word_growth` partial policy) wired into the existing subtitle / translation / overlay path.
@@ -384,7 +382,7 @@ This file covers the desktop line: **Kagevi Subtitles** (formerly VoiceSub, from
 - `runtime-event` routing: **local-asr** window receives `ui_config_sync` (live theme/locale/font); `/ws/events` replays the last `ui_config_sync` on connect.
 - Help copy updated for Local ASR / Modules / word replace; HelpPanel i18n reacts to locale changes.
 - Documentation and wiki mark Local ASR as shipped; Technical Architecture В§18 documents the module.
-- SST JSON import preserves `local_parakeet`; legacy `local` / experimental modes still map to `browser_google`.
+- SST JSON import preserves legacy `local_parakeet` (renamed to `native_tinyasr` in 0.8.0); legacy `local` / experimental modes still map to `browser_google`.
 - Translation `timeout_ms` / HTTP client ceiling: **300s** (was 60s); Settings UI and config normalize aligned.
 - Persistent translation cache path is `user-data/translation-cache/` (legacy `user-data/cache/translation_cache.json` is copied once on upgrade).
 - Translation cache keys hash source text; cache flushes on engine drop; LLM `used_default_prompt` / `override_prompt` settings.

@@ -15,7 +15,7 @@
       changelogTitle: "Changelog",
       changelogLede: "Notable changes across Kagevi Subtitles releases.",
       tocTitle: "On this page",
-      footerTag: "Local-first live subtitles for streamers.",
+      footerTag: "Local-hosted (local-first) live subtitles for streamers.",
       navMenu: "Menu",
     },
     ru: {
@@ -33,7 +33,7 @@
       changelogTitle: "Список изменений",
       changelogLede: "Заметные изменения в релизах Kagevi Subtitles.",
       tocTitle: "На этой странице",
-      footerTag: "Локальные живые субтитры для стримеров.",
+      footerTag: "Local-hosted (local-first) живые субтитры для стримеров.",
       navMenu: "Меню",
     },
     ja: {
@@ -51,7 +51,7 @@
       changelogTitle: "変更履歴",
       changelogLede: "Kagevi Subtitles の主な変更点。",
       tocTitle: "このページ",
-      footerTag: "配信者向けローカル・ライブ字幕。",
+      footerTag: "配信者向け local-hosted（local-first）ライブ字幕。",
       navMenu: "メニュー",
     },
     zh: {
@@ -68,7 +68,7 @@
       changelogTitle: "更新日志",
       changelogLede: "Kagevi Subtitles 各版本的重要变更。",
       tocTitle: "本页目录",
-      footerTag: "面向主播的本地实时字幕。",
+      footerTag: "面向主播的 local-hosted（本地优先）实时字幕。",
       navMenu: "菜单",
     },
     ko: {
@@ -85,7 +85,7 @@
       changelogTitle: "변경 로그",
       changelogLede: "Kagevi Subtitles 주요 변경 사항.",
       tocTitle: "이 페이지",
-      footerTag: "스트리머를 위한 로컬 실시간 자막.",
+      footerTag: "스트리머를 위한 local-hosted(로컬 우선) 실시간 자막.",
       navMenu: "메뉴",
     },
   };
