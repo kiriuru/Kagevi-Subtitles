@@ -162,6 +162,18 @@ Kagevi Subtitles 首个版本：**`0.5.0`**。当前产品线：**`0.8.0`**。
   </tr>
   <tr>
     <td align="center">
+      <img src="./Images/kagevi_system_audio_1.png" alt="Global Captions 模块" width="420"><br>
+      <strong>Global Captions</strong><br>
+      <sub>系统输出、应用与输入设备识别，自带悬浮 HUD</sub>
+    </td>
+    <td align="center">
+      <img src="./Images/kagevi_system_audio_2.png" alt="Global Captions HUD 设置" width="420"><br>
+      <strong>Global Captions HUD</strong><br>
+      <sub>悬浮文本 HUD：显示、宽度、显示截断、不透明度、样式预设</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
       <img src="./Images/kagevi_vrchat_1.png" alt="VRChat 模块" width="420"><br>
       <strong>VRChat</strong><br>
       <sub>VR 社交字幕的 OSC Chatbox 输出</sub>

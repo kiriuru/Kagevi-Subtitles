@@ -162,6 +162,18 @@ Position und Größe werden pro Fenster gemerkt — Dashboard, Web-Speech-Worker
   </tr>
   <tr>
     <td align="center">
+      <img src="./Images/kagevi_system_audio_1.png" alt="Global Captions-Modul" width="420"><br>
+      <strong>Global Captions</strong><br>
+      <sub>Erkennung von Systemausgabe, Apps und Eingabegeräten mit eigenem schwebenden HUD</sub>
+    </td>
+    <td align="center">
+      <img src="./Images/kagevi_system_audio_2.png" alt="Global Captions HUD-Einstellungen" width="420"><br>
+      <strong>Global Captions HUD</strong><br>
+      <sub>Schwebendes Text-HUD: Sichtbarkeit, Breite, Anzeige-Trimmung, Deckkraft, Stil-Preset</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
       <img src="./Images/kagevi_vrchat_1.png" alt="VRChat-Modul" width="420"><br>
       <strong>VRChat</strong><br>
       <sub>OSC-Chatbox-Ausgabe für soziale Untertitel in VR</sub>

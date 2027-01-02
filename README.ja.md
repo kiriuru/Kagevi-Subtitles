@@ -162,6 +162,18 @@ Kagevi Subtitles 初回リリース: **`0.5.0`**。現行ライン: **`0.8.0`**�
   </tr>
   <tr>
     <td align="center">
+      <img src="./Images/kagevi_system_audio_1.png" alt="Global Captions モジュール" width="420"><br>
+      <strong>Global Captions</strong><br>
+      <sub>システム出力・アプリ・入力デバイスの認識と専用フローティング HUD</sub>
+    </td>
+    <td align="center">
+      <img src="./Images/kagevi_system_audio_2.png" alt="Global Captions HUD 設定" width="420"><br>
+      <strong>Global Captions HUD</strong><br>
+      <sub>フローティングテキスト HUD: 表示、幅、表示トリム、不透明度、スタイルプリセット</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
       <img src="./Images/kagevi_vrchat_1.png" alt="VRChat モジュール" width="420"><br>
       <strong>VRChat</strong><br>
       <sub>VR 向けソーシャル字幕の OSC Chatbox 出力</sub>

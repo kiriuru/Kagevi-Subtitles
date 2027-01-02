@@ -583,8 +583,8 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <h3>Choose a language and pack</h3>
 <ol>
 <li>Open <strong>Modules → Local ASR</strong> (separate window).</li>
-<li>Use the <strong>Quick language picker</strong>: pick the language you speak. If its TinyASR pack is installed it starts instantly; if not, the module shows the pack size and downloads it on click, then applies the exact language.</li>
-<li>The active-pack card shows the selected pack and its languages; use the <strong>installed packs</strong> list for quick switching, and the collapsible <strong>all language packs</strong> list for direct download/select/delete of any of the 38 packs. Search filters both languages and packs.</li>
+<li>Use the search field to find the language/model you speak in the single <strong>all models</strong> card grid. Clicking a card never installs anything: missing packs show their size and an <strong>Install</strong> button on the card; installed cards are marked <strong>Installed</strong> and offer <strong>Select</strong> (active language shows <strong>Active</strong>).</li>
+<li>The active-pack card shows the selected pack and its languages; the <strong>installed packs</strong> list is under a collapsible spoiler and offers <strong>Select</strong> and <strong>Delete</strong> for every installed pack.</li>
 <li>On <strong>Live</strong>, choose <strong>Local ASR</strong>, then <strong>Start</strong>.</li>
 </ol>
 <p>The selected pack is downloaded once and loaded on demand when you press <strong>Start</strong>, then released when capture stops. The pack is stored under <code>user-data/modules/local-asr/models/tinyasr/&lt;variant&gt;/</code>.</p>
@@ -609,6 +609,7 @@ Check in this order: <strong>Start pressed?</strong> → <strong>recognition wor
 <p><a id="system-audio-module"></a></p>
 <p>Speech recognition from what your PC is playing (WASAPI loopback) or from an input device, with its own floating HUD. Runs independently of Live <strong>Start</strong> and does not feed the OBS overlay, subtitle pipeline, TTS, Twitch, VRChat or OBS Closed Captions.</p>
 <p align="center">
+  <img loading="lazy" src="images/kagevi_system_audio_1.png" alt="Global Captions module" width="820"><br>
   <em><strong>Modules → Global Captions</strong> — Source, Recognition, Translation, HUD; separate floating HUD window</em>
 </p>
 
@@ -1046,11 +1047,6 @@ While you start a new sentence, the previous finished translation can stay until
 <p align="center">
   <img loading="lazy" src="images/kagevi_steamVR_4.png" alt="SteamVR Twitch chat panel" width="820"><br>
   <em><strong>SteamVR HUD</strong> — optional Twitch chat panel in OpenVR</em>
-</p>
-
-<p align="center">
-  <img loading="lazy" src="images/kagevi_steamVR_chatOvly.png" alt="SteamVR HUD in headset" width="820"><br>
-  <em><strong>SteamVR HUD</strong> — wearer-only overlay in PCVR (not captured in OBS)</em>
 </p>
 
 <p>Optional <strong>wearer-only</strong> output: subtitle lines drawn on an OpenVR overlay quad inside SteamVR. Only <strong>you</strong> see it in the headset. Stream viewers still use OBS <code>/overlay</code>. People in VRChat still use the <a href="#vrchat-module">VRChat Chatbox</a> module — that is a different, 144-character social path. The subtitle overlay can show main <strong>Live recognition</strong> or the <strong>Global Captions</strong> module (the latter works without Live Start).</p>
@@ -1942,6 +1938,7 @@ While you start a new sentence, the previous finished translation can stay until
 <p><a id="system-audio-module"></a></p>
 <p>Распознавание речи из того, что воспроизводит ПК (WASAPI loopback), или с устройства ввода, со своим плавающим HUD. Работает независимо от <strong>Start</strong> на Эфире и не отправляет данные в OBS overlay, пайплайн субтитров, TTS, Twitch, VRChat или OBS Closed Captions.</p>
 <p align="center">
+  <img loading="lazy" src="images/kagevi_system_audio_1.png" alt="Модуль Global Captions" width="820"><br>
   <em><strong>Модули → Global Captions</strong> — Источник, Распознавание, Перевод, HUD; отдельное плавающее окно HUD</em>
 </p>
 
@@ -1956,7 +1953,7 @@ While you start a new sentence, the previous finished translation can stay until
 </ul>
 <h3>Настройка</h3>
 <ol>
-<li>Откройте <strong>Модули → Local ASR</strong> и установите/выберите <strong>языковой пак TinyASR</strong> (38 паков, 94 языковых тега). Выбранный пак скачивается по клику, если отсутствует; скачивание — в Local ASR.</li>
+<li>Откройте <strong>Модули → Local ASR</strong> и установите/выберите <strong>языковой пак TinyASR</strong> (38 паков, 94 языковых тега) в единой сетке моделей с поиском. Клик по карточке не устанавливает пак: у отсутствующего показаны размер и кнопка <strong>«Установить»</strong>, у установленных — бейдж <strong>«Установлен»</strong> и кнопка <strong>«Выбрать»</strong> (активный язык помечен <strong>«Активен»</strong>). Список установленных паков находится под сворачиваемым спойлером с кнопками <strong>«Выбрать»</strong> и <strong>«Удалить»</strong>.</li>
 <li>Откройте <strong>Модули → Global Captions → Открыть</strong>.</li>
 <li>Вкладка <strong>Источник</strong>: выберите вывод / приложение / устройство ввода, при необходимости нажмите <strong>Обновить</strong>, затем <strong>Probe</strong> для проверки формата и уровня. Оставьте <strong>Откат на устройство по умолчанию</strong> включённым, если нужно восстановление при исчезновении выбранного приложения/устройства.</li>
 <li>Вкладка <strong>Распознавание</strong>: выберите установленный нативный пак (или <strong>Наследовать Local ASR</strong>), язык распознавания (или наследовать), пресет задержки и idle-таймаут. Если модуль пишет, что Local ASR не готов, откройте <strong>Local ASR</strong> в разделе «Модули» и установите пак.</li>
@@ -2378,11 +2375,6 @@ While you start a new sentence, the previous finished translation can stay until
 <p align="center">
   <img loading="lazy" src="images/kagevi_steamVR_4.png" alt="Панель Twitch в SteamVR" width="820"><br>
   <em><strong>SteamVR HUD</strong> — опциональная панель Twitch-чата в OpenVR</em>
-</p>
-
-<p align="center">
-  <img loading="lazy" src="images/kagevi_steamVR_chatOvly.png" alt="SteamVR HUD в шлеме" width="820"><br>
-  <em><strong>SteamVR HUD</strong> — overlay только для носителя в PCVR (не попадает в OBS)</em>
 </p>
 
 <p>Опциональный вывод <strong>только для носителя</strong>: строки субтитров на quad OpenVR overlay внутри SteamVR. Видите <strong>только вы</strong> в шлеме. Зрители стрима по-прежнему смотрят OBS <code>/overlay</code>. Люди в VRChat — это отдельный <a href="#vrchat-%D0%BC%D0%BE%D0%B4%D1%83%D0%BB%D1%8C">модуль Chatbox</a> на 144 символа, не HUD. Оверлей субтитров может показывать основное <strong>распознавание Live</strong> или модуль <strong>Global Captions</strong> (последний работает без Live Start).</p>

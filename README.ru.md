@@ -162,6 +162,18 @@ Kagevi Subtitles — Windows desktop-приложение, которое пре
   </tr>
   <tr>
     <td align="center">
+      <img src="./Images/kagevi_system_audio_1.png" alt="Модуль Global Captions" width="420"><br>
+      <strong>Global Captions</strong><br>
+      <sub>Распознавание системного вывода, приложения и устройства ввода со своим плавающим HUD</sub>
+    </td>
+    <td align="center">
+      <img src="./Images/kagevi_system_audio_2.png" alt="Настройки HUD Global Captions" width="420"><br>
+      <strong>HUD Global Captions</strong><br>
+      <sub>Плавающий текстовый HUD: видимость, ширина, обрезка отображения, прозрачность, стиль</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
       <img src="./Images/kagevi_vrchat_1.png" alt="Модуль VRChat" width="420"><br>
       <strong>VRChat</strong><br>
       <sub>OSC Chatbox — социальные субтитры в VR</sub>

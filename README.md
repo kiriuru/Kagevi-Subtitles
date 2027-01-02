@@ -54,7 +54,7 @@ First Kagevi Subtitles release: **`0.5.0`**. Current line: **`0.8.0`**.
 | **Style** | Animated subtitle presets, per-slot styling; UI theme gallery with hover preview |
 | **TTS** | Sonic tempo-preserving playback; subtitle speech (enable-without-window; needs Live Start); saved `native` configs keep working but are hidden in the picker |
 | **Twitch** | IRC (Broadcaster auto-joins streamer chat; extra channels optional, chat-only, up to 5 JOIN), EventSub alerts on the streamer channel (follow / sub / raid / cheer / channel-point rewards), filters, optional chat + event TTS independent of subtitle TTS |
-| **Local ASR** | Native TinyASR language packs at `/local-asr` (38 packs, 94 language tags, pure Rust, no ONNX Runtime/CUDA); quick language-first pack picker with installed status and on-click download; live streaming/full-context `Session` with built-in Silero VAD/EOU and word-stability filtering; native latency presets; Live mode `native_tinyasr` when the selected pack is installed |
+| **Local ASR** | Native TinyASR language packs at `/local-asr` (38 packs, 94 language tags, pure Rust, no ONNX Runtime/CUDA); searchable model-card pack picker with explicit Install buttons, installed markers and a collapsible installed-pack list (Select/Delete); live streaming/full-context `Session` with built-in Silero VAD/EOU and word-stability filtering; native latency presets; Live mode `native_tinyasr` when the selected pack is installed |
 | **VRChat** | Chatbox OSC output (`/vrchat`) — finals to VRChat social chatbox (144 chars) |
 | **SteamVR HUD** | OpenVR overlay (/vr-overlay) — wearer-only subtitles in PCVR; separate from OBS and VRChat |
 | **Global Captions** | Speech recognition from system output / app / input device (`/system-audio`) with its own floating HUD (display-only subtitle trim, default 450 chars) and its own local model copy; same soft-commit phrase glue as Local ASR; optional translation up to 2 lines with provider settings inherited from the main app |
@@ -157,7 +157,19 @@ Window position and size are remembered per window - dashboard, Web Speech worke
     <td align="center">
       <img src="./Images/kagevi_localASR_setup.png" alt="Local ASR packs" width="420"><br>
       <strong>Local ASR packs</strong><br>
-      <sub>Quick language picker, installed TinyASR packs and downloads</sub>
+      <sub>Searchable model cards, installed TinyASR packs and downloads</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="./Images/kagevi_system_audio_1.png" alt="Global Captions module" width="420"><br>
+      <strong>Global Captions</strong><br>
+      <sub>System output, app, and input-device recognition with its own floating HUD</sub>
+    </td>
+    <td align="center">
+      <img src="./Images/kagevi_system_audio_2.png" alt="Global Captions HUD settings" width="420"><br>
+      <strong>Global Captions HUD</strong><br>
+      <sub>Floating text HUD: visibility, width, display trim, opacity, style preset</sub>
     </td>
   </tr>
   <tr>

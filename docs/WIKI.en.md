@@ -446,8 +446,8 @@ Offline speech recognition on your machine with **native TinyASR language packs*
 ### Choose a language and pack
 
 1. Open **Modules → Local ASR** (separate window).
-2. Use the **Quick language picker**: pick the language you speak. If its TinyASR pack is installed it starts instantly; if not, the module shows the pack size and downloads it on click, then applies the exact language.
-3. The active-pack card shows the selected pack and its languages; use the **installed packs** list for quick switching, and the collapsible **all language packs** list for direct download/select/delete of any of the 38 packs. Search filters both languages and packs.
+2. Use the search field to find the language/model you speak in the single **all models** card grid. Clicking a card never installs anything: missing packs show their size and an **Install** button on the card; installed cards are marked **Installed** and offer **Select** (active language shows **Active**).
+3. The active-pack card shows the selected pack and its languages; the **installed packs** list is under a collapsible spoiler and offers **Select** and **Delete** for every installed pack.
 4. On **Live**, choose **Local ASR**, then **Start**.
 
 The selected pack is downloaded once and loaded on demand when you press **Start**, then released when capture stops. The pack is stored under `user-data/modules/local-asr/models/tinyasr/<variant>/`.
@@ -479,6 +479,7 @@ Same subtitle, translation, style, and OBS path as Web Speech — only the speec
 Speech recognition from what your PC is playing (WASAPI loopback) or from an input device, with its own floating HUD. Runs independently of Live **Start** and does not feed the OBS overlay, subtitle pipeline, TTS, Twitch, VRChat or OBS Closed Captions.
 
 <p align="center">
+  <img src="../Images/kagevi_system_audio_1.png" alt="Global Captions module" width="820"><br>
   <em><strong>Modules → Global Captions</strong> — Source, Recognition, Translation, HUD; separate floating HUD window</em>
 </p>
 
@@ -871,11 +872,6 @@ Enable-without-window: configure → **Enable output** → close. Sends continue
 <p align="center">
   <img src="../Images/kagevi_steamVR_4.png" alt="SteamVR Twitch chat panel" width="820"><br>
   <em><strong>SteamVR HUD</strong> — optional Twitch chat panel in OpenVR</em>
-</p>
-
-<p align="center">
-  <img src="../Images/kagevi_steamVR_chatOvly.png" alt="SteamVR HUD in headset" width="820"><br>
-  <em><strong>SteamVR HUD</strong> — wearer-only overlay in PCVR (not captured in OBS)</em>
 </p>
 
 Optional **wearer-only** output: subtitle lines drawn on an OpenVR overlay quad inside SteamVR. Only **you** see it in the headset. Stream viewers still use OBS `/overlay`. People in VRChat still use the [VRChat Chatbox](#vrchat-module) module — that is a different, 144-character social path. The subtitle overlay can show main **Live recognition** or the **Global Captions** module (the latter works without Live Start).

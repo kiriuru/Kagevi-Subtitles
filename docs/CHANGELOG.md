@@ -9,7 +9,7 @@
 
 Файл охватывает desktop-линию: **Kagevi Subtitles** (ранее VoiceSub, с `0.5.0`).
 
-## [0.8.0](https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.4...v0.8.0) - 2027-01-01
+## [0.8.0](https://github.com/kiriuru/Kagevi-Subtitles/compare/v0.7.4...v0.8.0) - 2027-01-02
 
 ### Добавлено
 
