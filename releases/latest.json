@@ -1,10 +1,10 @@
 {
   "version": "0.8.0",
   "notes": "Kagevi Subtitles 0.8.0. See the GitHub release notes for details.",
-  "pub_date": "2027-01-01T23:44:43.237Z",
+  "pub_date": "2027-01-02T00:30:26.826Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUWU2bVUxQ3IvZ2pITTM1NUR0MGdMd2RueDZBWVlHR3gvYmEvb2srckpVL0N1UmpJSnppUWl4ckRXUkxuY011Q3g1VlZ3c1hzd3ZUTXFZNHB2RE1pNmg5VXhhVTg1MlE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODQ3MDgxCWZpbGU6S2FnZXZpIFN1YnRpdGxlc18wLjguMF94NjQtc2V0dXAuZXhlCkpzUFVNRWcrZkM3SVJ6S09sRDdBK09Qa2VZdDdZSEorVlY1YUVvdnhhRFNXQ0tqdytMWTRLeVZMZGVZVHN0ZmxqUzJiTTQ2WGZWc0F4alQreVE0akRnPT0K",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSUWU2bVUxQ3IvZ3N0ekYyM01kYW93VjExY3N2bnZhNXA2SGJ4dENMQVlLSFN3U2U0d3pYekVSOWdZd1BRM0NkeXd1S1pXeVQzaHBxTTJrcFZhT0Z6NHJaMnp1SlcxWWd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODQ5ODI1CWZpbGU6S2FnZXZpIFN1YnRpdGxlc18wLjguMF94NjQtc2V0dXAuZXhlCkRpeEp2NXNrVjJZbktJa0lDQUlzNjNPSWFaZG1HYXZrWDM3TGV4OUxsM0FXWVJnbGpleFdYdHpsemgvWTg4bnU4VGg4KzlwbEcxQjVMWGo2VktoL0JnPT0K",
       "url": "https://github.com/kiriuru/Kagevi-Subtitles/releases/download/v0.8.0/Kagevi.Subtitles_0.8.0_x64-setup.exe"
     }
   }
